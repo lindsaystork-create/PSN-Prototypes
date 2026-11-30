@@ -141,7 +141,7 @@ svg{display:block}
 .cta-p .chip{background:#111;color:#fff;border-radius:4px;padding:5px 9px;font-size:14px;letter-spacing:.2em}
 .cta-a{flex:1}.cta-a .btn{height:52px;border-radius:26px;font-size:16px}
 .cta-a .btn::after{content:none}
-.save{color:#c20019;text-align:center;font-size:16px;margin-top:12px}
+
 .deliv{list-style:none;margin-top:28px;display:grid;gap:14px;font-size:14px}
 .deliv li{display:flex;align-items:center;gap:10px}.deliv svg{width:26px;height:26px;flex:none}
 .gdot{width:10px;height:10px;border-radius:50%;background:#1a7a2a;margin:0 8px 0 3px}
@@ -349,6 +349,7 @@ svg{display:block}
 .p1-head,.p1-foot{display:none}
 .p1-head{position:absolute;left:0;right:0;top:6px;text-align:center;font-size:20px;font-weight:500;z-index:2}
 .p1-foot{position:absolute;left:0;right:0;bottom:0;height:var(--vb);flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;z-index:2;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.p1-tip{font-size:16px;font-weight:500}
 [data-step="place"] .p1-foot{display:flex}
 [data-step="place"] .hb-back{display:none}
 @media (min-width:821px){[data-step="place"] .p1-head{display:block}.p1-tip{display:none}}
@@ -710,7 +711,7 @@ svg{display:block}
     <div id="persoMount"></div>
     <div class="cta-row">
       <button class="btn ghost cta-p" data-open><span class="chip">AWY</span>Customize</button>
-      <div class="cta-a"><button class="btn" id="addCart">Add to cart</button><p class="save" id="saveAmt"></p></div>
+      <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
     <ul class="deliv"><li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13v11H3zM16 12h5l3 3v4h-8"/><circle cx="8" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span>Delivered as soon as <b>Dec 1</b></span></li><li><i class="gdot"></i><span>Get it same-day from <u><b>NYC: Noho</b></u></span></li></ul>
     <p class="proto-note">Prototype 2 only. Prices, ratings, delivery dates and shipping copy are placeholders and need confirming before any external use.</p>
@@ -5148,7 +5149,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:false, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front'};
+const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5359,7 +5360,7 @@ function paint3d(key,o){
   if(NO3D){ document.querySelectorAll('.rot-hint').forEach(e=>e.style.display='none'); host.innerHTML=suitSVG({placements:o.placements,draft:o.draft,ghost:o.ghost,wheels:o.wheels,handles:o.handles,view:o.view,label:'Suitcase preview'}); host.style.display='grid'; host.style.placeItems='center'; const sv=host.querySelector('svg'); sv.style.cssText='height:100%;width:auto;max-width:100%'; return; }
   const v=viewers[key]; if(!v) return;
   v.setColors({suit:suitHex(), wheel:o.wheels?ink(o.wheels).h:null, handle:o.handles?ink(o.handles).h:null});
-  if(v.want!==o.view){ v.want=o.view; if(o.view==='side') v.lookTo(Math.PI/2); else v.setView(o.view); }
+  if(v.want!==o.view){ v.want=o.view; if(o.view==='side') v.lookTo(Math.PI/2); else if(o.view==='handle') v.lookTo(-Math.PI/2); else v.setView(o.view); }
   syncBtn(key);
   const list=(o.placements||[]).map(p=>markSpec(p,false)); if(o.draft) list.push(markSpec(o.draft,o.ghost));
   const tok=++v.tok;
@@ -5388,7 +5389,6 @@ function renderPDP(){
   $('#pdpColorName').textContent = ' '+suitName();
   $('#pdpSwatches').innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
   $('#addCart').textContent = 'Add to cart - '+money(total());
-  $('#saveAmt').textContent = 'Save '+money(WAS_PRICE-BASE_PRICE)+' today';
 
   const m=$('#persoMount');
   if(!S.placements.length && !S.wheels && !S.handles && !S.stickers){ m.innerHTML=''; return; }
@@ -5425,7 +5425,7 @@ function closeModal(){
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
 }
 function snapFront(){ const v=viewers.m; if(v){ v.want=null; } }
-function go(step){ if(step==='place') ui.pview='front'; ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
+function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
 
 function render(){
   const mx=$('#mx');
@@ -5460,7 +5460,8 @@ function renderStage(){
   const ghost = editing && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text));
   const draft = editing && (hasContent(D)||ghost) ? D : null;
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
-  const view = editing ? viewFor(D.pos) : ui.step==='place' ? ui.pview : 'front';
+  let view = editing ? viewFor(D.pos) : ui.step==='place' ? ui.pview : 'front';
+  if(ui.forceView) view=ui.forceView;
   paint3d('m',{placements:placed, draft, ghost, wheels:S.wheels, handles:S.handles, view});
 }
 
@@ -5748,8 +5749,8 @@ document.addEventListener('click',e=>{
     return;
   }
   if(t.dataset.car){ const r=t.parentElement.querySelector('.row-scroll'); r.scrollBy({left:t.dataset.car*240,behavior:'smooth'}); return; }
-  if(t.dataset.view){ cancelNudge(); ui.nudgeDone=true; ui.pview=t.dataset.view; if(viewers.m) viewers.m.want=null; renderStage(); updatePins(); return; }
-  if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); return; }
+  if(t.dataset.view){ cancelNudge(); ui.nudgeDone=true; ui.forceView=null; ui.pview=t.dataset.view; if(viewers.m) viewers.m.want=null; renderStage(); updatePins(); return; }
+  if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); if(ui.acc==='handles'){ ui.forceView='handle'; renderStage(); } else if(ui.acc==='wheels'){ ui.forceView='front'; renderStage(); } return; }
   if(t.dataset.sec) return setSec(t.dataset.sec);
   if(ui.step!=='edit'||!D) return;
   if(t.dataset.tray!==undefined){ ui.tray=!ui.tray; ui.pop=null; return renderSheet(); }
@@ -5762,9 +5763,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.school){ D.school=t.dataset.school; renderSheet(); return textChanged(); }
   if(t.dataset.ink){ if(t.getAttribute('aria-disabled')==='true') return; D.color=t.dataset.ink; renderSheet(); return renderStage(); }
   if(t.dataset.suitc){ S.suit=t.dataset.suitc; fixInk(); renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.wheel){ S.wheels=t.dataset.wheel; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.handle){ S.handles=t.dataset.handle; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.tog){ const k=t.dataset.tog; S[k]=S[k]?null:'w-chartreuse'; renderSheet(); renderStage(); return textChanged(); }
+  if(t.dataset.wheel){ S.wheels=t.dataset.wheel; ui.forceView='front'; renderSheet(); renderStage(); return textChanged(); }
+  if(t.dataset.handle){ S.handles=t.dataset.handle; ui.forceView='handle'; renderSheet(); renderStage(); return textChanged(); }
+  if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on) ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=!S.stickers; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
@@ -5889,7 +5890,7 @@ initViewer('pdp','#pdpSuit'); initViewer('m','#mV3d'); renderPDP();
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
-$('#riSchool').innerHTML='<img src="'+SCHOOLS[0].img+'" alt="">';
+$('#riSchool').innerHTML='<img src="'+schoolURL('pennst')+'" alt="Penn State">';
 $('#inspRow').innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join('');
 
 /* ----- small suitcase icon, used in review and cart ----- */
