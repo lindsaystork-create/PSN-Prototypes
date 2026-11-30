@@ -4971,6 +4971,11 @@ function showHandleView(){
   const v=viewers.m;
   if(v){ v.want=null; if(v.setView) v.setView('side'); }
 }
+function showFrontView(){
+  ui.view='front';
+  const v=viewers.m;
+  if(v){ v.want=null; if(v.setView) v.setView('front'); }
+}
 function renderStage(){
   const ghost = D.type==='text' && !D.text;
   const draft = hasContent(D)||ghost||D.type==='logo'?D:null;
@@ -5144,7 +5149,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ink){
     if(t.getAttribute('aria-disabled')==='true') return;
     const [kind,k]=t.dataset.ink.split(':');
-    if(kind==='print') D.color=k; else if(kind==='wheels') ui.wheelPick=k; else { ui.handlePick=k; showHandleView(); }
+    if(kind==='print') D.color=k; else if(kind==='wheels'){ ui.wheelPick=k; showFrontView(); } else { ui.handlePick=k; showHandleView(); }
     return renderModal();
   }
   if(t.dataset.suit){ S.suit=t.dataset.suit; fixInk(); renderModal(); return; }
@@ -5157,12 +5162,13 @@ document.addEventListener('click',e=>{
     if(pickCleared){ renderStage(); setTimeout(()=>renderModal(),340); }
     item.classList.toggle('open',ui.open[k]); t.setAttribute('aria-expanded',ui.open[k]); t.querySelector('.pm').textContent=ui.open[k]?'\u2212':'+';
     if(ui.open[k] && k==='handles'){ showHandleView(); renderStage(); }
+    if(ui.open[k] && k==='wheels'){ showFrontView(); renderStage(); }
     if(ui.open[k]) setTimeout(()=>item.scrollIntoView({block:'nearest',behavior:'smooth'}),180);
     else { const had=(k==='wheels'&&ui.wheelPick)||(k==='handles'&&ui.handlePick);
       if(had){ if(k==='wheels') ui.wheelPick=null; else ui.handlePick=null; renderStage(); setTimeout(()=>{ if(!ui.open[k]) renderModal(); },330); } }
     return;
   }
-  if(t.dataset.add){ if(t.disabled) return; const k=t.dataset.add; S[k]=(k==='wheels'?ui.wheelPick:ui.handlePick)||S[k]; if(k==='wheels') ui.wheelPick=null; else { ui.handlePick=null; showHandleView(); } toast(k==='wheels'?'Custom wheels applied':'Custom handle applied'); return renderModal(); }
+  if(t.dataset.add){ if(t.disabled) return; const k=t.dataset.add; S[k]=(k==='wheels'?ui.wheelPick:ui.handlePick)||S[k]; if(k==='wheels'){ ui.wheelPick=null; showFrontView(); } else { ui.handlePick=null; showHandleView(); } toast(k==='wheels'?'Custom wheels applied':'Custom handle applied'); return renderModal(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=!S.stickers; return renderModal(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; return renderModal(); }
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
