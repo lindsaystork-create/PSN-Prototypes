@@ -378,14 +378,21 @@ svg{display:block}
 .ri[data-sec="addons"]{display:none}
 .rchev{width:30px;height:24px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.14)}
 .rchev svg{width:16px;height:16px;transition:transform .2s}
-.rail-scrim{display:none;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.38)}
-.mx.rail-open .rail-scrim{display:block}
+.rail-scrim{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+.mx.rail-open .rail-scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
 .pie{display:block;width:22px;height:22px;border-radius:50%;background:conic-gradient(#f0d95a 0 25%,#e8708f 0 50%,#6f8fd9 0 62%,#48b99a 0 82%,#f0d95a 0)}
 @media (max-width:820px){
-  .mx.rail-open .rail{z-index:8;right:8px;top:-50px;width:172px;background:#fff;border-radius:16px;padding:10px;gap:8px;align-items:stretch;box-shadow:0 8px 30px rgba(0,0,0,.22)}
+  .rail{z-index:8;transition:width .28s cubic-bezier(.4,0,.2,1),padding .28s cubic-bezier(.4,0,.2,1),gap .28s,background-color .28s,border-radius .28s,box-shadow .28s,align-items .28s}
+  .rail .ri{transition:flex-direction .28s,gap .28s,justify-content .28s}
+  .rail .rl{display:block;font-size:13px;font-weight:500;text-align:right;flex:1;opacity:0;max-width:0;overflow:hidden;white-space:nowrap;pointer-events:none;transition:opacity .22s ease,max-width .28s cubic-bezier(.4,0,.2,1)}
+  .rail .ri[data-sec="addons"]{display:flex;max-height:0;opacity:0;overflow:hidden;margin:0;padding:0;pointer-events:none;transition:max-height .28s cubic-bezier(.4,0,.2,1),opacity .22s ease}
+  .rail .ric{transition:background .2s,box-shadow .2s,color .2s}
+  .rchev{transition:align-self .28s}
+  .rchev svg{transition:transform .28s cubic-bezier(.4,0,.2,1)}
+  .mx.rail-open .rail{right:8px;top:-50px;width:172px;background:#fff;border-radius:16px;padding:10px;gap:8px;align-items:stretch;box-shadow:0 8px 30px rgba(0,0,0,.22)}
   .mx.rail-open .ri{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px}
-  .mx.rail-open .ri[data-sec="addons"]{display:flex}
-  .mx.rail-open .rl{display:block;font-size:13px;font-weight:500;text-align:right;flex:1}
+  .mx.rail-open .ri[data-sec="addons"]{max-height:48px;opacity:1;pointer-events:auto}
+  .mx.rail-open .rl{opacity:1;max-width:110px;pointer-events:auto}
   .mx.rail-open .ric{box-shadow:none;background:#f3f1ef}
   .mx.rail-open .ri.on .ric{background:#111}
   .mx.rail-open .rchev{align-self:center}
@@ -415,16 +422,17 @@ svg{display:block}
 .sh-grab{display:none}
 .sh-tray{display:contents}
 @media (max-width:820px){
-  .sh-tray{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;position:relative;background:#fff}
+  /* Leave room above for the right-rail icons; tray scrolls internally */
+  .mx[data-step="edit"] .sheet{max-height:calc(100% - 210px);background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+  .sh-tray{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;position:relative;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);overflow:hidden}
   .sh-grab{display:flex;justify-content:center;align-items:center;flex:none;width:100%;height:28px;touch-action:none;cursor:grab;background:#fff}
   .sh-grab span{width:44px;height:5px;border-radius:3px;background:#cfcfcf}
-  .sh-body{flex:1 1 auto}
+  .sh-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .sh-bar{flex:none;position:relative;z-index:2;background:transparent}
-  .sheet{overflow:hidden}
   .mx.sheet-closed .sh-tray{display:none}
-  .mx.sheet-closed .sheet{border-radius:0;box-shadow:none;background:transparent;overflow:visible;max-height:none}
+  .mx.sheet-closed .sheet{max-height:none}
   .mx.dragging-sheet .sh-tray,.mx.dragging-sheet .vbox{transition:none}
-  .sh-tray{transition:transform .25s ease}
+  .sh-tray{transition:transform .2s ease}
 }
 @media (min-width:821px){
   .sh-bar{justify-content:center;padding-top:6px}
@@ -699,6 +707,7 @@ svg{display:block}
 <div class="ovl" id="ovl">
   <div class="scrim" data-act="close"></div>
   <div class="mx" id="mx" data-step="place" role="dialog" aria-modal="true" aria-label="Personalize your suitcase">
+    <div class="rail-scrim" data-act="rail-toggle"></div>
     <header class="mx-top">
       <div class="slot">
         <button class="hb hb-x1" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -722,7 +731,6 @@ svg{display:block}
       </div>
       <div class="p1-foot"><p class="p1-tip">Tap a + icon to choose your placement.</p><div class="p1-row"><div class="vchips" role="group" aria-label="Rotate the case"><button class="vchip on" data-view="front" aria-pressed="true">Front</button><button class="vchip" data-view="side" aria-pressed="false">Side</button><button class="vchip" data-view="back" aria-pressed="false">Back</button></div><button class="inspire" data-act="inspire">Get Inspired</button></div><div class="p1-rv"><div class="p1-sub"><span>Subtotal</span><b id="p1Sub"></b></div><button class="btn" data-act="review">Review</button></div></div>
 
-      <div class="rail-scrim" data-act="rail-toggle"></div>
       <div class="dock">
       <nav class="rail" id="rail" aria-label="Customize"><span class="rail-hl" id="railHL" aria-hidden="true"></span>
         <button class="ri on" data-sec="text" aria-label="Text"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6.500h12M12 6.500V19"/></svg></span><span class="rl rl-m">Add Text</span><span class="rl rl-d">Text</span></button>
@@ -5662,7 +5670,22 @@ document.addEventListener('click',e=>{
   if(a==='inspire') return openInspire();
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(a==='rail-toggle'){ ui.railOpen=!ui.railOpen; return render(); }
-  if(a==='sheet-toggle'){ ui.sheetOpen=false; ui.tray=false; return render(); }
+  if(a==='sheet-toggle'){
+    if(matchMedia('(max-width:820px)').matches && ui.sheetOpen){
+      const t=$('#shTray');
+      if(t){
+        const h=t.offsetHeight||280;
+        t.style.transition='transform .22s ease';
+        t.style.transform='translateY('+(h+40)+'px)';
+        let done=false;
+        const finish=()=>{ if(done) return; done=true; t.style.transition=''; t.style.transform=''; ui.sheetOpen=false; ui.tray=false; render(); };
+        t.addEventListener('transitionend',finish,{once:true});
+        setTimeout(finish,260);
+        return;
+      }
+    }
+    ui.sheetOpen=false; ui.tray=false; return render();
+  }
   if(a==='add-another'){ ui.nudgeDone=true; return go('place'); }
   if(a==='add-cart'){
     addToCart(snapItem());
@@ -5753,41 +5776,63 @@ $('#mV3d').addEventListener('pointerdown',userTouched3D);
 $('#shBody').addEventListener('scroll',updateCars,true);
 window.addEventListener('resize',updateCars);
 new ResizeObserver(()=>{ const sh=$('#sheet'); $('#mx').style.setProperty('--sh',(sh.offsetHeight)+'px'); updatePins(); }).observe($('#sheet'));
-/* mobile sheet drag-to-collapse (tray only; action bar stays put) */
+/* mobile sheet drag-to-collapse (whole white tray moves; action bar stays put) */
 (function(){
   const grab=$('#shGrab'); if(!grab) return;
   let drag=null, justDragged=false;
   const isMobile=()=>matchMedia('(max-width:820px)').matches;
-  const trayEl=()=>$('#shTray')||$('#sheet');
-  const applyY=(dy)=>{ const t=trayEl(); if(!t) return; t.style.transform=dy?('translateY('+Math.max(0,dy)+'px)'):''; };
-  const clearY=()=>{ const t=trayEl(); if(t) t.style.transform=''; };
+  const trayEl=()=>$('#shTray');
+  const applyY=(dy, animate)=>{
+    const t=trayEl(); if(!t) return;
+    t.style.transition=animate?'transform .22s ease':'none';
+    t.style.transform=dy?('translateY('+Math.max(0,dy)+'px)'):'';
+  };
+  const clearY=()=>{ const t=trayEl(); if(!t) return; t.style.transition=''; t.style.transform=''; };
   grab.addEventListener('pointerdown',e=>{
     if(!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return;
     drag={y:e.clientY, moved:false, dy:0};
     try{grab.setPointerCapture(e.pointerId);}catch(_){}
     $('#mx').classList.add('dragging-sheet');
+    applyY(0,false);
   });
   grab.addEventListener('pointermove',e=>{
     if(!drag) return;
     drag.dy=e.clientY-drag.y;
     if(Math.abs(drag.dy)>6) drag.moved=true;
-    if(drag.moved) applyY(drag.dy);
+    if(drag.moved) applyY(drag.dy,false);
   });
   const end=()=>{
     if(!drag) return;
     $('#mx').classList.remove('dragging-sheet');
     const d=drag; drag=null;
-    clearY();
-    if(!d.moved) return;
+    if(!d.moved){ clearY(); return; }
     justDragged=true; setTimeout(()=>justDragged=false,280);
-    if(d.dy>64){ ui.sheetOpen=false; ui.tray=false; render(); }
+    if(d.dy>64){
+      const t=trayEl();
+      const h=t?t.offsetHeight:280;
+      applyY(Math.max(h+40,d.dy),true);
+      let done=false;
+      const finish=()=>{ if(done) return; done=true; clearY(); ui.sheetOpen=false; ui.tray=false; render(); };
+      if(t) t.addEventListener('transitionend',finish,{once:true});
+      setTimeout(finish,260);
+    } else {
+      applyY(0,true);
+      setTimeout(clearY,240);
+    }
   };
   grab.addEventListener('pointerup',end);
   grab.addEventListener('pointercancel',end);
   grab.addEventListener('click',e=>{
     if(justDragged){ e.preventDefault(); e.stopPropagation(); return; }
     if(!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return;
-    ui.sheetOpen=false; ui.tray=false; render();
+    const t=trayEl();
+    const h=t?t.offsetHeight:280;
+    $('#mx').classList.add('dragging-sheet');
+    applyY(h+40,true);
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; clearY(); $('#mx').classList.remove('dragging-sheet'); ui.sheetOpen=false; ui.tray=false; render(); };
+    if(t) t.addEventListener('transitionend',finish,{once:true});
+    setTimeout(finish,260);
   });
 })();
 
