@@ -5050,7 +5050,7 @@ function renderModal(){
   if(D.type==='logo'){
     h+=`<div class="sec"><div class="eyebrow">Upload your image:<span>JPG, PNG, SVG only</span></div><div class="upload">`;
     if(D.logo) h+=`<div class="file"><img src="${D.logo}" alt=""><span class="nm">${esc(D.logoName||'logo')}</span><button class="link" data-clear-logo>Remove</button></div>`;
-    else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label><button class="link" style="align-self:flex-start" data-sample-logo>Use a sample logo</button>`;
+    else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>`;
     if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
     h+=`<p class="hint">Logos print as supplied. Simple, high-contrast artwork works best.</p></div></div>`;
   }
