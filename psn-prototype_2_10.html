@@ -354,6 +354,11 @@ svg{display:block}
 .inspire{height:30px;padding:0 14px;border-radius:15px;font-size:13px;box-sizing:border-box;line-height:1;font-weight:500;color:#111;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f04e6e,#f5c542,#59c27d,#4aa3e8) border-box;border:2px solid transparent}
 
 /* placement pins */
+.nudge-hand{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.nudge-hand.on{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+.nudge-hand svg{width:20px;height:20px;color:#111;animation:hand-nudge 1.05s ease-in-out infinite}
+@keyframes hand-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.nudge-hand svg{animation:none}}
 .pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .pins.on{opacity:1}
 .pin{pointer-events:none;position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;height:30px;padding:3px 12px 3px 3px;border-radius:15px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.16);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;transform:translate(-14px,-50%);transition:opacity .25s ease}
@@ -423,20 +428,22 @@ svg{display:block}
 .sh-grab{display:none}
 .sh-tray{display:contents}
 @media (max-width:820px){
-  /* Leave room above for the right-rail icons; tray scrolls internally */
-  .mx[data-step="edit"] .sheet{max-height:calc(100% - 210px);background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+  /* Leave room above for the full right-rail stack; tray scrolls internally */
+  .mx[data-step="edit"] .sheet{max-height:calc(100% - 360px);background:transparent;border-radius:0;box-shadow:none;overflow:visible}
   .sh-tray{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;position:relative;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);overflow:hidden}
   .sh-grab{display:flex;justify-content:center;align-items:center;flex:none;width:100%;height:28px;touch-action:none;cursor:grab;background:#fff}
   .sh-grab span{width:44px;height:5px;border-radius:3px;background:#cfcfcf}
   .sh-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .sh-bar{flex:none;position:relative;z-index:2;background:#fff}
+  .sh-bar-tray{flex:none;position:relative;z-index:2;background:#fff;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sh-bar-dock{display:none;flex:none;align-items:center;gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:transparent}
   .mx.sheet-closed .sh-tray{display:none}
-  .mx.sheet-closed .sh-bar{background:transparent}
+  .mx.sheet-closed .sh-bar-dock{display:flex}
   .mx.sheet-closed .sheet{max-height:none}
   .mx.dragging-sheet .sh-tray,.mx.dragging-sheet .vbox{transition:none}
   .sh-tray{transition:transform .2s ease}
 }
 @media (min-width:821px){
+  .sh-bar-dock{display:none!important}
   .sh-bar{justify-content:center;padding-top:6px}
   .sh-bar .btn{flex:none;width:272px}
   .sh-bar .circ,.sh-x{display:none}
@@ -587,7 +594,7 @@ svg{display:block}
 .mx.insp-open .insp{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s}
 .insp-h{position:relative;text-align:center;font-size:16px;font-weight:500;padding:0 56px 18px}
 .insp-h .xbtn{position:absolute;right:14px;top:-8px;width:40px;height:40px;font-size:30px;line-height:1;font-weight:300}
-.insp-row{display:flex;gap:14px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.insp-row{display:flex;gap:14px;overflow-x:auto;padding:0 16px 0 24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}
 .insp-row::-webkit-scrollbar{display:none}
 .insp-card{flex:none;width:246px;scroll-snap-align:start;text-align:center;display:flex;flex-direction:column;align-items:center}
 .insp-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
@@ -723,6 +730,9 @@ svg{display:block}
       <h2 class="p1-head">Choose a placement or luggage tag</h2>
       <div class="vbox" id="vbox">
         <div class="v3d" id="mV3d"></div>
+        <div class="nudge-hand" id="nudgeHand" aria-hidden="true" title="Drag to rotate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V13"/><path d="M5 11.5V13"/></svg>
+        </div>
         <div class="pins" id="pins">
           <button class="pin" data-pin="tag"><i>+</i><span></span><em class="px" data-pin-x="tag" role="button" aria-label="Remove placement">&times;</em></button>
           <button class="pin" data-pin="ct"><i>+</i><span></span><em class="px" data-pin-x="ct" role="button" aria-label="Remove placement">&times;</em></button>
@@ -751,10 +761,14 @@ svg{display:block}
         <button class="sh-x" data-act="sheet-toggle" aria-label="Close panel">&times;</button>
         <div class="sh-body" id="shBody"></div>
         <div class="sh-sub"><span>Subtotal</span><b id="shSub"></b></div>
-        </div>
-        <div class="sh-bar">
+        <div class="sh-bar sh-bar-tray">
           <button class="circ" data-act="back" aria-label="Back to placements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
-          <button class="btn" id="rvBtn" data-act="review">Review</button>
+          <button class="btn rv-btn" id="rvBtn" data-act="review">Review</button>
+        </div>
+        </div>
+        <div class="sh-bar sh-bar-dock" aria-hidden="true">
+          <button class="circ" data-act="back" aria-label="Back to placements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button class="btn rv-btn" data-act="review">Review</button>
         </div>
       </section>
       <div class="rv" id="rv"><div class="rv-card" id="rvCard" role="dialog" aria-label="Added personalizations"></div></div>
@@ -5415,6 +5429,7 @@ function render(){
   mx.classList.toggle('rail-open',ui.railOpen&&ui.step==='edit');
   mx.classList.toggle('sheet-closed',!ui.sheetOpen);
   const sg=$('#shGrab'); if(sg) sg.setAttribute('aria-expanded', ui.sheetOpen);
+  const dock=document.querySelector('.sh-bar-dock'); if(dock) dock.setAttribute('aria-hidden', ui.sheetOpen?'true':'false');
   $('#mxPrice').textContent=money(BASE_PRICE);
   mx.classList.toggle('has-review', ui.step==='place' && canReview());
   mx.classList.toggle('insp-open',!!ui.insp); $('#insp').setAttribute('aria-hidden',!ui.insp);
@@ -5433,7 +5448,7 @@ window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=fal
 function syncTotals(){
   const t=money(total()), ok=canReview();
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
-  $('#mxTotal').disabled=!ok; $('#rvBtn').disabled=!ok;
+  $('#mxTotal').disabled=!ok; document.querySelectorAll('.rv-btn').forEach(b=>{ b.disabled=!ok; });
 }
 function renderStage(){
   if(!ui.open) return;
@@ -5476,21 +5491,22 @@ function updatePins(){
   });
 }
 /* on load, sway the 3D case so people know it can be dragged */
-function cancelNudge(){ if(nudgeRaf){ cancelAnimationFrame(nudgeRaf); nudgeRaf=0; } }
+function setNudgeHand(on){ const h=$('#nudgeHand'); if(!h) return; h.classList.toggle('on',!!on); h.setAttribute('aria-hidden', on?'false':'true'); }
+function cancelNudge(){ if(nudgeRaf){ cancelAnimationFrame(nudgeRaf); nudgeRaf=0; } setNudgeHand(false); }
 function startNudge(){
   cancelNudge();
   const v=viewers.m;
   if(!v){ if(NO3D){ ui.nudgeDone=true; updatePins(); } else ui.pendingNudge=true; return; }
   ui.pendingNudge=false;
   if(!v.setYaw||matchMedia('(prefers-reduced-motion:reduce)').matches){ ui.nudgeDone=true; updatePins(); return; }
-  ui.nudgeDone=false; updatePins();
+  ui.nudgeDone=false; updatePins(); setNudgeHand(true);
   const t0=performance.now()+325, dur=1050, AMP=.5;
   const tick=now=>{
-    if(!ui.open||ui.step!=='place'){ nudgeRaf=0; return; }
+    if(!ui.open||ui.step!=='place'){ nudgeRaf=0; setNudgeHand(false); return; }
     const t=Math.min(1,Math.max(0,(now-t0)/dur));
     v.setYaw(AMP*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t)*1.35);
     if(t<1) nudgeRaf=requestAnimationFrame(tick);
-    else { nudgeRaf=0; v.setYaw(0); v.want='front'; ui.nudgeDone=true; updatePins(); }
+    else { nudgeRaf=0; v.setYaw(0); v.want='front'; ui.nudgeDone=true; setNudgeHand(false); updatePins(); }
   };
   nudgeRaf=requestAnimationFrame(tick);
 }
@@ -5500,7 +5516,7 @@ function onMReady(){
   if(ui.step==='place'&&!ui.nudgeDone&&(ui.pendingNudge||!nudgeRaf)) startNudge();
   updatePins();
 }
-function userTouched3D(){ if(ui.open&&ui.step==='place'&&!ui.nudgeDone){ cancelNudge(); ui.nudgeDone=true; updatePins(); } }
+function userTouched3D(){ if(ui.open&&ui.step==='place'&&!ui.nudgeDone){ cancelNudge(); ui.nudgeDone=true; setNudgeHand(false); updatePins(); } }
 
 /* ----- sheet content ----- */
 function sampleSVG(st,c){
@@ -5582,7 +5598,7 @@ function renderSheet(){
   fixInk();
   const b=$('#shBody'), top=b.scrollTop;
   b.innerHTML=sheetHTML(); b.scrollTop=top; updateCars(); requestAnimationFrame(updateCars);
-  const rb=$('#rvBtn'); rb.disabled=!canReview();
+  document.querySelectorAll('.rv-btn').forEach(b=>{ b.disabled=!canReview(); });
 }
 function textChanged(){
   const t=$('#toks'); if(t) t.innerHTML=toksHTML(D.text);
