@@ -5152,7 +5152,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:false, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null};
+const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5562,8 +5562,8 @@ function sheetHTML(){
   if(sec==='text'){
     h+=`<div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters. Icons count as characters."><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog">+ icon &#9786;</button></div>${ui.tray?trayHTML():''}
       <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${sampleSVG(D.style,'#111')}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
-    if(ui.pop==='style') h+=`<div class="eyebrow">Font style:<span>${STYLES.find(x=>x.k===D.style).n}</span></div>${car(STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join(''))}`;
-    if(ui.pop==='color') h+=`<div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink');
+    if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font style:<span>${STYLES.find(x=>x.k===D.style).n}</span></div>${car(STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join(''))}</div>`;
+    if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
   }
   if(sec==='icon'){
     h+=`<div class="eyebrow">Icon:<span>${ICONS.find(i=>i.k===D.icon).n}</span></div>${car(ICONS.map(i=>`<button class="icon-tile" aria-pressed="${D.icon===i.k}" aria-label="${i.n}" data-icon="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg></button>`).join(''))}
@@ -5579,8 +5579,8 @@ function sheetHTML(){
   if(sec==='mono'){
     h+=`<div class="field sh-field"><input type="text" class="plain" id="mtxt" value="${esc(D.text)}" placeholder="AWY" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Monogram letters, up to 3"></div>
       <div class="chips"><button class="pill" data-pop="mstyle" aria-expanded="${ui.pop==='mstyle'}"><span class="chipimg">${monoSample(D.mstyle,'#111')}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
-    if(ui.pop==='mstyle') h+=`<div class="eyebrow">Monogram style:<span>${MONO_STYLES.find(x=>x.k===D.mstyle).n}</span></div>${car(MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join(''))}`;
-    if(ui.pop==='color') h+=`<div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink');
+    if(ui.pop==='mstyle') h+=`<div class="sh-reveal"><div class="eyebrow">Monogram style:<span>${MONO_STYLES.find(x=>x.k===D.mstyle).n}</span></div>${car(MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join(''))}</div>`;
+    if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
   }
   if(sec==='school'){
     h+=`<div class="eyebrow">Logo:<span>${(SCHOOLS.find(s=>s.k===D.school)||{n:'Select one'}).n}</span></div>${car(SCHOOLS.map(s=>`<button class="icon-tile sch" aria-pressed="${D.school===s.k}" aria-label="${s.n}" data-school="${s.k}"><img class="sch-ic" src="${s.img}" alt=""></button>`).join(''))}`;
@@ -5591,9 +5591,9 @@ function sheetHTML(){
       h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}</div>`;
     } else {
       h+=`<div class="tog-row"><div class="eyebrow">Custom wheels:<span>${S.wheels?ink(S.wheels).n:'Off'}</span> <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
-      if(S.wheels) h+=`<div style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}</div><p class="assembly">Assembly required. Ships separately.</p>`;
+      if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
       h+=`<div class="tog-row"><div class="eyebrow">Custom handles:<span>${S.handles?ink(S.handles).n:'Off'}</span> <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handles" data-tog="handles"></button></div>`;
-      if(S.handles) h+=`<div style="margin-top:10px">${dots(partInks(),S.handles,'handle')}</div><p class="assembly">Assembly required. Ships separately.</p>`;
+      if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
     }
   }
   if(sec==='addons'){
@@ -5601,12 +5601,29 @@ function sheetHTML(){
   }
   return h+'</div>';
 }
+function scrollSheetReveal(key){
+  if(!matchMedia('(max-width:820px)').matches) return;
+  const run=()=>{
+    const body=$('#shBody'); if(!body) return;
+    const el = key==='wheels'||key==='handles'
+      ? body.querySelector('[data-reveal="'+key+'"]')
+      : body.querySelector('.sh-reveal');
+    if(!el) return;
+    const br=body.getBoundingClientRect(), er=el.getBoundingClientRect();
+    const overflow=er.bottom-(br.bottom-12);
+    if(overflow>0) body.scrollBy({top:overflow+28, behavior:'smooth'});
+    else if(er.top<br.top+8) body.scrollBy({top:er.top-br.top-12, behavior:'smooth'});
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(run));
+}
 function renderSheet(){
   if(ui.step!=='edit'||!D) return;
   fixInk();
   const b=$('#shBody'), top=b.scrollTop;
+  const reveal=ui.scrollReveal; ui.scrollReveal=null;
   b.innerHTML=sheetHTML(); b.scrollTop=top; updateCars(); requestAnimationFrame(updateCars);
   document.querySelectorAll('.rv-btn').forEach(b=>{ b.disabled=!canReview(); });
+  if(reveal) scrollSheetReveal(reveal);
 }
 function textChanged(){
   const t=$('#toks'); if(t) t.innerHTML=toksHTML(D.text);
@@ -5759,7 +5776,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.tray!==undefined){ ui.tray=!ui.tray; ui.pop=null; return renderSheet(); }
   if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderSheet(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
-  if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; return renderSheet(); }
+  if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
   if(t.dataset.style){ D.style=t.dataset.style; renderSheet(); return renderStage(); }
   if(t.dataset.mstyle){ D.mstyle=t.dataset.mstyle; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
@@ -5768,7 +5785,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.suitc){ S.suit=t.dataset.suitc; fixInk(); renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.wheel){ S.wheels=t.dataset.wheel; ui.forceView='front'; renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.handle){ S.handles=t.dataset.handle; ui.forceView='handle'; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on) ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
+  if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=!S.stickers; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
