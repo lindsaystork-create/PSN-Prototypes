@@ -5171,6 +5171,8 @@ function total(){
   return t+extrasTotal();
 }
 function sanitize(v){ return v.toUpperCase().replace(ALLOWED,'').slice(0,MAX_CHARS); }
+function isMonoCompatible(t){ return !t || [...t].every(c=>c>='A'&&c<='Z'); }
+function sanitizeMono(v){ return v.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3); }
 function hasContent(p){
   switch(p.type){
     case 'text': return p.text.length>0;
@@ -5697,7 +5699,13 @@ function animateTrayIn(){
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
   const ty=SEC_TYPE[s];
-  if(ty&&D){ D.type=ty; if(ty==='icon'&&!D.icon) D.icon='smiley'; if(ty==='school'&&!D.school) D.school=SCHOOLS[0].k; }
+  if(ty&&D){
+    D.type=ty;
+    if(ty==='icon'&&!D.icon) D.icon='smiley';
+    if(ty==='school'&&!D.school) D.school=SCHOOLS[0].k;
+    // Text tray allows digits/icons; monogram only accepts A–Z. Drop incompatible input so we ghost AWY.
+    if(ty==='mono' && !isMonoCompatible(D.text)) D.text='';
+  }
   render(); animateTrayIn();
 }
 function editPlacement(id){
@@ -5806,7 +5814,7 @@ document.addEventListener('input',e=>{
     textChanged();
     if(ui.tray){ const tr=document.querySelector('.tray'); if(tr) tr.outerHTML=trayHTML(); }
   }
-  if(e.target.id==='mtxt'){ const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3); e.target.value=v; D.text=v; textChanged(); }
+  if(e.target.id==='mtxt'){ const v=sanitizeMono(e.target.value); e.target.value=v; D.text=v; textChanged(); }
   if(e.target.id==='scale'){ D.k=+e.target.value; renderStage(); }
 });
 document.addEventListener('change',e=>{ if(e.target.id==='file'&&e.target.files[0]) handleFile(e.target.files[0]); });
