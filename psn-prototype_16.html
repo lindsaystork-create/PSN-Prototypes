@@ -4849,7 +4849,7 @@ function tagThumb(){
    3D PREVIEW (three.js, GLB model embedded)
    ========================================================= */
 const viewers={}; let NO3D=false, GLB=null;
-const U=0.00176; // metres per SVG unit (body ~220 units = 0.387 m)
+const U=0.00150; // metres per SVG unit (body ~220 units = 0.330 m) — slightly smaller placements
 function glbBuf(){ if(!GLB){ const b=atob(document.getElementById('glbData').textContent.trim()); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); GLB=u.buffer; } return GLB; }
 function initViewer(key,sel){
   const el=document.querySelector(sel);
