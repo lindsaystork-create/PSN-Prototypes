@@ -343,8 +343,13 @@ svg{display:block}
 .hb svg{width:22px;height:22px}
 .hb-back{border:1px solid #111;width:34px;height:34px;margin:3px 0 0 3px}
 .hb-back svg{width:18px;height:18px}
+.hb-back-label{display:none}
 @media (max-width:820px){.hb-back,.hb-x2{display:none}}
-@media (min-width:821px){.hb-x1{display:none}.mx-title{font-size:18px;padding-top:4px}.mx-top{padding:20px 22px 0}}
+@media (min-width:821px){
+  .hb-x1{display:none}.mx-title{font-size:18px;padding-top:4px}.mx-top{padding:20px 22px 0}
+  .hb-back{width:auto;height:34px;padding:0 14px 0 10px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;gap:6px;place-items:unset}
+  .hb-back-label{display:inline;font-size:13px;font-weight:500;letter-spacing:.02em;white-space:nowrap;line-height:1}
+}
 
 /* stage */
 .mx-stage{position:relative;flex:1;min-height:0}
@@ -727,7 +732,7 @@ svg{display:block}
     <header class="mx-top">
       <div class="slot">
         <button class="hb hb-x1" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-        <button class="hb hb-back" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="hb hb-back" data-act="back" aria-label="Back to placement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span class="hb-back-label">Back to placement</span></button>
       </div>
       <div class="mx-title">The Bigger Carry-On<b id="mxPrice"></b><button class="mx-total" id="mxTotal" data-act="review"></button></div>
       <button class="hb hb-x2" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -5152,7 +5157,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:false, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null};
+const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5241,7 +5246,7 @@ function layoutSVG(L,ox,oy,c,style){
 }
 function markFrag(pl, ghost){ pl=norm(pl);
   const c = pl.type==='logo' ? '#fff' : ink(pl.color).h;
-  const op = (ghost&&pl.type!=='text')?' opacity=".35"':'';
+  const op = (ghost&&(pl.type!=='text'||pl.faint))?' opacity=".35"':'';
   const txt = pl.type==='text' ? (pl.text || (ghost?'AWY':'')) : '';
   let out='';
   if(pl.pos==='tag'){
@@ -5347,9 +5352,9 @@ function markSpec(pl,ghost){ pl=norm(pl);
     else return null;
   }
   const pad=2; const W=w+pad*2,H=h+pad*2;
-  const key=[pl.pos,pl.type,pl.text,pl.style,pl.color,pl.icon,pl.logo?hs(pl.logo):'',ghost,pl.k].join('|');
+  const key=[pl.pos,pl.type,pl.text,pl.style,pl.color,pl.icon,pl.logo?hs(pl.logo):'',ghost,pl.k,pl.faint?'1':''].join('|');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W} ${H}" width="__PW__" height="__PH__">${body}</svg>`;
-  return {key,pos:pl.pos,W,H,svg,w:W*U*.72,h:H*U*.72,opacity:(ghost&&pl.type!=='text')?.35:1};
+  return {key,pos:pl.pos,W,H,svg,w:W*U*.72,h:H*U*.72,opacity:(ghost&&(pl.type!=='text'||pl.faint))?.35:1};
 }
 function rasterMark(sp){
   if(!sp) return Promise.resolve(null);
@@ -5430,7 +5435,7 @@ function closeModal(){
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
 }
 function snapFront(){ const v=viewers.m; if(v){ v.want=null; } }
-function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
+function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } else ui.hoverPos=null; ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
 
 function render(){
   const mx=$('#mx');
@@ -5462,9 +5467,14 @@ function syncTotals(){
 function renderStage(){
   if(!ui.open) return;
   const editing=ui.step==='edit'&&D;
-  const ghost = editing && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text));
-  const draft = editing && (hasContent(D)||ghost) ? D : null;
+  let ghost = editing && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text));
+  let draft = editing && (hasContent(D)||ghost) ? D : null;
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
+  // Desktop place-step: faint AWY preview while hovering an available placement pin
+  if(!editing && ui.step==='place' && ui.hoverPos && matchMedia('(min-width:821px)').matches && !S.placements.some(p=>p.pos===ui.hoverPos)){
+    draft={pos:ui.hoverPos,type:'text',text:'AWY',style:'dot',color:defaultInk(),faint:true};
+    ghost=true;
+  }
   let view = editing ? viewFor(D.pos) : ui.step==='place' ? ui.pview : 'front';
   if(ui.forceView) view=ui.forceView;
   paint3d('m',{placements:placed, draft, ghost, wheels:S.wheels, handles:S.handles, view});
@@ -5848,6 +5858,22 @@ function sampleLogo(){
 document.getElementById('riIcon').innerHTML=iconSVG('smiley','currentColor').replace(/stroke-width="1.9"/g,'stroke-width="1.7"');
 ['#pdpSuit'].forEach(q=>document.querySelector(q).addEventListener('pointerdown',()=>document.querySelectorAll('#rotP').forEach(e=>e.classList.add('used'))));
 $('#mV3d').addEventListener('pointerdown',userTouched3D);
+const pinsEl=$('#pins');
+if(pinsEl){
+  pinsEl.addEventListener('mouseover',e=>{
+    if(!matchMedia('(min-width:821px)').matches || ui.step!=='place') return;
+    const pin=e.target.closest('.pin[data-pin]');
+    if(!pin||pin.classList.contains('off')||pin.classList.contains('done')){
+      if(ui.hoverPos){ ui.hoverPos=null; renderStage(); }
+      return;
+    }
+    const k=pin.dataset.pin;
+    if(ui.hoverPos!==k){ ui.hoverPos=k; renderStage(); }
+  });
+  pinsEl.addEventListener('mouseleave',()=>{
+    if(ui.hoverPos){ ui.hoverPos=null; renderStage(); }
+  });
+}
 $('#shBody').addEventListener('scroll',updateCars,true);
 window.addEventListener('resize',updateCars);
 new ResizeObserver(()=>{ const sh=$('#sheet'); $('#mx').style.setProperty('--sh',(sh.offsetHeight)+'px'); updatePins(); fitSheetToRail(); }).observe($('#sheet'));
