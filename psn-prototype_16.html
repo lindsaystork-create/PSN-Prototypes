@@ -4971,6 +4971,11 @@ function closeModal(){
   ui.editId=null; D=null; renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
 }
 function previewPlacements(){ return S.placements.filter(p=>p.id!==ui.editId); }
+function faceIconPlacement(){
+  ui.view = D && D.pos==='bc' ? 'back' : 'front';
+  const v=viewers.m;
+  if(v){ v.want=null; if(v.setView) v.setView(ui.view); }
+}
 function showHandleView(){
   ui.view='side';
   const v=viewers.m;
@@ -5146,10 +5151,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.tray!==undefined){ ui.tray=!ui.tray; ui.pop=null; return renderModal(); }
   if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderModal(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
-  if(t.dataset.type){ D.type=t.dataset.type; ui.tray=false; ui.pop=null; ui.err=''; return renderModal(); }
+  if(t.dataset.type){ D.type=t.dataset.type; ui.tray=false; ui.pop=null; ui.err=''; if(D.type==='icon'){ if(!D.icon) D.icon=ICONS[0].k; faceIconPlacement(); } return renderModal(); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; return renderModal(); }
   if(t.dataset.style){ D.style=t.dataset.style; return renderModal(); }
-  if(t.dataset.icon){ D.icon=t.dataset.icon; return renderModal(); }
+  if(t.dataset.icon){ D.icon=t.dataset.icon; faceIconPlacement(); return renderModal(); }
   if(t.dataset.pos){ if(t.getAttribute('aria-disabled')==='true') return toast(POS[t.dataset.pos].n+' already has a personalization'); D.pos=t.dataset.pos; ui.view=D.pos==='bc'?'back':'front'; return renderModal(); }
   if(t.dataset.ink){
     if(t.getAttribute('aria-disabled')==='true') return;
