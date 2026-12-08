@@ -13,7 +13,7 @@
 @font-face{font-family:"Graphik";font-weight:400;src:local("Graphik"),local("Graphik-Regular"),local("Graphik Regular")}
 @font-face{font-family:"Graphik";font-weight:500;src:local("Graphik Medium"),local("Graphik-Medium")}
 :root{
-  --ink:#111; --ink-2:#555; --ink-3:#8a8a8a; --line:#e3e1de; --bg:#fff; --stage:#e7e3df; --pdp:#ebebeb;
+  --ink:#111; --ink-2:#555; --ink-3:#8a8a8a; --line:#e3e1de; --bg:#fff; --stage:#D7D2CF; --pdp:#ebebeb;
   --lime:#e4e39a; --focus:#1a57ff;
   --font:"Graphik","Graphik Web","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
@@ -323,7 +323,7 @@ svg{display:block}
 .ovl{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.52)}
 .ovl.open{display:block;animation:fade .18s ease}
 .scrim{position:absolute;inset:0}
-.mx{position:absolute;inset:0;background:var(--stage);display:flex;flex-direction:column;overflow:hidden;--sh:0px;--vt:8px;--vb:130px;animation:rise .22s ease}
+.mx{position:absolute;inset:0;background:#D7D2CF;display:flex;flex-direction:column;overflow:hidden;--sh:0px;--vt:8px;--vb:130px;animation:rise .22s ease}
 /* full-width modal on smaller desktops so the case keeps its size; inset only on wide screens */
 @media (min-width:1440px){.mx{left:350px}}
 .mx[data-step="place"]{--vt:8px;--vb:164px}
@@ -397,14 +397,18 @@ svg{display:block}
 .rail{display:none;position:absolute;right:10px;top:14px;z-index:4;flex-direction:column;align-items:center;gap:12px}
 @media (max-width:820px){.rail{top:-50px;right:18px;z-index:7}}
 [data-step="edit"] .rail{display:flex}
-.ri{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#111;background:none}
-.ric{width:44px;height:44px;border-radius:50%;background:#5a5a5a;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:background .15s,color .15s}
-.ric svg{width:20px;height:20px}
-.ric-t{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:22px;line-height:1;color:#111}
-.ri.on .ric{background:#fff;color:#111}
-.ri.on .ric-t{color:#111}
-.ri:not(.on) .ric-t{color:#fff}
-.rl{display:block;font-size:12px;font-weight:500;text-align:center;line-height:1.2;letter-spacing:.01em}
+.ri{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#111;background:none}
+.ric{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#111;
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.22));
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 4px 14px rgba(60,50,40,.12),inset 0 1px 0 rgba(255,255,255,.85);
+  transition:background .15s,color .15s,box-shadow .15s,border-color .15s}
+.ric svg{width:16px;height:16px}
+.ric-t{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:17px;line-height:1;color:#111}
+.ri.on .ric{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.7));border-color:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(60,50,40,.16),inset 0 1px 0 #fff;color:#111}
+.ri.on .ric-t,.ri:not(.on) .ric-t{color:#111}
+.rl{display:block;font-size:11px;font-weight:500;text-align:center;line-height:1.2;letter-spacing:.01em}
 .ri[data-sec="addons"]{display:flex}
 .rchev{display:none!important}
 .rail-scrim{display:none!important}
@@ -412,7 +416,7 @@ svg{display:block}
 .rchev svg{width:16px;height:16px;transition:transform .2s}
 .rail-scrim{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
 .mx.rail-open .rail-scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
-.pie{display:block;width:22px;height:22px;border-radius:50%;background:conic-gradient(#f0d95a 0 25%,#e8708f 0 50%,#6f8fd9 0 62%,#48b99a 0 82%,#f0d95a 0)}
+.pie{display:block;width:18px;height:18px;border-radius:50%;background:conic-gradient(#f0d95a 0 25%,#e8708f 0 50%,#6f8fd9 0 62%,#48b99a 0 82%,#f0d95a 0)}
 @media (max-width:820px){
   .rail{z-index:8;top:8px;right:12px;gap:14px}
   .rail .ri{gap:6px}
@@ -437,7 +441,13 @@ svg{display:block}
 .sh-x{display:none!important}
 .sh-bar{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
 .sh-bar .btn{flex:1;height:52px;border-radius:26px;letter-spacing:.1em}
-.circ{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid #111;display:grid;place-items:center;background:#fff}
+.sh-tray{position:relative}
+.sh-nav{position:absolute;top:10px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#111;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sh-nav svg{width:14px;height:14px}
+.sh-nav-prev{left:12px}
+.sh-nav-next{right:12px}
+.sh-body{padding-top:28px}
+.circ{display:none!important;flex:none;width:52px;height:52px;border-radius:50%;border:1px solid #111;place-items:center;background:#fff}
 .circ svg{width:24px;height:24px}
 .sh-grab{display:none}
 .sh-tray{display:contents}
@@ -520,7 +530,7 @@ svg{display:block}
 .dock{display:contents}
 @media (min-width:821px){
   .mx[data-step="edit"]{--vt:0px;--vb:0px;--vr:500px}
-  .mx[data-step="edit"]{background:radial-gradient(55% 70% at 88% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(40% 50% at 78% 92%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),var(--stage)}
+  .mx[data-step="edit"]{background:radial-gradient(55% 70% at 88% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(40% 50% at 78% 92%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),#D7D2CF}
   .dock{display:none;position:absolute;right:41px;top:16px;z-index:8;grid-template-columns:auto 340px;gap:10px;align-items:stretch;max-height:calc(100% - 32px)}
   .mx[data-step="edit"] .dock{display:grid}
   /* icon tray: frosted glass */
@@ -768,15 +778,15 @@ svg{display:block}
       <section class="sheet" id="sheet" aria-live="polite">
         <div class="sh-tray" id="shTray">
         <button class="sh-grab" id="shGrab" type="button" aria-label="Drag to dismiss panel" aria-expanded="true"><span></span></button>
+        <button class="sh-nav sh-nav-prev" data-act="sec-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="sh-nav sh-nav-next" data-act="sec-next" aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <div class="sh-body" id="shBody"></div>
         <div class="sh-sub"><span>Subtotal</span><b id="shSub"></b></div>
         <div class="sh-bar sh-bar-tray">
-          <button class="circ" data-act="back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
           <button class="btn rv-btn" id="rvBtn" data-act="confirm">Confirm</button>
         </div>
         </div>
         <div class="sh-bar sh-bar-dock" aria-hidden="true">
-          <button class="circ" data-act="back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
           <button class="btn rv-btn" data-act="confirm">Confirm</button>
         </div>
       </section>
@@ -5716,6 +5726,11 @@ function animateTrayIn(){
     setTimeout(clear,400);
   });
 }
+const RAIL_SECS=['text','colors','addons'];
+function shiftRailSec(dir){
+  let i=RAIL_SECS.indexOf(ui.sec); if(i<0) i=0;
+  setSec(RAIL_SECS[(i+dir+RAIL_SECS.length)%RAIL_SECS.length]);
+}
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
   if(s==='text'&&D){ if(!['text','icon','logo'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; }
@@ -5753,6 +5768,8 @@ document.addEventListener('click',e=>{
   if(a==='close') return closeModal();
   if(a==='back') return goBack();
   if(a==='review') return goReview();
+  if(a==='sec-prev') return shiftRailSec(-1);
+  if(a==='sec-next') return shiftRailSec(1);
   if(a==='confirm'){
     if(D&&hasContent(D)){ const id=commitDraft(); ui.editId=id; D={...S.placements.find(p=>p.id===id)}; }
     if(canReview()) return goReview();
