@@ -448,6 +448,7 @@ svg{display:block}
 .sh-tray{position:relative}
 .sh-nav{flex:none;width:40px;height:40px;border-radius:50%;display:none;place-items:center;color:#111;background:#fff;border:1px solid rgba(0,0,0,.14);box-shadow:0 1px 4px rgba(0,0,0,.08);pointer-events:auto}
 .sh-nav svg{width:16px;height:16px}
+.sh-nav:disabled,.sh-nav[aria-disabled="true"]{opacity:.28;pointer-events:none;box-shadow:none}
 .sh-body{padding-top:18px}
 @media (max-width:820px){.sh-bar .sh-nav{display:grid}.sh-body{padding-top:8px}}
 .circ{display:none!important;flex:none;width:52px;height:52px;border-radius:50%;border:1px solid #111;place-items:center;background:#fff}
@@ -5545,6 +5546,7 @@ function syncTotals(){
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
   $('#mxTotal').disabled=!ok;
   document.querySelectorAll('.rv-btn,[data-act="confirm"]').forEach(b=>{ b.disabled=!ok; b.textContent=label; });
+  syncSecNav();
 }
 function renderStage(){
   if(!ui.open) return;
@@ -5648,7 +5650,7 @@ const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
 const partInks=()=>INKS.filter(i=>i.w);
-const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Luggage',addons:'Add-ons'};
+const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Custom luggage colors',addons:'Add-ons'};
 function accD(k,label,cur,price,attr){
   const open=ui.acc===k, c=cur?ink(cur):null;
   return `<div class="acc-item${open?' open':''}"><button class="acc-head" aria-expanded="${open}" data-accd="${k}"><span>${label}</span><span class="r">${c?`<span class="sel"><i style="background:${c.h}"></i>${c.n}</span>`:''}<span class="price-tag ${cur?'on':''}">+${money(price)}</span><span class="pm">${open?'\u2212':'+'}</span></span></button><div class="acc-panel"><div class="acc-inner"><div class="acc-body"><div class="eyebrow">Color:<span>${c?c.n:'Select one'}</span></div>${dots(partInks(),cur,attr)}${cur?`<button class="link acc-rm" data-remove-x="${k}">Remove</button>`:''}<p class="assembly">Assembly required. Ships separately.</p></div></div></div></div>`;
@@ -5666,7 +5668,7 @@ function sheetHTML(){
       const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
       const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
         +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="Monogram ${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
-      h+=`<div class="eyebrow">Enter your text:</div>
+      h+=`<div class="eyebrow">Enter text:</div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML():''}
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
@@ -5826,7 +5828,13 @@ function animateTrayIn(){
 const RAIL_SECS=['text','colors','addons'];
 function shiftRailSec(dir){
   let i=RAIL_SECS.indexOf(ui.sec); if(i<0) i=0;
-  setSec(RAIL_SECS[(i+dir+RAIL_SECS.length)%RAIL_SECS.length]);
+  const n=i+dir; if(n<0||n>=RAIL_SECS.length) return;
+  setSec(RAIL_SECS[n]);
+}
+function syncSecNav(){
+  const i=Math.max(0, RAIL_SECS.indexOf(ui.sec));
+  document.querySelectorAll('.sh-nav-prev').forEach(b=>{ b.disabled=i<=0; b.setAttribute('aria-disabled', i<=0); });
+  document.querySelectorAll('.sh-nav-next').forEach(b=>{ b.disabled=i>=RAIL_SECS.length-1; b.setAttribute('aria-disabled', i>=RAIL_SECS.length-1); });
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
