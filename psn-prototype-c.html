@@ -5432,11 +5432,12 @@ function subOf(p){
          p.type==='mono'?`Monogram: ${esc(p.text)}`: p.type==='school'?`College logo: ${SCHOOLS.find(s=>s.k===p.school).n}`:'Uploaded logo';
 }
 function renderPDP(){
-  paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,view:S.pdpView});
-  $('#pdpPrice').innerHTML = money(total())+' <s>'+money(WAS_PRICE)+'</s>'; $('#pdpInColor').textContent=' in '+suitName();
-  $('#pdpColorName').textContent = ' '+suitName();
-  $('#pdpSwatches').innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
-  $('#addCart').textContent = 'Add to cart - '+money(total());
+  try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,view:S.pdpView}); }catch(e){ console.warn(e); }
+  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total())+' <s>'+money(WAS_PRICE)+'</s>';
+  const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
+  const colorName=$('#pdpColorName'); if(colorName) colorName.textContent = ' '+suitName();
+  const sw=$('#pdpSwatches'); if(sw) sw.innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).filter(Boolean).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
+  const addCart=$('#addCart'); if(addCart) addCart.textContent = 'Add to cart - '+money(total());
 
   const m=$('#persoMount');
   if(!S.placements.length && !S.wheels && !S.handles && !S.stickers){ m.innerHTML=''; return; }
@@ -5917,7 +5918,7 @@ function sampleLogo(){
 }
 
 /* ----- init ----- */
-document.getElementById('riIcon').innerHTML=iconSVG('smiley','currentColor').replace(/stroke-width="1.9"/g,'stroke-width="1.7"');
+const riIcon=document.getElementById('riIcon'); if(riIcon) riIcon.innerHTML=iconSVG('smiley','currentColor').replace(/stroke-width="1.9"/g,'stroke-width="1.7"');
 ['#pdpSuit'].forEach(q=>document.querySelector(q).addEventListener('pointerdown',()=>document.querySelectorAll('#rotP').forEach(e=>e.classList.add('used'))));
 $('#mV3d').addEventListener('pointerdown',userTouched3D);
 const pinsEl=$('#pins');
@@ -6037,8 +6038,8 @@ initViewer('pdp','#pdpSuit'); renderPDP();
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
-$('#riSchool').innerHTML='<img src="'+schoolURL('pennst')+'" alt="Penn State">';
-$('#inspRow').innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join('');
+const riSchool=$('#riSchool'); if(riSchool) riSchool.innerHTML='<img src="'+schoolURL('pennst')+'" alt="Penn State">';
+const inspRow=$('#inspRow'); if(inspRow) inspRow.innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join('');
 
 /* ----- small suitcase icon, used in review and cart ----- */
 function suitIcon(hex,size){
