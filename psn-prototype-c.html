@@ -5662,7 +5662,7 @@ function sheetHTML(){
       h+=`<div class="eyebrow">Enter your text:</div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML():''}
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
-      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font style'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
+      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
     } else if(D.type==='icon'){
       const ic=ICONS.find(i=>i.k===D.icon);
