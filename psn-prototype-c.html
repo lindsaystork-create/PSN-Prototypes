@@ -511,11 +511,12 @@ svg{display:block}
 .mx #shBody .tile .img svg{height:50px}
 .mx .bigdot{margin:5px 2px 5px 5px}
 /* top picks frame around recommended print colors */
-.ink-picks{flex:none;position:relative;display:inline-flex;align-items:center;border:1px solid #d0d0d0;border-radius:10px;padding:8px 8px 12px;margin:4px 10px 10px 0;background:#fff}
-.ink-picks-dots{display:flex;align-items:center;gap:2px}
-.ink-picks .bigdot{margin:4px}
-.ink-picks-lbl{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fff;padding:0 8px;font-size:11px;line-height:1.2;color:var(--ink-2);white-space:nowrap;pointer-events:none}
-.mx .row-scroll.colors.ink-row{align-items:center;gap:8px;padding-bottom:16px}
+.ink-picks{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d0d0d0;border-radius:10px;padding:8px 10px;margin:0;background:#fff;box-sizing:border-box}
+.ink-picks-dots{display:flex;align-items:center;gap:10px}
+.ink-picks .bigdot{margin:0!important}
+.ink-picks-lbl{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fff;padding:0 7px;font-size:11px;line-height:1;color:var(--ink-2);white-space:nowrap;pointer-events:none}
+.mx .row-scroll.colors.ink-row{display:flex;align-items:center;gap:10px;padding-top:6px;padding-bottom:20px}
+.mx .row-scroll.colors.ink-row > .bigdot{margin:0}
 .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .tog-row .eyebrow{margin:0!important}
 .switch{width:48px;height:28px;border-radius:14px;background:#cfcfcf;position:relative;flex:none;transition:background .15s}
@@ -613,9 +614,11 @@ svg{display:block}
   .mx .bigdot{width:28px;height:28px;margin:0}
   .mx .bigdot[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
   .mx .row-scroll.colors{display:flex;flex-wrap:wrap;gap:12px 8px;align-items:center;overflow:visible;padding:6px 20px 12px}
-  .mx .row-scroll.colors.ink-row{padding-bottom:18px}
-  .mx .ink-picks{margin:0 4px 8px 0;padding:8px 8px 12px}
-  .mx .ink-picks .bigdot{margin:0 4px}
+  .mx .row-scroll.colors.ink-row{gap:10px;padding-top:8px;padding-bottom:22px;align-items:center}
+  .mx .row-scroll.colors.ink-row > .bigdot{margin:0}
+  .mx .ink-picks{margin:0;padding:8px 10px}
+  .mx .ink-picks-dots{gap:10px}
+  .mx .ink-picks .bigdot{margin:0!important}
   /* 40px icon tiles */
   .mx .icon-tile{width:40px;height:40px}
   .mx .icon-tile svg{width:26px;height:26px}
