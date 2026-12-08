@@ -5229,6 +5229,22 @@ const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'mono',school:'sch
 function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || S.stickers || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
+function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
+function blockedPositions(){ return []; }
+function placeTilesHTML(){
+  if(!D) return '';
+  const taken=takenPositions(), blocked=blockedPositions();
+  const tiles=POS_ORDER.map(k=>{
+    const dis=taken.includes(k)||blocked.includes(k);
+    const lbl=taken.includes(k)?'Added':'Unavailable';
+    const draftType=D.type==='logo'?'text':D.type;
+    const img = k==='tag'
+      ? tagThumb()
+      : suitSVG({placements:[], draft:{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}, ghost:false, view:viewFor(k), label:''});
+    return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
+  }).join('');
+  return '<div class="eyebrow">Choose placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'')+'</span></div>'+car(tiles,'place');
+}
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
 
@@ -5593,7 +5609,8 @@ function sheetHTML(){
   let h='';
   if(sec==='text'){
     h+=`<div class="sh-sec">
-      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>`;
+      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>
+      ${placeTilesHTML()}`;
     if(D.type==='text'){
       h+=`<div class="eyebrow">Enter your text:<span>Add up to ${MAX_CHARS} characters</span></div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog">+ icon &#9786;</button></div>${ui.tray?trayHTML():''}
@@ -5826,7 +5843,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderSheet(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos='ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; if(D.type==='text'&&!isMonoCompatible(D.text)&&/[\uE000-\uE0FF]/.test(D.text)===false){ /* keep text */ } renderSheet(); return renderStage(); }
+  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; if(D.type==='text'&&!isMonoCompatible(D.text)&&/[\uE000-\uE0FF]/.test(D.text)===false){ /* keep text */ } renderSheet(); return renderStage(); }
+  if(t.dataset.pos){
+    if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
+    D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
+    renderSheet(); return renderStage();
+  }
   if(t.dataset.style){ D.style=t.dataset.style; renderSheet(); return renderStage(); }
   if(t.dataset.mstyle){ D.mstyle=t.dataset.mstyle; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
@@ -5945,7 +5967,7 @@ window.addEventListener('resize', fitSheetToRail);
   window.__dismissEditTray=dismissTray;
   const canStartFrom=(target)=>{
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
-    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-tray],.seg,.pill,.chip,.swatch')) return false;
+    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-pos],[data-tray],.seg,.pill,.chip,.swatch,.tile,.icon-tile')) return false;
     if(target.closest('#shGrab')||target===grab) return true;
     const t=trayEl(); if(!t||!t.contains(target)) return false;
     const body=bodyEl();
