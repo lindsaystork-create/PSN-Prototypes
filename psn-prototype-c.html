@@ -133,7 +133,8 @@ svg{display:block}
 .info-top h1{font-size:32px;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin-bottom:12px}
 .info-top h1 .in{font-size:14px;font-weight:400;letter-spacing:0;margin-left:6px}
 .rating{font-size:14px;color:var(--ink);margin-bottom:6px}.rating .stars{letter-spacing:2px;margin-right:6px}
-.price{font-size:18px;font-weight:400;color:var(--ink);margin-bottom:22px}.price s{color:#777;margin-left:4px}
+.price{font-size:18px;font-weight:400;color:var(--ink);margin-bottom:14px}.price s{color:#777;margin-left:4px}
+.pdp-inspire{display:inline-flex;align-items:center;margin:0 0 18px}
 .pay{font-size:14px;color:var(--ink);margin-bottom:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .zi{background:#eceafb;color:#4a28d8;border-radius:12px;padding:3px 10px;font-size:14px}
 .info-bot .swatches{margin:12px 0 28px}
@@ -671,10 +672,10 @@ svg{display:block}
 }
 
 /* Get Inspired panel */
-.insp-scrim{display:none;position:absolute;inset:0;z-index:39}
-.mx.insp-open .insp-scrim{display:block}
-.insp{position:absolute;left:0;right:0;bottom:0;z-index:40;background:#fff;border-radius:22px 22px 0 0;padding:20px 0 calc(22px + env(safe-area-inset-bottom));transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s linear .32s;box-shadow:0 -6px 30px rgba(0,0,0,.14)}
-.mx.insp-open .insp{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s}
+.insp-scrim{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.28)}
+body.insp-open .insp-scrim{display:block}
+.insp{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:22px 22px 0 0;padding:20px 0 calc(22px + env(safe-area-inset-bottom));transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s linear .32s;box-shadow:0 -6px 30px rgba(0,0,0,.14)}
+body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s}
 .insp-h{position:relative;text-align:center;font-size:16px;font-weight:500;padding:0 56px 18px}
 .insp-h .xbtn{position:absolute;right:14px;top:-8px;width:40px;height:40px;font-size:30px;line-height:1;font-weight:300}
 .insp-row{display:flex;gap:14px;overflow-x:auto;padding:0 16px 0 24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}
@@ -773,6 +774,7 @@ svg{display:block}
     <h1>The Bigger Carry-On<span class="in" id="pdpInColor"></span></h1>
     <p class="rating"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <u>4.5</u> (14K)</p>
     <p class="price" id="pdpPrice"></p>
+    <button class="inspire pdp-inspire" type="button" data-act="inspire">Get Inspired</button>
     <p class="pay"><span class="zi">Zero interest</span> 4 payments, or from $19.95/mo with Shop Pay</p>
   </section>
   <section class="gallery" aria-label="Product image">
@@ -851,13 +853,13 @@ svg{display:block}
       <div class="rv" id="rv"><div class="rv-card" id="rvCard" role="dialog" aria-label="Added personalizations"></div></div>
       </div>
     </div>
+  </div>
+</div>
     <div class="insp-scrim" data-act="insp-close"></div>
     <section class="insp" id="insp" role="dialog" aria-label="Our favorite combinations" aria-hidden="true">
       <div class="insp-h"><span>Our favorite combinations</span><button class="xbtn" data-act="insp-close" aria-label="Close">&times;</button></div>
       <div class="insp-row" id="inspRow"></div>
     </section>
-  </div>
-</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="cartpg" id="cartPg" role="dialog" aria-label="Cart" aria-hidden="true"></div>
@@ -5592,6 +5594,7 @@ function openModal(editId){
 }
 function closeModal(){
   cancelNudge(); ui.open=false; ui.tray=false; ui.insp=false; D=null; ui.editId=null;
+  document.body.classList.remove('insp-open');
   $('#ovl').classList.remove('open'); document.body.style.overflow='';
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
 }
@@ -5607,7 +5610,7 @@ function render(){
   const dock=document.querySelector('.sh-bar-dock'); if(dock) dock.setAttribute('aria-hidden', ui.sheetOpen?'true':'false');
   $('#mxPrice').textContent=money(BASE_PRICE);
   mx.classList.toggle('has-review', ui.step==='place' && canReview());
-  mx.classList.toggle('insp-open',!!ui.insp); $('#insp').setAttribute('aria-hidden',!ui.insp);
+  document.body.classList.toggle('insp-open',!!ui.insp); $('#insp').setAttribute('aria-hidden',!ui.insp);
   syncTotals();
   const rchev=$('#rchev'); if(rchev) rchev.setAttribute('aria-expanded',ui.railOpen);
   document.querySelectorAll('.ri').forEach(b=>{
