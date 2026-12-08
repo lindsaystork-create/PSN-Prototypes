@@ -5547,7 +5547,8 @@ function syncTotals(){
 function renderStage(){
   if(!ui.open) return;
   const editing=ui.step==='edit'&&D;
-  let ghost = editing && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
+  // Placeholder previews only while on Text/Icon; hide incomplete drafts on Luggage/Add-ons
+  let ghost = editing && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
   let draft = editing && (hasContent(D)||ghost) ? D : null;
   // Icon tray: faint preview of the first icon until the user selects one
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
