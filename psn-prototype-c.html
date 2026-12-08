@@ -5778,9 +5778,9 @@ function sheetHTML(){
     if(matchMedia('(min-width:821px)').matches){
       h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}</div>`;
     } else {
-      h+=`<div class="tog-row"><div class="eyebrow">Custom wheels:<span>${S.wheels?ink(S.wheels).n:'Off'}</span> <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
+      h+=`<div class="tog-row"><div class="eyebrow">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
-      h+=`<div class="tog-row"><div class="eyebrow">Custom handle:<span>${S.handles?ink(S.handles).n:'Off'}</span> <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"></button></div>`;
+      h+=`<div class="tog-row"><div class="eyebrow">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"></button></div>`;
       if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
     }
   }
