@@ -386,7 +386,7 @@ svg{display:block}
 .addon-sec{padding:14px 0;border-top:1px solid #d5d2cf}
 .addon-sec:first-child{padding-top:4px;border-top:0}
 .addon-sec:last-child{padding-bottom:4px}
-.addon-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.addon-head{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .addon-sec.open .addon-head{margin-bottom:10px}
 .addon-head .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;min-width:0}
 .addon-head .price-tag{flex:none}
@@ -533,12 +533,12 @@ svg{display:block}
 .ink-picks-lbl{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fff;padding:0 7px;font-size:11px;line-height:1;color:var(--ink-2);white-space:nowrap;pointer-events:none}
 .mx .row-scroll.colors.ink-row{display:flex;align-items:center;gap:10px;padding-top:6px;padding-bottom:20px}
 .mx .row-scroll.colors.ink-row > .bigdot{margin:0}
-.tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #d5d2cf}
+.tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none;-webkit-user-select:none}
 .tog-row .eyebrow{margin:0!important}
-.switch{width:48px;height:28px;border-radius:14px;background:#cfcfcf;position:relative;flex:none;transition:background .15s}
+.switch{width:48px;height:28px;border-radius:14px;background:#cfcfcf;position:relative;flex:none;transition:background .15s;pointer-events:none}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
-.switch[aria-checked="true"]{background:#111}
-.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.switch[aria-checked="true"],[role="switch"][aria-checked="true"]>.switch{background:#111}
+.switch[aria-checked="true"]::after,[role="switch"][aria-checked="true"]>.switch::after{transform:translateX(20px)}
 .note{font-size:12px;color:var(--ink-2);margin-top:2px}
 .slider{width:100%;accent-color:#111;margin:4px 0 0}
 .sch-ic{width:34px;height:34px}
@@ -5835,9 +5835,9 @@ function sheetHTML(){
     if(matchMedia('(min-width:821px)').matches){
       h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}</div>`;
     } else {
-      h+=`<div class="tog-row"><div class="eyebrow">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="eyebrow">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
-      h+=`<div class="tog-row"><div class="eyebrow">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"></button></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"><div class="eyebrow">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
     }
   }
@@ -5877,15 +5877,15 @@ function addonSecHTML(){
   const cubeDots=CUBE_COLORS.map(c=>`<button class="bigdot" role="radio" aria-checked="${S.cubes===c.k}" aria-label="${c.n}" data-addon-cube="${c.k}" style="background:${c.h}"></button>`).join('');
   return `
     <div class="addon-sec${stickerOn?' open':''}">
-      <div class="addon-head"><div class="nm">Custom Stickers <span class="price-tag ${stickerOn?'on':''}">+${money(STICKERS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${stickerOn}" aria-label="Custom Stickers" data-tog-x="stickers"></button></div>
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${stickerOn}" aria-label="Custom Stickers" data-tog-x="stickers"><div class="nm">Custom Stickers <span class="price-tag ${stickerOn?'on':''}">+${money(STICKERS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
       ${stickerOn?`<div class="addon-opts">${stickerCards}</div>`:''}
     </div>
     <div class="addon-sec${panelsOn?' open':''}">
-      <div class="addon-head"><div class="nm">Packaway panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"></button></div>
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"><div class="nm">Packaway panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
       ${panelsOn?`<div class="addon-opts">${panelCards}</div>`:''}
     </div>
     <div class="addon-sec${cubesOn?' open':''}">
-      <div class="addon-head"><div class="nm">Packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${cubesOn}" aria-label="Packing cubes" data-tog-x="cubes"></button></div>
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Packing cubes" data-tog-x="cubes"><div class="nm">Packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
       ${cubesOn?`<div class="addon-cubes">${cubeDots}</div>`:''}
     </div>`;
 }
@@ -6032,11 +6032,18 @@ function editPlacement(id){
 }
 
 /* ----- interactions ----- */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const sw=e.target.closest&&e.target.closest('[role="switch"][data-tog],[role="switch"][data-tog-x]');
+  if(!sw) return;
+  e.preventDefault();
+  sw.click();
+});
 document.addEventListener('click',e=>{
   const px=e.target.closest&&e.target.closest('[data-pin-x]');
   if(px&&ui.open&&ui.step==='place'){ e.stopPropagation(); S.placements=S.placements.filter(p=>p.pos!==px.dataset.pinX); render(); return toast('Personalization removed'); }
   if(ui.open&&ui.tray&&!e.target.closest('.tray')&&!e.target.closest('[data-tray]')){ ui.tray=false; renderSheet(); return; }
-  const t=e.target.closest('button,label,[data-open],[data-act]'); if(!t) return;
+  const t=e.target.closest('button,label,[data-open],[data-act],[data-tog],[data-tog-x]'); if(!t) return;
   if(t.matches('[data-open]')) return openModal();
   if(t.dataset.edit){ return ui.open?editPlacement(t.dataset.edit):openModal(t.dataset.edit); }
   if(t.dataset.remove){
