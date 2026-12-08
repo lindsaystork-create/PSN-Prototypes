@@ -397,43 +397,35 @@ svg{display:block}
 .rail{display:none;position:absolute;right:10px;top:14px;z-index:4;flex-direction:column;align-items:center;gap:12px}
 @media (max-width:820px){.rail{top:-50px;right:18px;z-index:7}}
 [data-step="edit"] .rail{display:flex}
-.ri{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#111;background:none}
-.ric{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.14);transition:background .15s,color .15s}
-.ric svg{width:22px;height:22px}
-.ri.on .ric{background:#111;color:#fff}
-.rl{display:none}
+.ri{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#111;background:none}
+.ric{width:44px;height:44px;border-radius:50%;background:#5a5a5a;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:background .15s,color .15s}
+.ric svg{width:20px;height:20px}
+.ric-t{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:22px;line-height:1;color:#111}
+.ri.on .ric{background:#fff;color:#111}
+.ri.on .ric-t{color:#111}
+.ri:not(.on) .ric-t{color:#fff}
+.rl{display:block;font-size:12px;font-weight:500;text-align:center;line-height:1.2;letter-spacing:.01em}
 .ri[data-sec="addons"]{display:flex}
-.rchev{width:30px;height:24px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.rchev{display:none!important}
+.rail-scrim{display:none!important}
+.rchev-legacy{width:30px;height:24px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.14)}
 .rchev svg{width:16px;height:16px;transition:transform .2s}
 .rail-scrim{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
 .mx.rail-open .rail-scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
 .pie{display:block;width:22px;height:22px;border-radius:50%;background:conic-gradient(#f0d95a 0 25%,#e8708f 0 50%,#6f8fd9 0 62%,#48b99a 0 82%,#f0d95a 0)}
 @media (max-width:820px){
-  .rail{z-index:8;transition:width .28s cubic-bezier(.4,0,.2,1),padding .28s cubic-bezier(.4,0,.2,1),gap .28s,background-color .28s,border-radius .28s,box-shadow .28s,align-items .28s}
-  .rail .ri{transition:flex-direction .28s,gap .28s,justify-content .28s}
-  .rail .ri{gap:0}
-  .rail .rl{display:block;font-size:13px;font-weight:500;text-align:right;flex:0 0 auto;width:0;height:0;max-width:0;max-height:0;margin:0;padding:0;opacity:0;overflow:hidden;white-space:nowrap;pointer-events:none;transition:opacity .22s ease,max-width .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1)}
+  .rail{z-index:8;top:8px;right:12px;gap:14px}
+  .rail .ri{gap:6px}
+  .rail .rl{display:block;font-size:12px;font-weight:500;text-align:center;width:auto;height:auto;max-width:none;max-height:none;opacity:1;overflow:visible;pointer-events:auto;white-space:normal}
   .rail .ri[data-sec="addons"]{display:flex}
-  .rail .ric{transition:background .2s,box-shadow .2s,color .2s}
-  .rchev{transition:align-self .28s}
-  .rchev svg{transition:transform .28s cubic-bezier(.4,0,.2,1)}
-  .mx.rail-open .rail{right:18px;top:-50px;width:172px;background:#fff;border-radius:16px;padding:10px;gap:8px;align-items:stretch;box-shadow:0 8px 30px rgba(0,0,0,.22)}
-  .mx.rail-open .ri{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px}
-  .mx.rail-open .ri[data-sec="addons"]{opacity:1;pointer-events:auto}
-  .mx.rail-open .rl{opacity:1;width:auto;height:auto;max-width:110px;max-height:none;flex:1;pointer-events:auto}
-  .mx.rail-open .ric{box-shadow:none;background:#f3f1ef}
-  .mx.rail-open .ri.on .ric{background:#111}
-  .mx.rail-open .rchev{align-self:flex-end;margin-right:5px}
-  .mx.rail-open .rchev svg{transform:rotate(180deg)}
+  .rchev,.rail-scrim{display:none!important}
 }
 @media (min-width:821px){
   .rail{top:16px;right:18px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;padding:8px 6px;gap:4px}
   .rail .ri{padding:6px 4px;border-radius:12px;width:80px}
-  .rail .rl{display:block;font-size:13px}
-  .rail .ri.on{background:rgba(255,255,255,.95)}
+  .rail .rl{display:block;font-size:12px}
   .rail .ri[data-sec="addons"]{display:flex}
-  .rail .ric{box-shadow:none}
-  .rchev{display:none}
+  .rchev{display:none!important}
   .rail-scrim{display:none!important}
 }
 
@@ -768,10 +760,9 @@ svg{display:block}
 
       <div class="dock">
       <nav class="rail" id="rail" aria-label="Customize"><span class="rail-hl" id="railHL" aria-hidden="true"></span>
-        <button class="ri on" data-sec="text" aria-label="Text"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6.500h12M12 6.500V19"/></svg></span><span class="rl rl-m">Text</span><span class="rl rl-d">Text</span></button>
-        <button class="ri" data-sec="colors" aria-label="Colors"><span class="ric"><i class="pie"></i></span><span class="rl rl-m">Custom colors</span><span class="rl rl-d">Colors</span></button>
-        <button class="ri" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl rl-m">Add-ons</span><span class="rl rl-d">Add-ons</span></button>
-        <button class="rchev" data-act="rail-toggle" id="rchev" aria-label="More options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="ri on" data-sec="text" aria-label="Text/Icon"><span class="ric ric-t">T</span><span class="rl">Text/Icon</span></button>
+        <button class="ri" data-sec="colors" aria-label="Luggage"><span class="ric"><i class="pie"></i></span><span class="rl">Luggage</span></button>
+        <button class="ri" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl">Add-ons</span></button>
       </nav>
 
       <section class="sheet" id="sheet" aria-live="polite">
@@ -5570,7 +5561,7 @@ const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
 const partInks=()=>INKS.filter(i=>i.w);
-const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Custom colors',addons:'Add-ons'};
+const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Luggage',addons:'Add-ons'};
 function accD(k,label,cur,price,attr){
   const open=ui.acc===k, c=cur?ink(cur):null;
   return `<div class="acc-item${open?' open':''}"><button class="acc-head" aria-expanded="${open}" data-accd="${k}"><span>${label}</span><span class="r">${c?`<span class="sel"><i style="background:${c.h}"></i>${c.n}</span>`:''}<span class="price-tag ${cur?'on':''}">+${money(price)}</span><span class="pm">${open?'\u2212':'+'}</span></span></button><div class="acc-panel"><div class="acc-inner"><div class="acc-body"><div class="eyebrow">Color:<span>${c?c.n:'Select one'}</span></div>${dots(partInks(),cur,attr)}${cur?`<button class="link acc-rm" data-remove-x="${k}">Remove</button>`:''}<p class="assembly">Assembly required. Ships separately.</p></div></div></div></div>`;
@@ -5585,9 +5576,7 @@ function sheetHTML(){
     if(D.type==='text'){
       h+=`<div class="eyebrow">Enter your text:<span>Add up to ${MAX_CHARS} characters</span></div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog">+ icon &#9786;</button></div>${ui.tray?trayHTML():''}
-        <div class="eyebrow">Finish</div>
-        <div class="seg seg-2" role="group" aria-label="Finish">${[['dot','Matte'],['sans','Gloss']].map(([k,l])=>`<button aria-pressed="${D.style===k}" data-style="${k}">${l}</button>`).join('')}</div>
-        <div class="chips" style="margin-top:14px"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
+        <div class="chips"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
     } else if(D.type==='icon'){
       if(!D.icon) D.icon=ICONS[0].k;
