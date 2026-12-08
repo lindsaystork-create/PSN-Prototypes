@@ -330,6 +330,10 @@ svg{display:block}
 .mx[data-step="edit"]{--vt:0px;--vb:max(var(--sh),42vh)}
 .mx[data-step="review"]{--vt:0px;--vb:min(54%,400px)}
 @media (min-width:821px){.mx[data-step="place"]{--vt:52px;--vb:128px}}
+/* mobile: bag fills most of the stage when the tray is fully dismissed */
+@media (max-width:820px){
+  .mx[data-step="edit"].sheet-closed{--vt:4px;--vb:calc(78px + env(safe-area-inset-bottom,0px))}
+}
 
 /* top bar */
 .mx-top{position:relative;z-index:6;flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:start;padding:10px 12px 0;min-height:60px}
@@ -5184,7 +5188,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:false, monogram:false, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null};
+const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5240,7 +5244,7 @@ function inkDisabled(k){ return (k==='navy'&&S.suit==='navy')||(k==='olive'&&S.s
 function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
 function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'dot',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
-const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'mono',school:'school'}[t]||'text');
+const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
 function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || S.stickers || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
@@ -5500,12 +5504,19 @@ function render(){
   mx.classList.toggle('insp-open',!!ui.insp); $('#insp').setAttribute('aria-hidden',!ui.insp);
   syncTotals();
   const rchev=$('#rchev'); if(rchev) rchev.setAttribute('aria-expanded',ui.railOpen);
-  document.querySelectorAll('.ri').forEach(b=>{ const on=b.dataset.sec===ui.sec; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  document.querySelectorAll('.ri').forEach(b=>{
+    const on=ui.step==='edit' && ui.sheetOpen && b.dataset.sec===ui.sec;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  });
   renderPins(); renderSheet(); renderReview(); renderStage();
   if(ui.step!=='edit') $('#railHL')._placed=false; requestAnimationFrame(()=>{ posHL(); fitSheetToRail(); });
 }
 function posHL(){
-  const hl=$('#railHL'), on=document.querySelector('.ri.on'); if(!hl||!on||!on.offsetHeight||!hl.offsetParent&&getComputedStyle(hl).display==='none') return;
+  const hl=$('#railHL'), on=document.querySelector('.ri.on');
+  if(!hl) return;
+  if(!on||!on.offsetHeight||(hl.offsetParent===null&&getComputedStyle(hl).display==='none')){
+    hl.style.width='0'; hl.style.height='0'; return;
+  }
   const set=()=>{ hl.style.width=on.offsetWidth+'px'; hl.style.height=on.offsetHeight+'px'; hl.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`; };
   if(!hl._placed){ hl.style.transition='none'; set(); hl.offsetWidth; hl.style.transition=''; hl._placed=true; } else set();
 }
@@ -5627,13 +5638,18 @@ function sheetHTML(){
   const sec=ui.sec;
   let h='';
   if(sec==='text'){
+    const isMono=D.type==='mono';
     h+=`<div class="sh-sec">
-      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>`;
-    if(D.type==='text'){
+      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
+    if(D.type==='text'||isMono){
+      const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
+      const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
+      const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
+        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="Monogram ${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
       h+=`<div class="eyebrow">Enter your text:</div>
-        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button></div>${ui.tray?trayHTML():''}
-        <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${sampleSVG(D.style,'#111')}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
-      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font style:<span>${STYLES.find(x=>x.k===D.style).n}</span></div>${car(STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join(''))}</div>`;
+        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML():''}
+        <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
+      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font style'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
     } else if(D.type==='icon'){
       if(!D.icon) D.icon=ICONS[0].k;
@@ -5654,10 +5670,14 @@ function sheetHTML(){
   h+=`<h3 class="sh-t">${TITLES[sec]||''}</h3><div class="sh-sec">`;
   if(sec==='colors'){
     h+=`<div class="eyebrow">Luggage color:<span>${suitName()}</span></div>`+dots(SUITS,S.suit,'suitc');
-    h+=`<div class="tog-row"><div class="eyebrow">Custom wheels:<span>${S.wheels?ink(S.wheels).n:'Off'}</span> <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
-    if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
-    h+=`<div class="tog-row"><div class="eyebrow">Custom handle:<span>${S.handles?ink(S.handles).n:'Off'}</span> <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"></button></div>`;
-    if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
+    if(matchMedia('(min-width:821px)').matches){
+      h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}</div>`;
+    } else {
+      h+=`<div class="tog-row"><div class="eyebrow">Custom wheels:<span>${S.wheels?ink(S.wheels).n:'Off'}</span> <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
+      if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
+      h+=`<div class="tog-row"><div class="eyebrow">Custom handle:<span>${S.handles?ink(S.handles).n:'Off'}</span> <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"></button></div>`;
+      if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
+    }
   }
   if(sec==='addons'){
     h+=`<div class="addon-row"><div class="nm">Custom monogram <span>+${money(MONOGRAM_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.monogram}" aria-label="Custom monogram" data-tog-x="monogram"></button></div>
@@ -5775,7 +5795,7 @@ function shiftRailSec(dir){
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
-  if(s==='text'&&D){ if(!['text','icon','logo'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; }
+  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; }
   render(); animateTrayIn();
 }
 function editPlacement(id){
@@ -5864,14 +5884,14 @@ document.addEventListener('click',e=>{
   if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderSheet(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; if(D.type==='text'&&!isMonoCompatible(D.text)&&/[\uE000-\uE0FF]/.test(D.text)===false){ /* keep text */ } renderSheet(); return renderStage(); }
+  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'&&!D.icon) D.icon=ICONS[0].k; if(D.type==='text'){ /* keep text */ } renderSheet(); return renderStage(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
     renderSheet(); return renderStage();
   }
-  if(t.dataset.style){ D.style=t.dataset.style; renderSheet(); return renderStage(); }
-  if(t.dataset.mstyle){ D.mstyle=t.dataset.mstyle; renderSheet(); return renderStage(); }
+  if(t.dataset.style){ D.type='text'; D.style=t.dataset.style; renderSheet(); return renderStage(); }
+  if(t.dataset.mstyle){ D.type='mono'; D.mstyle=t.dataset.mstyle; D.text=sanitizeMono(D.text); ui.tray=false; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.school){ D.school=t.dataset.school; renderSheet(); return textChanged(); }
   if(t.dataset.ink){ if(t.getAttribute('aria-disabled')==='true') return; D.color=t.dataset.ink; renderSheet(); return renderStage(); }
@@ -5895,10 +5915,11 @@ document.addEventListener('input',e=>{
   if(!ui.open||!D) return;
   if(viewers.m) viewers.m.want=null;
   if(e.target.id==='txt'){
-    const v=sanitize(e.target.value); e.target.value=v; D.text=v;
+    const v=D.type==='mono'?sanitizeMono(e.target.value):sanitize(e.target.value);
+    e.target.value=v; D.text=v;
     try{ e.target.setSelectionRange(v.length,v.length); }catch(_){}
     textChanged();
-    if(ui.tray){ const tr=document.querySelector('.tray'); if(tr) tr.outerHTML=trayHTML(); }
+    if(ui.tray&&D.type!=='mono'){ const tr=document.querySelector('.tray'); if(tr) tr.outerHTML=trayHTML(); }
   }
   if(e.target.id==='mtxt'){ const v=sanitizeMono(e.target.value); e.target.value=v; D.text=v; textChanged(); }
   if(e.target.id==='scale'){ D.k=+e.target.value; renderStage(); }
