@@ -5498,9 +5498,12 @@ function posHL(){
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); });
 function syncTotals(){
-  const t=money(total()), ok=canReview();
+  const tot=total(), t=money(tot), ok=canReview();
+  const add=Math.max(0, tot-BASE_PRICE);
+  const label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
-  $('#mxTotal').disabled=!ok; document.querySelectorAll('.rv-btn').forEach(b=>{ b.disabled=!ok; });
+  $('#mxTotal').disabled=!ok;
+  document.querySelectorAll('.rv-btn,[data-act="confirm"]').forEach(b=>{ b.disabled=!ok; b.textContent=label; });
 }
 function renderStage(){
   if(!ui.open) return;
