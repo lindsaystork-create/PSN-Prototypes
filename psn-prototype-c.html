@@ -510,6 +510,12 @@ svg{display:block}
 .mx #shBody .tile .img{height:50px}
 .mx #shBody .tile .img svg{height:50px}
 .mx .bigdot{margin:5px 2px 5px 5px}
+/* top picks frame around recommended print colors */
+.ink-picks{flex:none;position:relative;display:inline-flex;align-items:center;border:1px solid #d0d0d0;border-radius:10px;padding:8px 8px 12px;margin:4px 10px 10px 0;background:#fff}
+.ink-picks-dots{display:flex;align-items:center;gap:2px}
+.ink-picks .bigdot{margin:4px}
+.ink-picks-lbl{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fff;padding:0 8px;font-size:11px;line-height:1.2;color:var(--ink-2);white-space:nowrap;pointer-events:none}
+.mx .row-scroll.colors.ink-row{align-items:center;gap:8px;padding-bottom:16px}
 .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .tog-row .eyebrow{margin:0!important}
 .switch{width:48px;height:28px;border-radius:14px;background:#cfcfcf;position:relative;flex:none;transition:background .15s}
@@ -607,6 +613,9 @@ svg{display:block}
   .mx .bigdot{width:28px;height:28px;margin:0}
   .mx .bigdot[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
   .mx .row-scroll.colors{display:flex;flex-wrap:wrap;gap:12px 8px;align-items:center;overflow:visible;padding:6px 20px 12px}
+  .mx .row-scroll.colors.ink-row{padding-bottom:18px}
+  .mx .ink-picks{margin:0 4px 8px 0;padding:8px 8px 12px}
+  .mx .ink-picks .bigdot{margin:0 4px}
   /* 40px icon tiles */
   .mx .icon-tile{width:40px;height:40px}
   .mx .icon-tile svg{width:26px;height:26px}
@@ -5103,6 +5112,17 @@ const INKS = [
   {k:'w-plum',  n:'Plum',      h:'#906196',w:1},
   {k:'w-espresso',n:'Espresso',h:'#52312F',w:1}
 ];
+/* recommended print colors per luggage color (shown in Top Picks frame) */
+const TOP_PICKS = {
+  olive: ['lime','copper','sky'],
+  navy:  ['lime','copper','sky'],
+  jet:   ['lime','copper','sky'],
+  coast: ['lime','copper','pink'],
+  cherry:['lime','white','sky'],
+  sea:   ['cobalt','navy','white'],
+  cloud: ['cobalt','navy','red'],
+  blush: ['cobalt','navy','olive']
+};
 /* placements: tag, center front, lower front (Figma) plus back center and side vertical */
 const POS = {
   tag:{n:'Luggage tag', s:'Tag',          p:10},
@@ -5646,6 +5666,23 @@ function trayHTML(){
 function dots(list,cur,attr,dis){
   return car(list.map(i=>`<button class="bigdot" role="radio" aria-checked="${cur===i.k}" aria-label="${i.n}" ${dis&&dis(i.k)?'aria-disabled="true" tabindex="-1"':''} data-${attr}="${i.k}" style="background:${i.h}"></button>`).join(''),'colors');
 }
+function inkDot(i,cur){
+  const dis=inkDisabled(i.k);
+  return `<button class="bigdot" role="radio" aria-checked="${cur===i.k}" aria-label="${i.n}" ${dis?'aria-disabled="true" tabindex="-1"':''} data-ink="${i.k}" style="background:${i.h}"></button>`;
+}
+function printInkDots(cur){
+  const all=printInks();
+  const pickKeys=(TOP_PICKS[S.suit]||[]).filter(k=>all.some(i=>i.k===k));
+  const picks=pickKeys.map(k=>all.find(i=>i.k===k)).filter(Boolean);
+  const rest=all.filter(i=>!pickKeys.includes(i.k));
+  const lbl='Best on '+suitName();
+  let inner='';
+  if(picks.length){
+    inner+=`<div class="ink-picks" role="group" aria-label="${esc(lbl)}"><div class="ink-picks-dots">${picks.map(i=>inkDot(i,cur)).join('')}</div><span class="ink-picks-lbl">${esc(lbl)}</span></div>`;
+  }
+  inner+=rest.map(i=>inkDot(i,cur)).join('');
+  return car(inner,'colors ink-row');
+}
 const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="-1" aria-label="Scroll left" hidden>&#8249;</button><div class="row-scroll ${cls||''}">${inner}</div><button class="car-btn next" data-car="1" aria-label="Scroll right" hidden>&#8250;</button></div>`;
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
@@ -5672,14 +5709,14 @@ function sheetHTML(){
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML():''}
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
-      if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
+      if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else if(D.type==='icon'){
       const ic=ICONS.find(i=>i.k===D.icon);
       h+=`<div class="eyebrow">Icon:<span>${ic?ic.n:'Select one'}</span></div>${car(ICONS.map(i=>{
         const on=D.icon===i.k;
         return `<button class="icon-tile" aria-pressed="${on}" aria-label="${i.n}" data-icon="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk" aria-hidden="true"></i>':''}</button>`;
       }).join(''))}
-        <div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink');
+        <div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color);
     } else {
       h+=`<div class="tm-note"><b>Checking for trademark content</b><br>Uploaded artwork is reviewed for trademarked material before printing.</div>
         <div class="eyebrow">Upload image <span style="color:var(--ink-3)">(JPG, PNG, SVG)</span></div><div class="upload">`;
