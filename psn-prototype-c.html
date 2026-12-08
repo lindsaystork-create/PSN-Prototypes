@@ -382,21 +382,22 @@ svg{display:block}
 .addon-row:last-child{border-bottom:0}
 .addon-row .nm{font-size:15px;font-weight:500}
 .addon-row .nm span{color:var(--ink-3);font-weight:400}
-.addon-sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.addon-sec{padding:14px 0;border-bottom:1px solid var(--line)}
 .addon-sec:first-child{padding-top:4px}
 .addon-sec:last-child{border-bottom:0;padding-bottom:4px}
-.addon-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.addon-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.addon-sec.open .addon-head{margin-bottom:10px}
 .addon-head .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;min-width:0}
 .addon-head .price-tag{flex:none}
-.addon-opts{display:flex;gap:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.addon-opts{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .addon-opts::-webkit-scrollbar{display:none}
-.addon-card{flex:none;width:124px;border:1px solid var(--line);border-radius:8px;padding:10px 8px 10px;background:#fff;text-align:center}
+.addon-card{flex:none;width:88px;border:1px solid var(--line);border-radius:6px;padding:6px 5px 7px;background:#fff;text-align:center}
 .addon-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-.addon-card .viz{height:78px;display:grid;place-items:center;margin-bottom:8px;border-radius:4px;overflow:hidden;background:#f6f5f4}
+.addon-card .viz{height:52px;display:grid;place-items:center;margin-bottom:5px;border-radius:3px;overflow:hidden;background:#f6f5f4}
 .addon-card .viz svg{width:100%;height:100%;display:block}
-.addon-card .lbl{font-size:13px;font-weight:500;line-height:1.2}
-.addon-cubes{display:flex;gap:12px;align-items:center;padding:2px 0 4px}
-.addon-cubes .bigdot{margin:4px 0}
+.addon-card .lbl{font-size:11px;font-weight:500;line-height:1.2}
+.addon-cubes{display:flex;gap:10px;align-items:center;padding:2px 0 2px}
+.addon-cubes .bigdot{margin:2px 0}
 .tm-note{background:#f3f3f3;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:14px}
 .pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .pins.on{opacity:1}
@@ -5805,17 +5806,17 @@ function addonSecHTML(){
   const panelCards=PANEL_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.panels===p.k}" data-addon-panel="${p.k}"><div class="viz">${panelViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
   const cubeDots=CUBE_COLORS.map(c=>`<button class="bigdot" role="radio" aria-checked="${S.cubes===c.k}" aria-label="${c.n}" data-addon-cube="${c.k}" style="background:${c.h}"></button>`).join('');
   return `
-    <div class="addon-sec">
+    <div class="addon-sec${stickerOn?' open':''}">
       <div class="addon-head"><div class="nm">Custom Stickers <span class="price-tag ${stickerOn?'on':''}">+${money(STICKERS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${stickerOn}" aria-label="Custom Stickers" data-tog-x="stickers"></button></div>
-      <div class="addon-opts">${stickerCards}</div>
+      ${stickerOn?`<div class="addon-opts">${stickerCards}</div>`:''}
     </div>
-    <div class="addon-sec">
+    <div class="addon-sec${panelsOn?' open':''}">
       <div class="addon-head"><div class="nm">Packaway panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"></button></div>
-      <div class="addon-opts">${panelCards}</div>
+      ${panelsOn?`<div class="addon-opts">${panelCards}</div>`:''}
     </div>
-    <div class="addon-sec">
+    <div class="addon-sec${cubesOn?' open':''}">
       <div class="addon-head"><div class="nm">Packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${cubesOn}" aria-label="Packing cubes" data-tog-x="cubes"></button></div>
-      <div class="addon-cubes">${cubeDots}</div>
+      ${cubesOn?`<div class="addon-cubes">${cubeDots}</div>`:''}
     </div>`;
 }
 function scrollSheetReveal(key){
