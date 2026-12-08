@@ -384,6 +384,21 @@ svg{display:block}
 .addon-row:last-child{border-bottom:0}
 .addon-row .nm{font-size:15px;font-weight:500}
 .addon-row .nm span{color:var(--ink-3);font-weight:400}
+.addon-sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.addon-sec:first-child{padding-top:4px}
+.addon-sec:last-child{border-bottom:0;padding-bottom:4px}
+.addon-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.addon-head .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;min-width:0}
+.addon-head .price-tag{flex:none}
+.addon-opts{display:flex;gap:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.addon-opts::-webkit-scrollbar{display:none}
+.addon-card{flex:none;width:124px;border:1px solid var(--line);border-radius:8px;padding:10px 8px 10px;background:#fff;text-align:center}
+.addon-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.addon-card .viz{height:78px;display:grid;place-items:center;margin-bottom:8px;border-radius:4px;overflow:hidden;background:#f6f5f4}
+.addon-card .viz svg{width:100%;height:100%;display:block}
+.addon-card .lbl{font-size:13px;font-weight:500;line-height:1.2}
+.addon-cubes{display:flex;gap:12px;align-items:center;padding:2px 0 4px}
+.addon-cubes .bigdot{margin:4px 0}
 .tm-note{background:#f3f3f3;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:14px}
 .pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .pins.on{opacity:1}
@@ -5080,8 +5095,24 @@ void main() {
    ========================================================= */
 document.title="Prototype C";
 const BASE_PRICE = 221, WAS_PRICE = 295;
-const WHEELS_PRICE = 45, HANDLES_PRICE = 10, STICKERS_PRICE = 20, MONOGRAM_PRICE = 50;
+const WHEELS_PRICE = 45, HANDLES_PRICE = 10, STICKERS_PRICE = 35, MONOGRAM_PRICE = 50;
 const POUCH_PRICE = STICKERS_PRICE;
+const PANELS_PRICE = 50, CUBES_PRICE = 50;
+const STICKER_PACKS = [
+  {k:'onthego', n:'On-the-go'},
+  {k:'cafe', n:'Cafe'}
+];
+const PANEL_PACKS = [
+  {k:'gear', n:'Gear'},
+  {k:'care', n:'Care'}
+];
+const CUBE_COLORS = [
+  {k:'navy', n:'Navy', h:'#20284C'},
+  {k:'olive', n:'Olive', h:'#4a4d33'},
+  {k:'lime', n:'Lime', h:'#E4E39A'},
+  {k:'pink', n:'Pink', h:'#F4B6D3'},
+  {k:'red', n:'Red', h:'#B3001B'}
+];
 const MAX_CHARS = 3;
 
 const SUITS = [
@@ -5217,7 +5248,7 @@ function iconSVG(k,c){
 /* =========================================================
    STATE + HELPERS
    ========================================================= */
-const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:false, monogram:false, placements:[], cart:0, uid:0 };
+const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
 const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null};
 
@@ -5229,7 +5260,14 @@ const money = n=>'$'+n.toLocaleString('en-US');
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hs = s=>{ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return h; };
 
-function extrasTotal(){ return (S.wheels?WHEELS_PRICE:0)+(S.handles?HANDLES_PRICE:0)+(S.stickers?POUCH_PRICE:0)+(S.monogram?MONOGRAM_PRICE:0); }
+function extrasTotal(){
+  return (S.wheels?WHEELS_PRICE:0)
+    +(S.handles?HANDLES_PRICE:0)
+    +(S.stickers?STICKERS_PRICE:0)
+    +(S.panels?PANELS_PRICE:0)
+    +(S.cubes?CUBES_PRICE:0)
+    +(S.monogram?MONOGRAM_PRICE:0);
+}
 function total(){
   let t=BASE_PRICE;
   const editing = ui.open && ui.step==='edit';
@@ -5276,7 +5314,7 @@ function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
 function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'dot',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
 const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
-function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || S.stickers || S.monogram; }
+function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
 function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
@@ -5487,11 +5525,13 @@ function renderPDP(){
   const addCart=$('#addCart'); if(addCart) addCart.textContent = 'Add to cart - '+money(total());
 
   const m=$('#persoMount');
-  if(!S.placements.length && !S.wheels && !S.handles && !S.stickers){ m.innerHTML=''; return; }
+  if(!S.placements.length && !S.wheels && !S.handles && !S.stickers && !S.panels && !S.cubes){ m.innerHTML=''; return; }
   const lines=S.placements.map(p=>`<div class="line"><div class="thumb">${thumb(p)}</div><div class="meta"><strong>${POS[p.pos].n} +${money(POS[p.pos].p)}</strong><span>Digital printing</span><span>${subOf(p)}</span></div><div class="acts"><button class="link" data-edit="${p.id}">edit</button><button class="link" data-remove="${p.id}">remove</button></div></div>`);
   if(S.wheels) lines.push(`<div class="line"><div class="thumb" style="background:#f2f2f2;display:grid;place-items:center"><span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px"></span></div><div class="meta"><strong>Custom wheels +${money(WHEELS_PRICE)}</strong><span>${ink(S.wheels).n}</span></div><div class="acts"><button class="link" data-remove-x="wheels">remove</button></div></div>`);
   if(S.handles) lines.push(`<div class="line"><div class="thumb" style="background:#f2f2f2;display:grid;place-items:center"><span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px"></span></div><div class="meta"><strong>Custom handles +${money(HANDLES_PRICE)}</strong><span>${ink(S.handles).n}</span></div><div class="acts"><button class="link" data-remove-x="handles">remove</button></div></div>`);
-  if(S.stickers) lines.push(`<div class="line"><div class="thumb" style="background:#dcead9"></div><div class="meta"><strong>Protective pouch +${money(STICKERS_PRICE)}</strong></div><div class="acts"><button class="link" data-remove-x="stickers">remove</button></div></div>`);
+  if(S.stickers) lines.push(`<div class="line"><div class="thumb" style="background:#f3f1ef"></div><div class="meta"><strong>Custom Stickers +${money(STICKERS_PRICE)}</strong><span>${(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||''}</span></div><div class="acts"><button class="link" data-remove-x="stickers">remove</button></div></div>`);
+  if(S.panels) lines.push(`<div class="line"><div class="thumb" style="background:#eceae8"></div><div class="meta"><strong>Packaway panels +${money(PANELS_PRICE)}</strong><span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span></div><div class="acts"><button class="link" data-remove-x="panels">remove</button></div></div>`);
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(`<div class="line"><div class="thumb" style="background:${cc?cc.h:'#eee'}"></div><div class="meta"><strong>Packing cubes +${money(CUBES_PRICE)}</strong><span>${cc?cc.n:''}</span></div><div class="acts"><button class="link" data-remove-x="cubes">remove</button></div></div>`); }
   const canAdd = S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="card"><h3>Added Personalizations</h3>${lines.join('')}
     <div style="margin-top:14px;display:flex;gap:8px">${canAdd?`<button class="btn ghost sm" data-open>+ Add another placement</button>`:`<button class="btn ghost sm" disabled>All placements used</button>`}</div>
@@ -5745,11 +5785,40 @@ function sheetHTML(){
     }
   }
   if(sec==='addons'){
-    h+=`<div class="addon-row"><div class="nm">Custom monogram <span>+${money(MONOGRAM_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.monogram}" aria-label="Custom monogram" data-tog-x="monogram"></button></div>
-      <div class="addon-row"><div class="nm">Protective pouch <span>+${money(POUCH_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.stickers}" aria-label="Protective pouch" data-tog-x="pouch"></button></div>
-      <div class="addon-row"><div class="nm">Custom wheels <span>+${money(WHEELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"></button></div>`;
+    h+=addonSecHTML();
   }
   return h+'</div>';
+}
+function stickerViz(k){
+  if(k==='cafe'){
+    return `<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#f3f1ef"/><circle cx="28" cy="30" r="10" fill="#c45c4a"/><circle cx="38" cy="24" r="7" fill="#d97868"/><rect x="54" y="22" width="18" height="24" rx="3" fill="#6b4a32"/><rect x="57" y="18" width="12" height="6" rx="2" fill="#3d2a1c"/><path d="M86 46c8-14 20-16 24-6 3 8-4 18-14 20-9 2-16-4-10-14z" fill="#d8b07a"/><circle cx="34" cy="54" r="5" fill="#c45c4a"/><circle cx="48" cy="58" r="4" fill="#e08a3c"/></svg>`;
+  }
+  return `<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#f3f1ef"/><rect x="18" y="40" width="22" height="16" rx="3" fill="#f0c24b"/><rect x="22" y="36" width="14" height="5" rx="2" fill="#e0892f"/><circle cx="56" cy="28" r="12" fill="#6ec3d8"/><circle cx="56" cy="28" r="5" fill="#fff"/><rect x="74" y="34" width="28" height="18" rx="4" fill="#f28b8b"/><rect x="78" y="30" width="20" height="6" rx="2" fill="#fff"/><circle cx="30" cy="24" r="7" fill="#7dcf8a"/><path d="M18 56h22M20 60h18" stroke="#c9972c" stroke-width="2"/></svg>`;
+}
+function panelViz(k){
+  if(k==='care'){
+    return `<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#eceae8"/><rect x="22" y="14" width="76" height="50" rx="4" fill="#2a2a2a"/><rect x="28" y="20" width="64" height="8" rx="2" fill="#3d3d3d"/><rect x="28" y="34" width="64" height="8" rx="2" fill="#3d3d3d"/><rect x="28" y="48" width="64" height="8" rx="2" fill="#3d3d3d"/></svg>`;
+  }
+  return `<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#eceae8"/><rect x="22" y="14" width="76" height="50" rx="4" fill="#9a9a9a"/><path d="M22 24h76M22 34h76M22 44h76M22 54h76" stroke="#bdbdbd" stroke-width="3"/><rect x="22" y="14" width="76" height="50" rx="4" fill="none" stroke="#7a7a7a" stroke-width="1"/></svg>`;
+}
+function addonSecHTML(){
+  const stickerOn=!!S.stickers, panelsOn=!!S.panels, cubesOn=!!S.cubes;
+  const stickerCards=STICKER_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.stickers===p.k}" data-addon-sticker="${p.k}"><div class="viz">${stickerViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
+  const panelCards=PANEL_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.panels===p.k}" data-addon-panel="${p.k}"><div class="viz">${panelViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
+  const cubeDots=CUBE_COLORS.map(c=>`<button class="bigdot" role="radio" aria-checked="${S.cubes===c.k}" aria-label="${c.n}" data-addon-cube="${c.k}" style="background:${c.h}"></button>`).join('');
+  return `
+    <div class="addon-sec">
+      <div class="addon-head"><div class="nm">Custom Stickers <span class="price-tag ${stickerOn?'on':''}">+${money(STICKERS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${stickerOn}" aria-label="Custom Stickers" data-tog-x="stickers"></button></div>
+      <div class="addon-opts">${stickerCards}</div>
+    </div>
+    <div class="addon-sec">
+      <div class="addon-head"><div class="nm">Packaway panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"></button></div>
+      <div class="addon-opts">${panelCards}</div>
+    </div>
+    <div class="addon-sec">
+      <div class="addon-head"><div class="nm">Packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><button class="switch" role="switch" aria-checked="${cubesOn}" aria-label="Packing cubes" data-tog-x="cubes"></button></div>
+      <div class="addon-cubes">${cubeDots}</div>
+    </div>`;
 }
 function scrollSheetReveal(key){
   if(!matchMedia('(max-width:820px)').matches) return;
@@ -5804,7 +5873,9 @@ function renderReview(){
   const dotThumb=c=>`<span class="dotbtn" style="background:${c};pointer-events:none;width:26px;height:26px"></span>`;
   if(S.wheels) h+=line(dotThumb(ink(S.wheels).h),'Custom wheels',`<span>${ink(S.wheels).n}</span>`,`<button data-remove-x="wheels">remove</button>`,`<b>${money(WHEELS_PRICE)}</b>`);
   if(S.handles) h+=line(dotThumb(ink(S.handles).h),'Custom handles',`<span>${ink(S.handles).n}</span>`,`<button data-remove-x="handles">remove</button>`,`<b>${money(HANDLES_PRICE)}</b>`);
-  if(S.stickers) h+=line(`<span style="width:100%;height:100%;background:#dcead9;display:block"></span>`,'Protective pouch','',`<button data-remove-x="stickers">remove</button>`,`<b>${money(STICKERS_PRICE)}</b>`);
+  if(S.stickers) h+=line(`<span style="width:100%;height:100%;background:#f3f1ef;display:block"></span>`,'Custom Stickers',`<span>${(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||''}</span>`,`<button data-remove-x="stickers">remove</button>`,`<b>${money(STICKERS_PRICE)}</b>`);
+  if(S.panels) h+=line(`<span style="width:100%;height:100%;background:#eceae8;display:block"></span>`,'Packaway panels',`<span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span>`,`<button data-remove-x="panels">remove</button>`,`<b>${money(PANELS_PRICE)}</b>`);
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); h+=line(`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:26px;height:26px"></span>`,'Packing cubes',`<span>${cc?cc.n:''}</span>`,`<button data-remove-x="cubes">remove</button>`,`<b>${money(CUBES_PRICE)}</b>`); }
   h+=`<p class="rv-note">${NOTICE}</p>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
   h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another placement</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
@@ -5899,7 +5970,7 @@ document.addEventListener('click',e=>{
     if(ui.open){ if(!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } else renderPDP();
     return toast('Personalization removed');
   }
-  if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers') S.stickers=false; else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
+  if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
   if(t.dataset.ltd) return toast('Limited edition colors are not part of this prototype');
   if(t.id==='cartBtn') return openCart();
@@ -5946,7 +6017,7 @@ document.addEventListener('click',e=>{
   if(a==='add-another'){ ui.nudgeDone=true; D=newDraft('ct'); ui.editId=null; ui.sec='text'; return go('edit'); }
   if(a==='add-cart'){
     addToCart(snapItem());
-    S.placements=[]; S.wheels=S.handles=null; S.stickers=false;
+    S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false;
     closeModal(); return openCart();
   }
   if(t.dataset.pin){
@@ -5981,9 +6052,19 @@ document.addEventListener('click',e=>{
   if(t.dataset.suitc){ S.suit=t.dataset.suitc; fixInk(); renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.wheel){ S.wheels=t.dataset.wheel; ui.forceView='front'; renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.handle){ S.handles=t.dataset.handle; ui.forceView='handle'; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.togX){ const k=t.dataset.togX; if(k==='monogram'){ S.monogram=!S.monogram; syncMonogramPlacement(); } else if(k==='pouch'){ S.stickers=!S.stickers; } renderSheet(); renderStage(); syncTotals(); return; }
+  if(t.dataset.togX){
+    const k=t.dataset.togX;
+    if(k==='monogram'){ S.monogram=!S.monogram; syncMonogramPlacement(); }
+    else if(k==='stickers'){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; }
+    else if(k==='panels'){ S.panels=S.panels?null:PANEL_PACKS[0].k; }
+    else if(k==='cubes'){ S.cubes=S.cubes?null:CUBE_COLORS[1].k; }
+    renderSheet(); renderStage(); syncTotals(); return;
+  }
+  if(t.dataset.addonSticker){ S.stickers=S.stickers===t.dataset.addonSticker?null:t.dataset.addonSticker; renderSheet(); syncTotals(); return; }
+  if(t.dataset.addonPanel){ S.panels=S.panels===t.dataset.addonPanel?null:t.dataset.addonPanel; renderSheet(); syncTotals(); return; }
+  if(t.dataset.addonCube){ S.cubes=S.cubes===t.dataset.addonCube?null:t.dataset.addonCube; renderSheet(); syncTotals(); return; }
   if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
-  if(t.hasAttribute('data-sticker')){ S.stickers=!S.stickers; renderSheet(); return textChanged(); }
+  if(t.hasAttribute('data-sticker')){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
 });
@@ -6094,7 +6175,7 @@ window.addEventListener('resize', fitSheetToRail);
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
     // Grab always starts a dismiss drag; other controls must receive taps
     if(target.closest('#shGrab')||target===grab) return true;
-    if(target.closest('button,input,textarea,select,label,a,summary,[role="switch"],[role="radio"],[role="button"],.switch,.bigdot,.pill,.seg,.chip,.swatch,.tile,.icon-tile,.styletile,.car-btn,[data-type],[data-pos],[data-tray],[data-tog],[data-tog-x],[data-wheel],[data-handle],[data-suitc],[data-ink],[data-icon],[data-style],[data-mstyle]')) return false;
+    if(target.closest('button,input,textarea,select,label,a,summary,[role="switch"],[role="radio"],[role="button"],.switch,.bigdot,.pill,.seg,.chip,.swatch,.tile,.icon-tile,.styletile,.addon-card,.car-btn,[data-type],[data-pos],[data-tray],[data-tog],[data-tog-x],[data-wheel],[data-handle],[data-suitc],[data-ink],[data-icon],[data-style],[data-mstyle],[data-addon-sticker],[data-addon-panel],[data-addon-cube]')) return false;
     if(target.closest('.sh-nav,.sh-bar,.btn')) return false;
     const t=trayEl(); if(!t||!t.contains(target)) return false;
     const body=bodyEl();
@@ -6167,13 +6248,13 @@ function suitIcon(hex,size){
 
 /* ----- cart ----- */
 S.cartItems=[];
-function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,total:total()}; }
+function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,panels:S.panels,cubes:S.cubes,total:total()}; }
 function addToCart(it){ S.cartItems.push(it); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; }
 function cartItemTotal(it){ return it.kind==='combo'?it.p:it.total; }
 function renderCart(){
   const items=S.cartItems, n=items.length;
   const sub=items.reduce((a,i)=>a+cartItemTotal(i),0);
-  const personalized=items.some(i=>i.kind==='suit'&&(i.placements.length||i.wheels||i.handles||i.stickers));
+  const personalized=items.some(i=>i.kind==='suit'&&(i.placements.length||i.wheels||i.handles||i.stickers||i.panels||i.cubes));
   const sub_=(t,d,p)=>`<div class="cp-sub"><div><span>${t}</span>${d?`<small>${d}</small>`:''}</div><b>${money(p)}</b></div>`;
   let h=`<header class="cp-top"><button class="cp-back" data-act="cart-close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span>Continue shopping</span></button><span class="logo">AWY</span><span class="cp-sp"></span></header><main class="cp-main"><h1>Your cart <span>(${n})</span></h1>`;
   if(!n) h+=`<p class="cp-empty">Your cart is empty.</p>`;
@@ -6187,7 +6268,9 @@ function renderCart(){
         let subs=''; it.placements.forEach(p=>{ subs+=sub_('Customization: '+POS[p.pos].n,subOf(p),POS[p.pos].p); });
         if(it.wheels) subs+=sub_('Custom wheels',ink(it.wheels).n,WHEELS_PRICE);
         if(it.handles) subs+=sub_('Custom handles',ink(it.handles).n,HANDLES_PRICE);
-        if(it.stickers) subs+=sub_('Protective pouch','',STICKERS_PRICE);
+        if(it.stickers) subs+=sub_('Custom Stickers',(STICKER_PACKS.find(p=>p.k===it.stickers)||{}).n||'',STICKERS_PRICE);
+        if(it.panels) subs+=sub_('Packaway panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
+        if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Packing cubes',cc?cc.n:'',CUBES_PRICE); }
         h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><button class="cp-rm" data-cart-rm="${i}">Remove</button>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
       }
     });
