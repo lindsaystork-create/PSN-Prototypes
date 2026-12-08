@@ -5592,6 +5592,8 @@ function posHL(){
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); });
 function confirmHint(){
+  if(ui.sec==='colors') return 'Add custom color to confirm';
+  if(ui.sec==='addons') return 'Add an add-on to confirm';
   if(!D) return 'Enter text to confirm';
   if(D.type==='logo') return 'Upload a logo to confirm';
   if(D.type==='icon') return 'Select an icon to confirm';
@@ -5602,8 +5604,8 @@ function syncTotals(){
   const add=Math.max(0, tot-BASE_PRICE);
   let label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
   if(!ok && ui.step==='edit'){
-    if(!ui.sheetOpen) label='Add customization to confirm';
-    else if(D && (ui.sec==='text'||['text','icon','logo','mono'].includes(D.type))) label=confirmHint();
+    if(!ui.sheetOpen && ui.sec==='text') label='Add customization to confirm';
+    else label=confirmHint();
   }
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
   $('#mxTotal').disabled=!ok;
