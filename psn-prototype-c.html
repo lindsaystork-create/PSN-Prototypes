@@ -5302,7 +5302,7 @@ function extrasTotal(){
 function total(){
   let t=BASE_PRICE;
   const editing = ui.open && ui.step==='edit';
-  S.placements.forEach(p=>{ if(!(editing && p.id===ui.editId)) t+=POS[p.pos].p; });
+  S.placements.forEach(p=>{ if(p._addon) return; if(!(editing && p.id===ui.editId)) t+=POS[p.pos].p; });
   if(editing && D && hasContent(D)) t+=POS[D.pos].p;
   return t+extrasTotal();
 }
@@ -5576,6 +5576,7 @@ function renderPDP(){
   if(S.stickers) lines.push(`<div class="line"><div class="thumb" style="background:#f3f1ef"></div><div class="meta"><strong>Custom Stickers +${money(STICKERS_PRICE)}</strong><span>${(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||''}</span></div><div class="acts"><button class="link" data-remove-x="stickers">remove</button></div></div>`);
   if(S.panels) lines.push(`<div class="line"><div class="thumb" style="background:#eceae8"></div><div class="meta"><strong>Packaway panels +${money(PANELS_PRICE)}</strong><span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span></div><div class="acts"><button class="link" data-remove-x="panels">remove</button></div></div>`);
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(`<div class="line"><div class="thumb" style="background:${cc?cc.h:'#eee'}"></div><div class="meta"><strong>Packing cubes +${money(CUBES_PRICE)}</strong><span>${cc?cc.n:''}</span></div><div class="acts"><button class="link" data-remove-x="cubes">remove</button></div></div>`); }
+  if(S.monogram) lines.push(`<div class="line"><div class="thumb">${tagThumb()}</div><div class="meta"><strong>Custom Luggage Tag +${money(MONOGRAM_PRICE)}</strong><span>Monogram</span></div><div class="acts"><button class="link" data-remove-x="monogram">remove</button></div></div>`);
   const canAdd = S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="card"><h3>Added Personalizations</h3>${lines.join('')}
     <div style="margin-top:14px;display:flex;gap:8px">${canAdd?`<button class="btn ghost sm" data-open>+ Add another placement</button>`:`<button class="btn ghost sm" disabled>All placements used</button>`}</div>
@@ -5834,11 +5835,13 @@ function sheetHTML(){
     h+=`<div class="eyebrow">Luggage color:<span>${suitName()}</span></div>`+dots(SUITS,S.suit,'suitc');
     if(matchMedia('(min-width:821px)').matches){
       h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}</div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.monogram}" aria-label="Custom Luggage Tag" data-tog-x="monogram"><div class="eyebrow">Custom Luggage Tag <span class="price-tag ${S.monogram?'on':''}">+${money(MONOGRAM_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
     } else {
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="eyebrow">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"><div class="eyebrow">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.monogram}" aria-label="Custom Luggage Tag" data-tog-x="monogram"><div class="eyebrow">Custom Luggage Tag <span class="price-tag ${S.monogram?'on':''}">+${money(MONOGRAM_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
     }
   }
   if(sec==='addons'){
@@ -5945,6 +5948,7 @@ function renderReview(){
   if(S.stickers) h+=line(`<span style="width:100%;height:100%;background:#f3f1ef;display:block"></span>`,'Custom Stickers',`<span>${(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||''}</span>`,`<button data-remove-x="stickers">remove</button>`,`<b>${money(STICKERS_PRICE)}</b>`);
   if(S.panels) h+=line(`<span style="width:100%;height:100%;background:#eceae8;display:block"></span>`,'Packaway panels',`<span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span>`,`<button data-remove-x="panels">remove</button>`,`<b>${money(PANELS_PRICE)}</b>`);
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); h+=line(`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:26px;height:26px"></span>`,'Packing cubes',`<span>${cc?cc.n:''}</span>`,`<button data-remove-x="cubes">remove</button>`,`<b>${money(CUBES_PRICE)}</b>`); }
+  if(S.monogram) h+=line(tagThumb(),'Custom Luggage Tag','Monogram',`<button data-remove-x="monogram">remove</button>`,`<b>${money(MONOGRAM_PRICE)}</b>`);
   h+=`<p class="rv-note">${NOTICE}</p>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
   h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another placement</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
@@ -6135,7 +6139,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.handle){ S.handles=t.dataset.handle; ui.forceView='handle'; renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.togX){
     const k=t.dataset.togX;
-    if(k==='monogram'){ S.monogram=!S.monogram; syncMonogramPlacement(); }
+    if(k==='monogram'){ S.monogram=!S.monogram; syncMonogramPlacement(); if(S.monogram) ui.forceView='front'; renderStage(); }
     else if(k==='stickers'){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; if(S.stickers) ui.forceView='front'; }
     else if(k==='panels'){ S.panels=S.panels?null:PANEL_PACKS[0].k; if(S.panels) ui.forceView='interior'; else if(!S.cubes) ui.forceView=null; }
     else if(k==='cubes'){ S.cubes=S.cubes?null:CUBE_COLORS[1].k; if(S.cubes) ui.forceView='interior'; else if(!S.panels) ui.forceView=null; }
@@ -6352,6 +6356,7 @@ function renderCart(){
         if(it.stickers) subs+=sub_('Custom Stickers',(STICKER_PACKS.find(p=>p.k===it.stickers)||{}).n||'',STICKERS_PRICE);
         if(it.panels) subs+=sub_('Packaway panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
         if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Packing cubes',cc?cc.n:'',CUBES_PRICE); }
+    if(it.monogram) subs+=sub_('Custom Luggage Tag','Monogram',MONOGRAM_PRICE);
         h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><button class="cp-rm" data-cart-rm="${i}">Remove</button>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
       }
     });
