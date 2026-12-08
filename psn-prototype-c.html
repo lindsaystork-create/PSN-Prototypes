@@ -5246,7 +5246,7 @@ function placeTilesHTML(){
       : suitSVG({placements:[], draft:{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}, ghost:false, view:viewFor(k), label:''});
     return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
   }).join('');
-  return '<div class="eyebrow">Choose placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'')+'</span></div>'+car(tiles,'place');
+  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'')+'</span></div>'+car(tiles,'place');
 }
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -5618,8 +5618,8 @@ function sheetHTML(){
     h+=`<div class="sh-sec">
       <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'){
-      h+=`<div class="eyebrow">Enter your text:<span>Add up to ${MAX_CHARS} characters</span></div>
-        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog">+ icon &#9786;</button></div>${ui.tray?trayHTML():''}
+      h+=`<div class="eyebrow">Enter your text:</div>
+        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button></div>${ui.tray?trayHTML():''}
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${sampleSVG(D.style,'#111')}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font style:<span>${STYLES.find(x=>x.k===D.style).n}</span></div>${car(STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join(''))}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
@@ -5680,6 +5680,7 @@ function renderSheet(){
 }
 function textChanged(){
   const t=$('#toks'); if(t) t.innerHTML=toksHTML(D.text);
+  const c=$('#txtCount'); if(c) c.textContent=[...D.text].length+'/'+MAX_CHARS;
   renderStage(); syncTotals();
 }
 
