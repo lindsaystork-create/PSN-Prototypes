@@ -781,7 +781,7 @@ svg{display:block}
 
       <section class="sheet" id="sheet" aria-live="polite">
         <div class="sh-tray" id="shTray">
-        <button class="sh-grab" id="shGrab" type="button" aria-label="Drag to dismiss panel" aria-expanded="true"><span></span></button>
+        <button class="sh-grab" id="shGrab" type="button" data-act="sheet-toggle" aria-label="Drag to dismiss panel" aria-expanded="true"><span></span></button>
         <button class="sh-nav sh-nav-prev" data-act="sec-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button class="sh-nav sh-nav-next" data-act="sec-next" aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <div class="sh-body" id="shBody"></div>
@@ -5768,7 +5768,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
   if(!ui.open) return;
   const a=t.dataset.act;
-  if(!a && ui.step==='edit' && D && t.closest('#sheet,#rail')) faceDraft();
+  if(!a && ui.step==='edit' && D && t.closest('#sheet,#rail') && !t.closest('#shGrab')) faceDraft();
   if(a==='close') return closeModal();
   if(a==='back') return goBack();
   if(a==='review') return goReview();
@@ -5786,15 +5786,17 @@ document.addEventListener('click',e=>{
   if(a==='rail-toggle'){ ui.railOpen=!ui.railOpen; render(); setTimeout(fitSheetToRail,300); return; }
   if(a==='sheet-toggle'){
     if(matchMedia('(max-width:820px)').matches && ui.sheetOpen){
+      if(window.__dismissEditTray){ window.__dismissEditTray(); return; }
       const t=$('#shTray');
       if(t){
-        const h=t.offsetHeight||280;
-        t.style.transition='transform .22s ease';
-        t.style.transform='translateY('+(h+40)+'px)';
+        const top=t.getBoundingClientRect().top;
+        const y=Math.ceil(Math.max(t.offsetHeight+80, innerHeight-top+80));
+        t.style.transition='transform .28s cubic-bezier(.4,0,.2,1)';
+        t.style.transform='translateY('+y+'px)';
         let done=false;
         const finish=()=>{ if(done) return; done=true; t.style.transition=''; t.style.transform=''; ui.sheetOpen=false; ui.tray=false; render(); };
         t.addEventListener('transitionend',finish,{once:true});
-        setTimeout(finish,260);
+        setTimeout(finish,340);
         return;
       }
     }
@@ -5922,40 +5924,46 @@ window.addEventListener('resize', fitSheetToRail);
     t.style.transform=dy?('translateY('+Math.max(0,dy)+'px)'):'';
   };
   const clearY=()=>{ const t=trayEl(); if(!t) return; t.style.transition=''; t.style.transform=''; };
-  const dismissTray=()=>{
-    const t=trayEl();
-    const h=t?Math.max(t.offsetHeight, window.innerHeight*0.5):280;
-    $('#mx').classList.add('dragging-sheet');
-    applyY(h+80,true);
-    let done=false;
-    const finish=()=>{ if(done) return; done=true; clearY(); $('#mx').classList.remove('dragging-sheet'); ui.sheetOpen=false; ui.tray=false; render(); };
-    if(t) t.addEventListener('transitionend',finish,{once:true});
-    setTimeout(finish,320);
+  const offscreenY=()=>{
+    const t=trayEl(); if(!t) return Math.round(window.innerHeight);
+    const top=t.getBoundingClientRect().top;
+    return Math.ceil(Math.max(t.offsetHeight+80, window.innerHeight-top+80));
   };
+  const finishClose=()=>{ clearY(); $('#mx').classList.remove('dragging-sheet'); ui.sheetOpen=false; ui.tray=false; render(); };
+  const dismissTray=()=>{
+    if(!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return;
+    const t=trayEl();
+    const y=offscreenY();
+    $('#mx').classList.add('dragging-sheet');
+    applyY(y,true);
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; finishClose(); };
+    if(t) t.addEventListener('transitionend',finish,{once:true});
+    setTimeout(finish,340);
+  };
+  // Expose for data-act=sheet-toggle path on mobile
+  window.__dismissEditTray=dismissTray;
   const canStartFrom=(target)=>{
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
-    if(target.closest('.sh-nav, .sh-bar, .btn, input, textarea, select, label, a, [data-act], [data-type], [data-tray], .seg, .pill, .chip, .swatch')) return false;
+    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-tray],.seg,.pill,.chip,.swatch')) return false;
     if(target.closest('#shGrab')||target===grab) return true;
     const t=trayEl(); if(!t||!t.contains(target)) return false;
     const body=bodyEl();
     if(body&&body.contains(target)) return body.scrollTop<=1;
-    // header chrome (title area above scrolling body)
     return true;
   };
   const onDown=(e)=>{
     if(e.pointerType==='mouse'&&e.button!==0) return;
     if(!canStartFrom(e.target)) return;
     drag={y:e.clientY, t0:performance.now(), moved:false, dy:0, fromBody:!!(bodyEl()&&bodyEl().contains(e.target))};
-    try{ (grab.contains(e.target)?grab:trayEl()).setPointerCapture(e.pointerId); }catch(_){}
+    try{ trayEl().setPointerCapture(e.pointerId); }catch(_){}
     $('#mx').classList.add('dragging-sheet');
     applyY(0,false);
   };
   const onMove=(e)=>{
     if(!drag) return;
     drag.dy=e.clientY-drag.y;
-    if(drag.fromBody&&drag.dy<0){ // allow normal overscroll-up; cancel dismiss drag
-      drag=null; clearY(); $('#mx').classList.remove('dragging-sheet'); return;
-    }
+    if(drag.fromBody&&drag.dy<0){ drag=null; clearY(); $('#mx').classList.remove('dragging-sheet'); return; }
     if(Math.abs(drag.dy)>6) drag.moved=true;
     if(drag.moved){
       if(drag.fromBody&&bodyEl()) bodyEl().style.overflow='hidden';
@@ -5964,35 +5972,33 @@ window.addEventListener('resize', fitSheetToRail);
   };
   const onEnd=()=>{
     if(!drag) return;
-    $('#mx').classList.remove('dragging-sheet');
     const body=bodyEl(); if(body) body.style.overflow='';
     const d=drag; drag=null;
-    if(!d.moved){ clearY(); return; }
-    justDragged=true; setTimeout(()=>justDragged=false,280);
+    if(!d.moved){ clearY(); $('#mx').classList.remove('dragging-sheet'); return; }
+    justDragged=true; setTimeout(()=>justDragged=false,300);
     const dt=Math.max(16, performance.now()-d.t0);
-    const vel=d.dy/dt; // px/ms
+    const vel=d.dy/dt;
     const t=trayEl();
     const h=t?t.offsetHeight:280;
-    if(d.dy>56 || (d.dy>28&&vel>0.45) || d.dy>h*0.22){
-      applyY(Math.max(h+80,d.dy),true);
+    if(d.dy>48 || (d.dy>24&&vel>0.4) || d.dy>h*0.18){
+      applyY(Math.max(offscreenY(), d.dy), true);
       let done=false;
-      const finish=()=>{ if(done) return; done=true; clearY(); ui.sheetOpen=false; ui.tray=false; render(); };
+      const finish=()=>{ if(done) return; done=true; finishClose(); };
       if(t) t.addEventListener('transitionend',finish,{once:true});
-      setTimeout(finish,320);
+      setTimeout(finish,340);
     } else {
       applyY(0,true);
-      setTimeout(clearY,280);
+      setTimeout(()=>{ clearY(); $('#mx').classList.remove('dragging-sheet'); }, 280);
     }
   };
-  const root=trayEl()||grab;
+  const root=trayEl();
   root.addEventListener('pointerdown',onDown);
   root.addEventListener('pointermove',onMove);
   root.addEventListener('pointerup',onEnd);
   root.addEventListener('pointercancel',onEnd);
   grab.addEventListener('click',e=>{
     if(justDragged){ e.preventDefault(); e.stopPropagation(); return; }
-    if(!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return;
-    dismissTray();
+    // Let data-act=sheet-toggle handle dismiss via document click; block only if needed
   });
 })();
 
