@@ -6052,8 +6052,10 @@ window.addEventListener('resize', fitSheetToRail);
   window.__dismissEditTray=dismissTray;
   const canStartFrom=(target)=>{
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
-    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-pos],[data-tray],.seg,.pill,.chip,.swatch,.tile,.icon-tile,.styletile')) return false;
+    // Grab always starts a dismiss drag; other controls must receive taps
     if(target.closest('#shGrab')||target===grab) return true;
+    if(target.closest('button,input,textarea,select,label,a,summary,[role="switch"],[role="radio"],[role="button"],.switch,.bigdot,.pill,.seg,.chip,.swatch,.tile,.icon-tile,.styletile,.car-btn,[data-type],[data-pos],[data-tray],[data-tog],[data-tog-x],[data-wheel],[data-handle],[data-suitc],[data-ink],[data-icon],[data-style],[data-mstyle]')) return false;
+    if(target.closest('.sh-nav,.sh-bar,.btn')) return false;
     const t=trayEl(); if(!t||!t.contains(target)) return false;
     const body=bodyEl();
     if(body&&body.contains(target)) return body.scrollTop<=1;
