@@ -366,12 +366,12 @@ svg{display:block}
 .inspire{height:30px;padding:0 14px;border-radius:15px;font-size:13px;box-sizing:border-box;line-height:1;font-weight:500;color:#111;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f04e6e,#f5c542,#59c27d,#4aa3e8) border-box;border:2px solid transparent}
 
 /* placement pins */
-.nudge-hand{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.nudge-hand{position:absolute;left:50%;bottom:28%;transform:translateX(-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .nudge-hand.on{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
 .nudge-hand svg{width:20px;height:20px;color:#111;animation:hand-nudge 1.05s ease-in-out infinite}
 @keyframes hand-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.nudge-hand svg{animation:none}}
-.pins,.p1-head,.p1-foot,.nudge-hand{display:none!important}
+.pins,.p1-head,.p1-foot{display:none!important}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
 .seg.seg-2{grid-template-columns:repeat(2,1fr)}
 .seg button{height:36px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
@@ -5365,7 +5365,7 @@ function initViewer(key,sel){
 }
 function ensureModalViewer(){
   if(NO3D){ renderStage(); return; }
-  if(viewers.m){ try{ viewers.m.resize(); }catch(e){} renderStage(); return; }
+  if(viewers.m){ try{ viewers.m.resize(); }catch(e){} renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); return; }
   const el=$('#mV3d'); if(!el) return;
   // Defer until the modal is visible so the canvas gets a real size
   requestAnimationFrame(()=>requestAnimationFrame(()=>initViewer('m','#mV3d')));
@@ -5459,8 +5459,8 @@ function openModal(editId){
   lastFocus=document.activeElement;
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
-  if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; }
-  else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=true; }
+  if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
+  else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front';
   $('#ovl').classList.add('open'); document.body.style.overflow='hidden';
   snapFront(); render();
@@ -5561,9 +5561,9 @@ function startNudge(){
   ui.pendingNudge=false;
   if(!v.setYaw||matchMedia('(prefers-reduced-motion:reduce)').matches){ ui.nudgeDone=true; updatePins(); return; }
   ui.nudgeDone=false; updatePins(); setNudgeHand(true);
-  const t0=performance.now()+325, dur=1050, AMP=.5;
+  const t0=performance.now()+280, dur=1400, AMP=.55;
   const tick=now=>{
-    if(!ui.open||ui.step!=='place'){ nudgeRaf=0; setNudgeHand(false); return; }
+    if(!ui.open||ui.nudgeDone){ nudgeRaf=0; setNudgeHand(false); return; }
     const t=Math.min(1,Math.max(0,(now-t0)/dur));
     v.setYaw(AMP*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t)*1.35);
     if(t<1) nudgeRaf=requestAnimationFrame(tick);
@@ -5574,10 +5574,10 @@ function startNudge(){
 function onMReady(){
   if(!ui.open) return;
   renderStage();
-  if(ui.step==='place'&&!ui.nudgeDone&&(ui.pendingNudge||!nudgeRaf)) startNudge();
+  if(!ui.nudgeDone&&(ui.pendingNudge||!nudgeRaf)) startNudge();
   updatePins();
 }
-function userTouched3D(){ if(ui.open&&ui.step==='place'&&!ui.nudgeDone){ cancelNudge(); ui.nudgeDone=true; setNudgeHand(false); updatePins(); } }
+function userTouched3D(){ if(ui.open&&!ui.nudgeDone){ cancelNudge(); ui.nudgeDone=true; setNudgeHand(false); updatePins(); } }
 
 /* ----- sheet content ----- */
 function sampleSVG(st,c){
