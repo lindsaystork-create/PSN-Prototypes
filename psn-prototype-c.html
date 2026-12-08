@@ -5523,10 +5523,19 @@ function posHL(){
   if(!hl._placed){ hl.style.transition='none'; set(); hl.offsetWidth; hl.style.transition=''; hl._placed=true; } else set();
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); });
+function confirmHint(){
+  if(!D) return 'Enter text to confirm';
+  if(D.type==='logo') return 'Upload a logo to confirm';
+  if(D.type==='icon') return 'Select an icon to confirm';
+  return 'Enter text to confirm';
+}
 function syncTotals(){
   const tot=total(), t=money(tot), ok=canReview();
   const add=Math.max(0, tot-BASE_PRICE);
-  const label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
+  let label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
+  if(!ok && ui.step==='edit' && D && (ui.sec==='text'||['text','icon','logo','mono'].includes(D.type))){
+    label=confirmHint();
+  }
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
   $('#mxTotal').disabled=!ok;
   document.querySelectorAll('.rv-btn,[data-act="confirm"]').forEach(b=>{ b.disabled=!ok; b.textContent=label; });
@@ -5714,7 +5723,7 @@ function renderSheet(){
   const b=$('#shBody'), top=b.scrollTop;
   const reveal=ui.scrollReveal; ui.scrollReveal=null;
   b.innerHTML=sheetHTML(); b.scrollTop=top; updateCars(); requestAnimationFrame(updateCars);
-  document.querySelectorAll('.rv-btn').forEach(b=>{ b.disabled=!canReview(); });
+  syncTotals();
   if(reveal) scrollSheetReveal(reveal);
 }
 function textChanged(){
@@ -5842,7 +5851,7 @@ document.addEventListener('click',e=>{
   if(a==='confirm'){
     if(D&&hasContent(D)){ const id=commitDraft(); ui.editId=id; D={...S.placements.find(p=>p.id===id)}; }
     if(canReview()) return goReview();
-    return toast(D&&D.type==='logo'?'Upload a logo to continue':D&&D.type==='icon'?'Select an icon to continue':'Enter text to continue');
+    return toast(confirmHint().replace(' to confirm',' to continue'));
   }
   if(a==='rv-close') return closeReview();
   if(a==='insp-close'){ ui.insp=false; return render(); }
@@ -5891,7 +5900,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderSheet(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); return renderStage(); }
+  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
