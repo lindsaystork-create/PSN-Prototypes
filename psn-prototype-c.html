@@ -5453,7 +5453,7 @@ function render(){
   mx.classList.toggle('has-review', ui.step==='place' && canReview());
   mx.classList.toggle('insp-open',!!ui.insp); $('#insp').setAttribute('aria-hidden',!ui.insp);
   syncTotals();
-  $('#rchev').setAttribute('aria-expanded',ui.railOpen);
+  const rchev=$('#rchev'); if(rchev) rchev.setAttribute('aria-expanded',ui.railOpen);
   document.querySelectorAll('.ri').forEach(b=>{ const on=b.dataset.sec===ui.sec; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   renderPins(); renderSheet(); renderReview(); renderStage();
   if(ui.step!=='edit') $('#railHL')._placed=false; requestAnimationFrame(()=>{ posHL(); fitSheetToRail(); });
