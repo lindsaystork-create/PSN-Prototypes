@@ -5615,12 +5615,12 @@ function sheetHTML(){
   let h='';
   if(sec==='text'){
     h+=`<div class="sh-sec">
-      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>
-      ${placeTilesHTML()}`;
+      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'){
       h+=`<div class="eyebrow">Enter your text:<span>Add up to ${MAX_CHARS} characters</span></div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog">+ icon &#9786;</button></div>${ui.tray?trayHTML():''}
-        <div class="chips"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
+        <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${sampleSVG(D.style,'#111')}</span>Styles</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Colors</button></div>`;
+      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font style:<span>${STYLES.find(x=>x.k===D.style).n}</span></div>${car(STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join(''))}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Letter color:<span>${ink(D.color).n}</span></div>`+dots(printInks(),D.color,'ink')+`</div>`;
     } else if(D.type==='icon'){
       if(!D.icon) D.icon=ICONS[0].k;
@@ -5634,6 +5634,7 @@ function sheetHTML(){
       if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
       h+=`</div><div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}>`;
     }
+    h+=placeTilesHTML();
     h+='</div>';
     return h;
   }
@@ -5973,7 +5974,7 @@ window.addEventListener('resize', fitSheetToRail);
   window.__dismissEditTray=dismissTray;
   const canStartFrom=(target)=>{
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
-    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-pos],[data-tray],.seg,.pill,.chip,.swatch,.tile,.icon-tile')) return false;
+    if(target.closest('.sh-nav,.sh-bar,.btn,input,textarea,select,label,a,[data-type],[data-pos],[data-tray],.seg,.pill,.chip,.swatch,.tile,.icon-tile,.styletile')) return false;
     if(target.closest('#shGrab')||target===grab) return true;
     const t=trayEl(); if(!t||!t.contains(target)) return false;
     const body=bodyEl();
