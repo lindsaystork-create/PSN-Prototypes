@@ -538,17 +538,19 @@ svg{display:block}
   .mx[data-step="edit"]{background:radial-gradient(55% 70% at 88% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(40% 50% at 78% 92%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),#D7D2CF}
   .dock{display:none;position:absolute;right:41px;top:16px;z-index:8;grid-template-columns:auto 340px;gap:10px;align-items:stretch;max-height:calc(100% - 32px)}
   .mx[data-step="edit"] .dock{display:grid}
-  /* icon tray: frosted glass */
-  .dock .rail{position:relative;right:auto;top:auto;z-index:auto;
+  /* icon tray: frosted glass — stretch to content tray height, center items */
+  .dock .rail{position:relative;right:auto;top:auto;z-index:auto;height:auto;align-self:stretch;
+    justify-content:center;gap:18px;padding:16px 6px;box-sizing:border-box;
     background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.26));
     -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
     border:1px solid rgba(255,255,255,.8);
     box-shadow:0 10px 32px rgba(60,50,40,.14),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3)}
+  .dock .rail .ri{padding:8px 4px}
   .dock .rail .ri.on{background:rgba(255,255,255,.8);box-shadow:0 1px 6px rgba(0,0,0,.08),inset 0 1px 0 #fff}
-  /* options tray: same height as the icon tray, content scrolls inside */
-  .dock .sheet{position:relative;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;width:auto;max-height:none;contain:size;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+  /* options tray: grow to fit options; rail matches this height */
+  .dock .sheet{position:relative;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;width:auto;height:max-content;max-height:100%;contain:none;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.12);overflow:hidden}
+  .dock .sh-body{flex:0 1 auto;width:auto;margin:0;padding:22px 20px 8px;overflow-y:auto;min-height:0}
   .sh-grab{display:none!important}
-  .sh-body{flex:1 1 auto;width:auto;margin:0;padding:22px 20px 8px}
   .sh-bar{padding:8px 20px 20px}
   .sh-bar .btn{width:100%;flex:1}
 }
