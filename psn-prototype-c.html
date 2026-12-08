@@ -5945,8 +5945,13 @@ function shiftRailSec(dir){
 }
 function syncSecNav(){
   const i=Math.max(0, RAIL_SECS.indexOf(ui.sec));
-  document.querySelectorAll('.sh-nav-prev').forEach(b=>{ b.disabled=i<=0; b.setAttribute('aria-disabled', i<=0); });
-  document.querySelectorAll('.sh-nav-next').forEach(b=>{ b.disabled=i>=RAIL_SECS.length-1; b.setAttribute('aria-disabled', i>=RAIL_SECS.length-1); });
+  const canPrev=i>0, canNext=i<RAIL_SECS.length-1;
+  document.querySelectorAll('.sh-nav-prev').forEach(b=>{
+    b.hidden=!canPrev; b.disabled=!canPrev; b.setAttribute('aria-disabled', !canPrev);
+  });
+  document.querySelectorAll('.sh-nav-next').forEach(b=>{
+    b.hidden=!canNext; b.disabled=!canNext; b.setAttribute('aria-disabled', !canNext);
+  });
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
