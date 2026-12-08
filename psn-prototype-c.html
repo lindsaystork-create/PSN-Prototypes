@@ -480,11 +480,21 @@ svg{display:block}
 }
 .sh-sec .eyebrow{margin:20px 0 10px}
 .sh-sec .eyebrow:first-child{margin-top:0}
-.sh-field{max-width:300px;margin:0 auto}
+.sh-field{max-width:none;width:100%;margin:0}
 .mx .field input#txt{width:calc(100% - 100px)}
 .mx .field input.plain{font-size:20px}
-.chips{display:flex;gap:8px;margin-top:16px;justify-content:center}
+.mx .chips{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
 .chips .pill{height:38px;padding:0 14px 0 10px}
+/* desktop: more space between option rows in the text tray */
+@media (min-width:821px){
+  .dock .sh-sec .eyebrow{margin:26px 0 12px}
+  .dock .sh-sec .eyebrow:first-child{margin-top:0}
+  .dock .sh-sec .seg{margin-bottom:4px}
+  .dock .sh-sec .field.sh-field{margin-top:4px}
+  .dock .sh-sec .chips{margin-top:22px}
+  .dock .sh-sec .sh-reveal{margin-top:14px}
+  .dock .sh-sec .row-scroll.place{margin-top:6px;padding-top:8px}
+}
 .mx .row-scroll{margin:0 -20px;padding:4px 20px 10px;scroll-padding-left:20px}
 .mx .tile{display:none}
 .mx #shBody .tile{display:flex}
