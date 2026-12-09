@@ -621,10 +621,13 @@ svg{display:block}
 /* dock: icon rail + options tray */
 .dock{display:contents}
 @media (min-width:821px){
-  .mx[data-step="edit"]{--vt:0px;--vb:0px;--vr:500px}
+  .mx[data-step="edit"]{--vt:0px;--vb:0px;--vr:520px}
   .mx[data-step="edit"]{background:radial-gradient(55% 70% at 88% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(40% 50% at 78% 92%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),#D7D2CF}
-  .dock{display:none;position:absolute;right:41px;top:16px;z-index:8;grid-template-columns:auto 340px;gap:10px;align-items:stretch;height:80vh;max-height:calc(100% - 32px)}
+  .dock{display:none;position:absolute;right:41px;top:16px;z-index:8;grid-template-columns:auto 368px;gap:10px;align-items:stretch;height:80vh;max-height:calc(100% - 32px)}
   .mx[data-step="edit"] .dock{display:grid}
+  @media (min-width:1200px){
+    .dock{max-height:min(700px, calc(100% - 32px))}
+  }
   /* icon tray: frosted glass — stretch to tray height, icons top-aligned */
   .dock .rail{position:relative;right:auto;top:auto;z-index:auto;height:auto;align-self:stretch;
     justify-content:flex-start;gap:18px;padding:16px 6px;box-sizing:border-box;
