@@ -797,6 +797,7 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 .cp-it b{font-weight:500}
 .cp-rm{font-size:13px;text-decoration:underline;color:var(--ink);margin-top:8px}
 .cp-it .cp-rm{margin:0}
+.cp-acts{display:flex;align-items:center;gap:16px}
 .cp-sum{border-top:1px solid #111;padding-top:20px}
 .cp-tot{display:flex;justify-content:space-between;font-size:18px;font-weight:500}
 .cp-fine{font-size:13px;color:var(--ink-2);margin:6px 0 0}
@@ -6281,6 +6282,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ltd) return toast('Limited edition colors are not part of this prototype');
   if(t.id==='cartBtn') return openCart();
   if(t.id==='addCart'){ addToCart(snapItem()); return toast('Added to cart: '+money(total())); }
+  if(t.dataset.cartEdit!==undefined){ return editCartItem(+t.dataset.cartEdit); }
   if(t.dataset.cartRm!==undefined){ S.cartItems.splice(+t.dataset.cartRm,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; return renderCart(); }
   if(t.dataset.act==='cart-close') return closeCart();
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
@@ -6609,7 +6611,7 @@ function suitIcon(hex,size){
 
 /* ----- cart ----- */
 S.cartItems=[];
-function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,panels:S.panels,cubes:S.cubes,total:total()}; }
+function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,panels:S.panels,cubes:S.cubes,monogram:S.monogram,tagColor:S.tagColor,total:total()}; }
 function addToCart(it){ S.cartItems.push(it); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; }
 function cartItemTotal(it){ return it.kind==='combo'?it.p:it.total; }
 function renderCart(){
@@ -6633,7 +6635,7 @@ function renderCart(){
         if(it.panels) subs+=sub_('Packaway panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
         if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Packing cubes',cc?cc.n:'',CUBES_PRICE); }
     if(it.monogram) subs+=sub_('Tag color','Colored tag',MONOGRAM_PRICE);
-        h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><button class="cp-rm" data-cart-rm="${i}">Remove</button>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
+        h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><span class="cp-acts"><button class="cp-rm" data-cart-edit="${i}">Edit</button><button class="cp-rm" data-cart-rm="${i}">Remove</button></span>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
       }
     });
     h+=`</div><aside class="cp-sum"><div class="cp-tot"><span>Subtotal</span><b>${money(sub)}</b></div><p class="cp-fine">Shipping and taxes calculated at checkout.</p>${personalized?`<p class="rv-note">${NOTICE}</p>`:''}<button class="btn" data-act="checkout">Checkout</button></aside>`;
@@ -6642,6 +6644,24 @@ function renderCart(){
   $('#cartPg').innerHTML=h;
 }
 function openCart(){ renderCart(); const c=$('#cartPg'); c.classList.add('open'); c.setAttribute('aria-hidden','false'); c.scrollTop=0; document.body.style.overflow='hidden'; }
+function editCartItem(idx){
+  const it=S.cartItems[idx]; if(!it||it.kind!=='suit') return;
+  S.cartItems.splice(idx,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart;
+  S.suit=it.suit;
+  S.placements=(it.placements||[]).map(p=>({...p}));
+  S.wheels=it.wheels||null; S.handles=it.handles||null;
+  S.stickers=it.stickers||null; S.panels=it.panels||null; S.cubes=it.cubes||null;
+  S.monogram=!!it.monogram; S.tagColor=it.tagColor||null;
+  closeCart();
+  const first=S.placements[0];
+  openModal(first?first.id:null);
+  if(!first){
+    if(S.stickers||S.panels||S.cubes) ui.sec='addons';
+    else if(S.wheels||S.handles||S.monogram) ui.sec='colors';
+    renderSheet();
+  }
+  toast('Editing cart item');
+}
 function closeCart(){ const c=$('#cartPg'); c.classList.remove('open'); c.setAttribute('aria-hidden','true'); if(!ui.open) document.body.style.overflow=''; renderPDP(); }
 /* PDP gallery is a still image: no drag or keyboard rotation */
 $('#pdpSuit').addEventListener('keydown',e=>e.stopPropagation(),true);
