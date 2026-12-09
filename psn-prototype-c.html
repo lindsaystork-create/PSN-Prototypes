@@ -434,10 +434,9 @@ svg{display:block}
 .upload-examples{display:block;margin:10px 0 0;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:left}
 .college-row{display:flex;align-items:center;gap:12px;margin:14px 0 0}
 .college-or{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink)}
-.college-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit}
-.college-btn img{width:22px;height:22px;object-fit:contain;display:block;flex:none}
-.college-btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-.college-swatches{margin-top:4px}
+.college-btn .chipimg{width:28px;height:28px;border-radius:4px;overflow:hidden;background:#f6f5f4}
+.college-btn .chipimg img{width:100%;height:100%;object-fit:contain;display:block}
+.college-swatches{margin-top:14px}
 .college-swatch{flex:none;position:relative;width:56px;height:56px;border-radius:5px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);background:#f6f5f4;display:grid;place-items:center;padding:6px;cursor:pointer}
 .college-swatch img{max-width:34px;max-height:34px;width:100%;height:100%;object-fit:contain;display:block}
 .college-swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px #fff inset}
@@ -6004,7 +6003,7 @@ function sheetHTML(){
       else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>`;
       if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
       h+=`</div><button type="button" class="linkish upload-examples" data-act="logo-examples">See examples</button>
-        <div class="college-row"><span class="college-or">OR</span><button type="button" class="college-btn" aria-pressed="${!!ui.college||D.type==='school'}" data-act="college-toggle"><img src="${(SCHOOLS.find(s=>s.k==='asu')||SCHOOLS[0]).img}" alt=""><span>Add college logo</span></button></div>
+        <div class="college-row"><span class="college-or">OR</span><button type="button" class="pill college-btn" aria-expanded="${!!ui.college||D.type==='school'}" data-act="college-toggle"><span class="chipimg"><img src="${(SCHOOLS.find(s=>s.k==='asu')||SCHOOLS[0]).img}" alt=""></span>Add college logo</button></div>
         ${(ui.college||D.type==='school')?car(SCHOOLS.map(s=>`<button type="button" class="college-swatch" aria-pressed="${D.school===s.k}" data-school="${s.k}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${s.img}" alt=""></button>`).join(''),'college-swatches'):''}
         ${D.logo?`<div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale">`:''}`;
     }
