@@ -6068,7 +6068,11 @@ function renderSheet(){
   const reveal=ui.scrollReveal; ui.scrollReveal=null;
   const wasTray=!!document.querySelector('.mx .tray');
   ui._trayKeep=!!(ui.tray && wasTray);
-  b.innerHTML=sheetHTML(); b.scrollTop=top; updateCars(); requestAnimationFrame(updateCars);
+  const carScrolls=[...b.querySelectorAll('.car .row-scroll')].map(r=>r.scrollLeft);
+  b.innerHTML=sheetHTML(); b.scrollTop=top;
+  const rows=[...b.querySelectorAll('.car .row-scroll')];
+  carScrolls.forEach((x,i)=>{ if(rows[i]) rows[i].scrollLeft=x; });
+  updateCars(); requestAnimationFrame(updateCars);
   syncTotals();
   ui._trayKeep=false;
   if(ui.tray && !wasTray) animateIconTray();
