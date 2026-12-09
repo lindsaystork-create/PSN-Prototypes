@@ -584,7 +584,9 @@ svg{display:block}
 .mx .row-scroll.colors.ink-row{display:flex;align-items:center;gap:10px;padding-top:6px;padding-bottom:20px}
 .mx .row-scroll.colors.ink-row > .bigdot{margin:0}
 .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none;-webkit-user-select:none}
-.tog-row .eyebrow{margin:0!important}
+.tog-row .nm{font-size:16px;font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.tog-row .nm>span:not(.price-tag){font-weight:400;color:var(--ink-2)}
+.tog-row .price-tag{flex:none}
 .switch{width:48px;height:28px;border-radius:14px;background:#cfcfcf;position:relative;flex:none;transition:background .15s;pointer-events:none}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .switch[aria-checked="true"],[role="switch"][aria-checked="true"]>.switch{background:#111}
@@ -6014,11 +6016,11 @@ function sheetHTML(){
     if(matchMedia('(min-width:821px)').matches){
       h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}${accD('monogram','Tag color',S.monogram?(S.tagColor||partInks()[0].k):null,MONOGRAM_PRICE,'tagc',TAG_NOTE())}</div>`;
     } else {
-      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="eyebrow">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="nm">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
-      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"><div class="eyebrow">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"><div class="nm">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
-      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.monogram}" aria-label="Tag color" data-tog-x="monogram"><div class="eyebrow">Tag color${S.monogram&&S.tagColor?`:<span>${ink(S.tagColor).n}</span>`:''} <span class="price-tag ${S.monogram?'on':''}">+${money(MONOGRAM_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
+      h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.monogram}" aria-label="Tag color" data-tog-x="monogram"><div class="nm">Tag color${S.monogram&&S.tagColor?`:<span>${ink(S.tagColor).n}</span>`:''} <span class="price-tag ${S.monogram?'on':''}">+${money(MONOGRAM_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.monogram) h+=`<div class="sh-reveal" style="margin-top:10px">${dots(partInks(),S.tagColor,'tagc')}<p class="assembly">${TAG_NOTE()}</p></div>`;
       else h+=`<p class="assembly" style="margin-top:8px">${TAG_NOTE()}</p>`;
     }
