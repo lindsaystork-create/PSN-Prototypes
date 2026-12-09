@@ -419,6 +419,13 @@ svg{display:block}
 .addon-cubes{display:flex;gap:10px;align-items:center;padding:2px 0 2px}
 .addon-cubes .bigdot{margin:2px 0}
 .tm-note{background:#f3f3f3;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:14px}
+.tm-note a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.upload-ex{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.upload-ex .linkish{font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.logo-corp{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.logo-corp a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.insp-card .logo-thumb{width:100%;aspect-ratio:1;border-radius:6px;display:grid;place-items:center;background:#516676}
+.insp-card .logo-thumb img{width:56%;height:56%;object-fit:contain;display:block}
 .pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .pins.on{opacity:1}
 .pin{pointer-events:none;position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;height:30px;padding:3px 12px 3px 3px;border-radius:15px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.16);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;transform:translate(-14px,-50%);transition:opacity .25s ease}
@@ -5955,11 +5962,11 @@ function sheetHTML(){
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else {
       h+=`<div class="tm-note"><b>Checking for trademark content</b><br>Uploaded artwork is reviewed for trademarked material before printing.</div>
-        <div class="eyebrow">Upload image <span style="color:var(--ink-3)">(JPG, PNG, SVG)</span></div><div class="upload">`;
+        <div class="upload-ex"><div class="eyebrow" style="margin:0">Upload image <span style="color:var(--ink-3)">(JPG, PNG, SVG)</span></div><button type="button" class="linkish" data-act="logo-examples">See examples</button></div><div class="upload">`;
       if(D.logo) h+=`<div class="file"><img src="${D.logo}" alt="" style="background:${suitHex()}"><span class="nm">${esc(D.logoName||'logo')}</span><button class="link" data-clear-logo>Remove</button></div>`;
       else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>`;
       if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
-      h+=`</div><div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}>`;
+      h+=`</div><div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}><p class="logo-corp">Ordering multiples with your logo? For 20+ units, <a href="${CORP_GIFTING_URL}" target="_blank" rel="noopener">submit our corporate gifting form</a>.</p>`;
     }
     h+=placeTilesHTML();
     h+='</div>';
@@ -6134,7 +6141,8 @@ function closeReview(){
   else { D=newDraft('ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; }
   go('edit');
 }
-function openInspire(){ ui.insp=true; render(); }
+function openInspire(){ ui.inspKind='inspire'; ui.insp=true; syncInspirePanel(); render(); }
+function openLogoExamples(){ ui.inspKind='logos'; ui.insp=true; syncInspirePanel(); render(); }
 function fitSheetToRail(){
   const sheet=$('#sheet'); if(!sheet) return;
   if(!matchMedia('(max-width:820px)').matches || ui.step!=='edit'){ sheet.style.maxHeight=''; return; }
@@ -6240,6 +6248,12 @@ document.addEventListener('click',e=>{
   if(a==='rv-close') return closeReview();
   if(a==='insp-close'){ ui.insp=false; return render(); }
   if(a==='inspire') return openInspire();
+  if(a==='logo-examples') return openLogoExamples();
+  if(t.dataset.logoEx!==undefined){
+    const c=LOGO_EXAMPLES[+t.dataset.logoEx];
+    if(c){ setLogo(typeof c.src==='function'?c.src():c.src, c.file||'example-logo.svg'); ui.insp=false; render(); return toast('Example logo applied'); }
+    return;
+  }
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(a==='rail-toggle'){ ui.railOpen=!ui.railOpen; render(); setTimeout(fitSheetToRail,300); return; }
   if(a==='sheet-toggle'){
@@ -6356,9 +6370,36 @@ function handleFile(f){
   const r=new FileReader(); r.onload=()=>setLogo(r.result,f.name); r.onerror=()=>{ui.err='We could not read that file. Try another.';renderSheet();}; r.readAsDataURL(f);
 }
 function setLogo(url,name){ D.logo=url; D.logoName=name; D.k=1; ui.err=''; renderSheet(); textChanged(); }
-function sampleLogo(){
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="10"/><path d="M52 118 100 56l48 62" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="132" width="76" height="10" rx="5" fill="#fff"/></svg>`;
+function logoDataUri(inner){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">${inner}</svg>`;
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+function sampleLogo(){
+  return logoDataUri('<circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="10"/><path d="M52 118 100 56l48 62" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="132" width="76" height="10" rx="5" fill="#fff"/>');
+}
+const LOGO_EXAMPLES=[
+  {id:'peak',n:'Peak mark',s:'Simple icon logo',file:'peak-logo.svg',src:()=>sampleLogo()},
+  {id:'aw',n:'Letter mark',s:'Two-letter monogram',file:'aw-logo.svg',src:()=>logoDataUri('<circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="8"/><text x="100" y="118" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-size="72" font-weight="700" fill="#fff">AW</text>')},
+  {id:'orbit',n:'Orbit',s:'Geometric brand mark',file:'orbit-logo.svg',src:()=>logoDataUri('<circle cx="100" cy="100" r="34" fill="#fff"/><circle cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-width="8"/><circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="18 14"/>')},
+  {id:'studio',n:'Studio wordmark',s:'Horizontal wordmark',file:'studio-logo.svg',src:()=>logoDataUri('<text x="100" y="108" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-size="36" font-weight="700" letter-spacing="6" fill="#fff">STUDIO</text><rect x="48" y="124" width="104" height="6" rx="3" fill="#fff"/>')}
+];
+const CORP_GIFTING_URL='https://www.awaytravel.com/pages/corporate-gifting';
+function syncInspirePanel(){
+  const title=document.querySelector('.insp-h span');
+  const row=$('#inspRow'); if(!row) return;
+  const kind=ui.inspKind||'inspire';
+  if(kind==='logos'){
+    if(title) title.textContent='Logo examples';
+    const panel=$('#insp'); if(panel) panel.setAttribute('aria-label','Logo examples');
+    row.innerHTML=LOGO_EXAMPLES.map((c,i)=>{
+      const src=typeof c.src==='function'?c.src():c.src;
+      return `<article class="insp-card"><div class="logo-thumb" style="background:${suitHex()}"><img src="${src}" alt=""></div><h4>${esc(c.n)}<span>${esc(c.s)}</span></h4><button class="btn" data-logo-ex="${i}">Use this logo</button></article>`;
+    }).join('');
+  } else {
+    if(title) title.textContent='Our favorite combinations';
+    const panel=$('#insp'); if(panel) panel.setAttribute('aria-label','Our favorite combinations');
+    row.innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join('');
+  }
 }
 
 /* ----- init ----- */
@@ -6497,7 +6538,7 @@ initViewer('pdp','#pdpSuit'); renderPDP();
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
 const riSchool=$('#riSchool'); if(riSchool) riSchool.innerHTML='<img src="'+schoolURL('pennst')+'" alt="Penn State">';
-const inspRow=$('#inspRow'); if(inspRow) inspRow.innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join('');
+ui.inspKind='inspire'; if(typeof syncInspirePanel==='function') syncInspirePanel(); else { const inspRow=$('#inspRow'); if(inspRow) inspRow.innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">Add to cart ${money(c.p)}</button></article>`).join(''); }
 
 /* ----- small suitcase icon, used in review and cart ----- */
 function suitIcon(hex,size){
