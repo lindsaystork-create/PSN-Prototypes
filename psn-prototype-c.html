@@ -426,13 +426,14 @@ svg{display:block}
 .addon-cubes .bigdot{margin:2px 0}
 .tm-note{background:#f3f3f3;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:14px}
 .tm-note a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px}
-.corp-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f3f3f3;border-radius:10px;padding:14px 16px;margin-bottom:14px;text-decoration:none;color:inherit}
-.corp-cta:hover{background:#ececeb}
+.corp-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#E8E2D8;border-radius:8px;padding:10px 12px;margin:12px 0 14px;text-decoration:none;color:inherit}
+.corp-cta:hover{background:#E0D9CD}
+.upload-examples{display:block;margin:10px 0 0;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:left}
 .corp-cta .corp-cta-copy{min-width:0}
 .corp-cta b{display:block;font-size:14px;font-weight:500;color:var(--ink);line-height:1.3}
 .corp-cta span{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--ink-2);line-height:1.35}
 .corp-cta .chev{flex:none;width:18px;height:18px;color:var(--ink)}
-.upload-ex{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.upload-ex{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 10px}
 .upload-ex .linkish{font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 .logo-corp{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .logo-corp a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px}
@@ -5977,12 +5978,13 @@ function sheetHTML(){
         <div class="chips"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else {
-      h+=`<a class="corp-cta" href="${CORP_GIFTING_URL}" target="_blank" rel="noopener"><span class="corp-cta-copy"><b>Ordering for a team or client?</b><span>Use our corporate gifting form</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-        <div class="upload-ex"><div class="eyebrow" style="margin:0">Upload image <span style="color:var(--ink-3)">(JPG, PNG, SVG)</span></div><button type="button" class="linkish" data-act="logo-examples">See examples</button></div><div class="upload">`;
+      h+=`<div class="upload-ex"><div class="eyebrow" style="margin:0">Upload image <span style="color:var(--ink-3)">(JPG, PNG, SVG)</span></div></div><div class="upload">`;
       if(D.logo) h+=`<div class="file"><img src="${D.logo}" alt="" style="background:${suitHex()}"><span class="nm">${esc(D.logoName||'logo')}</span><button class="link" data-clear-logo>Remove</button></div>`;
       else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>`;
       if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
-      h+=`</div><div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}>`;
+      h+=`</div><button type="button" class="linkish upload-examples" data-act="logo-examples">See examples</button>
+        <a class="corp-cta" href="${CORP_GIFTING_URL}" target="_blank" rel="noopener"><span class="corp-cta-copy"><b>Ordering for a team or client?</b><span>Use our corporate gifting form</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}>`;
     }
     h+=placeTilesHTML();
     h+='</div>';
