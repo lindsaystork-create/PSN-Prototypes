@@ -272,6 +272,7 @@ svg{display:block}
 .hint{font-size:14px;color:var(--ink-3);margin-top:8px}
 
 .acc{margin-top:36px;border-top:1px solid var(--line)}
+.sh-sec>.acc:first-child{margin-top:8px}
 .acc-item{border-bottom:1px solid var(--line)}
 .acc-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:18px 0;font-size:18px;font-weight:500;text-align:left}
 .acc-head .r{display:flex;align-items:center;gap:10px}
@@ -413,6 +414,8 @@ svg{display:block}
 .addon-head .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;min-width:0}
 .addon-head .price-tag{flex:none}
 .addon-opts{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.acc-body .addon-opts,.acc-body .addon-cubes{margin-top:2px}
+.acc-body .addon-cubes{padding-top:4px}
 .addon-opts::-webkit-scrollbar{display:none}
 .addon-card{flex:none;width:80px;border:1px solid var(--line);border-radius:6px;padding:3px 3px 4px;background:#fff;text-align:center}
 .addon-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
@@ -6034,6 +6037,18 @@ function addonSecHTML(){
   const stickerCards=STICKER_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.stickers===p.k}" data-addon-sticker="${p.k}"><div class="viz">${stickerViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
   const panelCards=PANEL_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.panels===p.k}" data-addon-panel="${p.k}"><div class="viz">${panelViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
   const cubeDots=CUBE_COLORS.map(c=>`<button class="bigdot" role="radio" aria-checked="${S.cubes===c.k}" aria-label="${c.n}" data-addon-cube="${c.k}" style="background:${c.h}"></button>`).join('');
+  if(matchMedia('(min-width:821px)').matches){
+    const packName=(packs,k)=>((packs.find(p=>p.k===k)||{}).n||'');
+    const cube=S.cubes?CUBE_COLORS.find(c=>c.k===S.cubes):null;
+    const acc=(k,label,cur,price,sel,eye,body)=> {
+      const open=ui.acc===k;
+      return `<div class="acc-item${open?' open':''}"><button class="acc-head" aria-expanded="${open}" data-accd="${k}"><span>${label}</span><span class="r">${sel||''}<span class="price-tag ${cur?'on':''}">+${money(price)}</span><span class="pm">${open?'\u2212':'+'}</span></span></button><div class="acc-panel"><div class="acc-inner"><div class="acc-body"><div class="eyebrow">${eye}:<span>${cur||'Select one'}</span></div>${body}${cur?`<button class="link acc-rm" data-remove-x="${k}">Remove</button>`:''}</div></div></div></div>`;
+    };
+    const stickerSel=S.stickers?`<span class="sel">${packName(STICKER_PACKS,S.stickers)}</span>`:'';
+    const panelSel=S.panels?`<span class="sel">${packName(PANEL_PACKS,S.panels)}</span>`:'';
+    const cubeSel=cube?`<span class="sel"><i style="background:${cube.h}"></i>${cube.n}</span>`:'';
+    return `<div class="acc">${acc('stickers','Custom Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,stickerSel,'Pack',`<div class="addon-opts">${stickerCards}</div>`)}${acc('panels','Packaway panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,panelSel,'Pack',`<div class="addon-opts">${panelCards}</div>`)}${acc('cubes','Packing cubes',cube?cube.n:'',CUBES_PRICE,cubeSel,'Color',`<div class="addon-cubes">${cubeDots}</div>`)}</div>`;
+  }
   return `
     <div class="addon-sec${stickerOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${stickerOn}" aria-label="Custom Stickers" data-tog-x="stickers"><div class="nm">Custom Stickers <span class="price-tag ${stickerOn?'on':''}">+${money(STICKERS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
@@ -6307,7 +6322,7 @@ document.addEventListener('click',e=>{
   }
   if(t.dataset.car){ const r=t.parentElement.querySelector('.row-scroll'); r.scrollBy({left:t.dataset.car*240,behavior:'smooth'}); return; }
   if(t.dataset.view){ cancelNudge(); ui.nudgeDone=true; ui.forceView=null; ui.pview=t.dataset.view; if(viewers.m) viewers.m.want=null; renderStage(); updatePins(); return; }
-  if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); if(ui.acc==='handles'){ ui.forceView='handle'; closeInteriorView(); renderStage(); } else if(ui.acc==='wheels'||ui.acc==='monogram'){ ui.forceView='front'; closeInteriorView(); renderStage(); } return; }
+  if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); if(ui.acc==='handles'){ ui.forceView='handle'; closeInteriorView(); renderStage(); } else if(ui.acc==='wheels'||ui.acc==='monogram'||ui.acc==='stickers'){ ui.forceView='front'; closeInteriorView(); renderStage(); } else if(ui.acc==='panels'||ui.acc==='cubes'){ openInteriorView(); renderStage(); } else if(!(S.panels||S.cubes)){ closeInteriorView(); } return; }
   if(t.dataset.sec) return setSec(t.dataset.sec);
   if(ui.step!=='edit'||!D) return;
   if(t.dataset.tray!==undefined){ if(ui.tray) return dismissIconTray(); ui.tray=true; ui.pop=null; return renderSheet(); }
@@ -6338,9 +6353,9 @@ document.addEventListener('click',e=>{
     else if(k==='cubes'){ S.cubes=S.cubes?null:CUBE_COLORS[1].k; if(S.cubes) openInteriorView(); else if(!S.panels) closeInteriorView(); }
     renderSheet(); renderStage(); syncTotals(); return;
   }
-  if(t.dataset.addonSticker){ S.stickers=S.stickers===t.dataset.addonSticker?null:t.dataset.addonSticker; ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
-  if(t.dataset.addonPanel){ S.panels=S.panels===t.dataset.addonPanel?null:t.dataset.addonPanel; if(S.panels) openInteriorView(); else if(!S.cubes) closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
-  if(t.dataset.addonCube){ S.cubes=S.cubes===t.dataset.addonCube?null:t.dataset.addonCube; if(S.cubes) openInteriorView(); else if(!S.panels) closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
+  if(t.dataset.addonSticker){ S.stickers=t.dataset.addonSticker; ui.acc='stickers'; ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
+  if(t.dataset.addonPanel){ S.panels=t.dataset.addonPanel; ui.acc='panels'; openInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
+  if(t.dataset.addonCube){ S.cubes=t.dataset.addonCube; ui.acc='cubes'; openInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
   if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; closeInteriorView(); } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
