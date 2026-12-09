@@ -5880,8 +5880,8 @@ function toksHTML(t){
   const a=[...t]; if(!a.length) return '<span class="ph">AWY</span><i class="caret"></i>';
   return a.map(ch=>{ const ic=iconOf(ch); return ic?`<svg class="tk-i" viewBox="0 0 24 24">${iconSVG(ic,'#111')}</svg>`:`<span>${esc(ch)}</span>`; }).join('')+'<i class="caret"></i>';
 }
-function trayHTML(){
-  return `<div class="tray" role="dialog" aria-label="Choose icons"><div class="th"><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
+function trayHTML(instant){
+  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
   <div class="tgrid">${ICONS.map((i,ix)=>{ const on=D.text.includes(ICON_CH[ix]); return `<button class="ticon" aria-pressed="${on}" aria-label="${i.n}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk"></i>':''}</button>`; }).join('')}</div>
   <button class="btn ghost sm tdone" data-tray-close>Done</button></div>`;
 }
@@ -5929,7 +5929,7 @@ function sheetHTML(){
       const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
         +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="Monogram ${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
       h+=`<div class="eyebrow">Enter text:</div>
-        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML():''}
+        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}</div>${(!isMono&&ui.tray)?trayHTML(!!ui._trayKeep):''}
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
@@ -6040,14 +6040,27 @@ function animateIconTray(){
   void tr.offsetWidth;
   requestAnimationFrame(()=>tr.classList.add('tray-in'));
 }
+function dismissIconTray(){
+  if(!ui.tray) return;
+  const tr=document.querySelector('.mx .tray');
+  const skip=!tr || !matchMedia('(max-width:820px)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(skip){ ui.tray=false; ui._trayKeep=false; return renderSheet(); }
+  tr.classList.remove('tray-in');
+  let done=false;
+  const finish=()=>{ if(done) return; done=true; ui.tray=false; ui._trayKeep=false; renderSheet(); };
+  tr.addEventListener('transitionend',e=>{ if(e.propertyName==='transform') finish(); },{once:true});
+  setTimeout(finish,360);
+}
 function renderSheet(){
   if(ui.step!=='edit'||!D) return;
   fixInk();
   const b=$('#shBody'), top=b.scrollTop;
   const reveal=ui.scrollReveal; ui.scrollReveal=null;
   const wasTray=!!document.querySelector('.mx .tray');
+  ui._trayKeep=!!(ui.tray && wasTray);
   b.innerHTML=sheetHTML(); b.scrollTop=top; updateCars(); requestAnimationFrame(updateCars);
   syncTotals();
+  ui._trayKeep=false;
   if(ui.tray && !wasTray) animateIconTray();
   else if(ui.tray){ const tr=document.querySelector('.mx .tray'); if(tr) tr.classList.add('tray-in'); }
   if(reveal) scrollSheetReveal(reveal);
@@ -6178,7 +6191,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   const px=e.target.closest&&e.target.closest('[data-pin-x]');
   if(px&&ui.open&&ui.step==='place'){ e.stopPropagation(); S.placements=S.placements.filter(p=>p.pos!==px.dataset.pinX); render(); return toast('Personalization removed'); }
-  if(ui.open&&ui.tray&&!e.target.closest('.tray')&&!e.target.closest('[data-tray]')){ ui.tray=false; renderSheet(); return; }
+  if(ui.open&&ui.tray&&!e.target.closest('.tray')&&!e.target.closest('[data-tray]')){ dismissIconTray(); return; }
   const t=e.target.closest('button,label,[data-open],[data-act],[data-tog],[data-tog-x]'); if(!t) return;
   if(t.matches('[data-open]')) return openModal();
   if(t.dataset.edit){ return ui.open?editPlacement(t.dataset.edit):openModal(t.dataset.edit); }
@@ -6251,8 +6264,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); if(ui.acc==='handles'){ ui.forceView='handle'; closeInteriorView(); renderStage(); } else if(ui.acc==='wheels'||ui.acc==='monogram'){ ui.forceView='front'; closeInteriorView(); renderStage(); } return; }
   if(t.dataset.sec) return setSec(t.dataset.sec);
   if(ui.step!=='edit'||!D) return;
-  if(t.dataset.tray!==undefined){ ui.tray=!ui.tray; ui.pop=null; return renderSheet(); }
-  if(t.dataset.trayClose!==undefined){ ui.tray=false; return renderSheet(); }
+  if(t.dataset.tray!==undefined){ if(ui.tray) return dismissIconTray(); ui.tray=true; ui.pop=null; return renderSheet(); }
+  if(t.dataset.trayClose!==undefined){ return dismissIconTray(); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
   if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
@@ -6301,7 +6314,7 @@ document.addEventListener('input',e=>{
     e.target.value=v; D.text=v;
     try{ e.target.setSelectionRange(v.length,v.length); }catch(_){}
     textChanged();
-    if(ui.tray&&D.type!=='mono'){ const tr=document.querySelector('.tray'); if(tr){ tr.outerHTML=trayHTML(); const n=document.querySelector('.mx .tray'); if(n) n.classList.add('tray-in'); } }
+    if(ui.tray&&D.type!=='mono'){ const tr=document.querySelector('.tray'); if(tr){ tr.outerHTML=trayHTML(true); } }
   }
   if(e.target.id==='mtxt'){ const v=sanitizeMono(e.target.value); e.target.value=v; D.text=v; textChanged(); }
   if(e.target.id==='scale'){ D.k=+e.target.value; renderStage(); }
@@ -6312,7 +6325,7 @@ document.addEventListener('dragleave',e=>{ const d=e.target.closest&&e.target.cl
 document.addEventListener('drop',e=>{ const d=e.target.closest&&e.target.closest('#drop'); if(d){e.preventDefault(); d.classList.remove('over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);} });
 document.addEventListener('keydown',e=>{
   const open=ui.open;
-  if(e.key==='Escape'&&open){ if(ui.insp){ ui.insp=false; render(); } else if(ui.railOpen){ ui.railOpen=false; render(); } else if(ui.tray){ ui.tray=false; renderSheet(); } else if(ui.step==='review') closeReview(); else if(ui.step!=='place') goBack(); else closeModal(); }
+  if(e.key==='Escape'&&open){ if(ui.insp){ ui.insp=false; render(); } else if(ui.railOpen){ ui.railOpen=false; render(); } else if(ui.tray){ dismissIconTray(); } else if(ui.step==='review') closeReview(); else if(ui.step!=='place') goBack(); else closeModal(); }
   if((e.key==='Enter'||e.key===' ')&&e.target.id==='drop'){ e.preventDefault(); const f=$('#file'); if(f) f.click(); }
   if(e.key==='Tab'&&open){
     const f=[...$('#mx').querySelectorAll('button:not([disabled]):not([tabindex="-1"]),input:not([hidden]):not([disabled]),[tabindex="0"]')].filter(x=>x.offsetParent!==null||x.matches('.tray *'));
