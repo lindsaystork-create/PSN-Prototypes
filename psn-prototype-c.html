@@ -6083,12 +6083,15 @@ function dismissIconTray(){
 function renderSheet(){
   if(ui.step!=='edit'||!D) return;
   fixInk();
-  const b=$('#shBody'), top=b.scrollTop;
+  const b=$('#shBody');
+  const top=ui._sheetScrollTop?0:b.scrollTop;
+  ui._sheetScrollTop=false;
   const reveal=ui.scrollReveal; ui.scrollReveal=null;
   const wasTray=!!document.querySelector('.mx .tray');
   ui._trayKeep=!!(ui.tray && wasTray);
-  const carScrolls=[...b.querySelectorAll('.car .row-scroll')].map(r=>r.scrollLeft);
+  const carScrolls=top===0?[]:[...b.querySelectorAll('.car .row-scroll')].map(r=>r.scrollLeft);
   b.innerHTML=sheetHTML(); b.scrollTop=top;
+  if(top===0){ requestAnimationFrame(()=>{ b.scrollTop=0; }); }
   const rows=[...b.querySelectorAll('.car .row-scroll')];
   carScrolls.forEach((x,i)=>{ if(rows[i]) rows[i].scrollLeft=x; });
   updateCars(); requestAnimationFrame(updateCars);
@@ -6203,7 +6206,7 @@ function syncSecNav(){
   });
 }
 function setSec(s){
-  ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err='';
+  ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err=''; ui._sheetScrollTop=true;
   if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; }
   if(s==='text' || s==='colors') closeInteriorView();
   else if(s==='addons' && (S.cubes || S.panels)) openInteriorView();
