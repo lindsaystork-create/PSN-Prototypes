@@ -5792,19 +5792,19 @@ function posHL(){
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); });
 function confirmHint(){
-  if(ui.sec==='colors') return 'Add custom color to confirm';
-  if(ui.sec==='addons') return 'Add an add-on to confirm';
-  if(!D) return 'Enter text to confirm';
-  if(D.type==='logo') return 'Upload a logo to confirm';
-  if(D.type==='icon') return 'Select an icon to confirm';
-  return 'Enter text to confirm';
+  if(ui.sec==='colors') return 'Add custom color to continue';
+  if(ui.sec==='addons') return 'Add an add-on to continue';
+  if(!D) return 'Enter text to continue';
+  if(D.type==='logo') return 'Upload a logo to continue';
+  if(D.type==='icon') return 'Select an icon to continue';
+  return 'Enter text to continue';
 }
 function syncTotals(){
   const tot=total(), t=money(tot), ok=canReview();
   const add=Math.max(0, tot-BASE_PRICE);
   let label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
   if(!ok && ui.step==='edit'){
-    if(!ui.sheetOpen && ui.sec==='text') label='Add customization to confirm';
+    if(!ui.sheetOpen && ui.sec==='text') label='Add customization to continue';
     else label=confirmHint();
   }
   $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
@@ -6256,7 +6256,7 @@ document.addEventListener('click',e=>{
   if(a==='confirm'){
     if(D&&hasContent(D)){ const id=commitDraft(); ui.editId=id; D={...S.placements.find(p=>p.id===id)}; }
     if(canReview()) return goReview();
-    return toast(confirmHint().replace(' to confirm',' to continue'));
+    return toast(confirmHint());
   }
   if(a==='rv-close') return closeReview();
   if(a==='insp-close'){ ui.insp=false; return render(); }
