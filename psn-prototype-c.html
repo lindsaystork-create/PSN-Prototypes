@@ -6181,7 +6181,7 @@ function openInspire(){ ui.inspKind='inspire'; ui.insp=true; syncInspirePanel();
 function openLogoExamples(){ ui.inspKind='logos'; ui.insp=true; syncInspirePanel(); render(); }
 function fitSheetToRail(){
   const sheet=$('#sheet'); if(!sheet) return;
-  if(!matchMedia('(max-width:820px)').matches || ui.step!=='edit'){ sheet.style.maxHeight=''; return; }
+  if(!matchMedia('(max-width:820px)').matches || ui.step!=='edit'){ sheet.style.maxHeight=''; sheet.style.height=''; return; }
   const rail=$('#rail'), stage=$('#mxStage');
   if(!stage) return;
   const gap=10;
@@ -6191,8 +6191,24 @@ function fitSheetToRail(){
   if(ui.trayMode==='full') max=Math.max(max, Math.floor(sr.height - 10));
   else if(ui.trayMode==='compact') max=Math.max(200, Math.min(max-110, Math.round(sr.height*0.36)));
   sheet.style.maxHeight=max+'px';
+  // Full mode must actually grow the sheet; max-height alone won't stretch content-sized trays
+  if(ui.trayMode==='full') sheet.style.height=max+'px';
+  else sheet.style.height='';
 }
 function setTrayMode(m){
+  if(m==='full' && matchMedia('(max-width:820px)').matches){
+    const sheet=$('#sheet'), tray=$('#shTray'), stage=$('#mxStage'), rail=$('#rail'), body=$('#shBody');
+    if(sheet && stage){
+      const sr=stage.getBoundingClientRect();
+      const topEdge = rail ? rail.getBoundingClientRect().bottom : sr.top + 56;
+      const railSafe = Math.max(220, Math.floor(sr.bottom - topEdge - 10));
+      const contentH = tray ? tray.offsetHeight : sheet.offsetHeight;
+      const scrolling = !!(body && body.scrollHeight > body.clientHeight + 2);
+      // If the tray already fits under the rail and isn't scrolling, it can't usefully
+      // extend to full height — keep default so rail icons stay visible.
+      if(!scrolling && contentH <= railSafe + 8) m='default';
+    }
+  }
   ui.trayMode=m;
   const mx=$('#mx'); if(mx){ mx.classList.toggle('tray-compact',m==='compact'&&ui.sheetOpen); mx.classList.toggle('tray-full',m==='full'&&ui.sheetOpen); }
   fitSheetToRail();
