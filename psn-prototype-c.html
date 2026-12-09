@@ -6216,7 +6216,7 @@ function renderReview(){
   if(S.monogram) h+=line(tagThumb(),'Tag color',(S.tagColor?ink(S.tagColor).n:'Colored tag'),`<button data-remove-x="monogram">remove</button>`,`<b>${money(MONOGRAM_PRICE)}</b>`);
   h+=`<p class="rv-note">${NOTICE}</p>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
-  h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another placement</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
+  h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another customization</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
   $('#rvCard').innerHTML=h;
 }
 function syncMonogramPlacement(){
