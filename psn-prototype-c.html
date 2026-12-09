@@ -6006,7 +6006,7 @@ function sheetHTML(){
         <div class="college-row"><span class="college-or">OR</span><button type="button" class="college-btn" aria-pressed="${!!ui.college||D.type==='school'}" data-act="college-toggle"><img src="${(SCHOOLS.find(s=>s.k==='asu')||SCHOOLS[0]).img}" alt=""><span>Add college logo</span></button></div>
         ${(ui.college||D.type==='school')?car(SCHOOLS.map(s=>`<button type="button" class="college-swatch" aria-pressed="${D.school===s.k}" data-school="${s.k}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${s.img}" alt=""></button>`).join(''),'college-swatches'):''}
         <a class="corp-cta" href="${CORP_GIFTING_URL}" target="_blank" rel="noopener"><span class="corp-cta-copy"><b>Ordering for a team or client?</b><span>Use our corporate gifting form</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-        <div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${(D.logo||D.school)?'':'disabled'}>`;
+        ${D.logo?`<div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale">`:''}`;
     }
     h+=placeTilesHTML();
     h+='</div>';
@@ -6381,7 +6381,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.style){ D.type='text'; D.style=t.dataset.style; renderSheet(); return renderStage(); }
   if(t.dataset.mstyle){ D.type='mono'; D.mstyle=t.dataset.mstyle; D.text=sanitizeMono(D.text); ui.tray=false; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=D.icon===t.dataset.icon?null:t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.school){ D.type='school'; D.school=t.dataset.school; D.logo=null; D.logoName=''; ui.college=true; ui.err=''; renderSheet(); return textChanged(); }
+  if(t.dataset.school){ D.type='school'; D.school=t.dataset.school; D.logo=null; D.logoName=''; D.k=1; ui.college=true; ui.err=''; renderSheet(); return textChanged(); }
   if(t.dataset.ink){ if(t.getAttribute('aria-disabled')==='true') return; D.color=t.dataset.ink; renderSheet(); return renderStage(); }
   if(t.dataset.suitc){ S.suit=t.dataset.suitc; fixInk(); closeInteriorView(); renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.tagc){ S.tagColor=t.dataset.tagc; S.monogram=true; syncMonogramPlacement(); ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return textChanged(); }
