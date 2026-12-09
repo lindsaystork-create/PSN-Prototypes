@@ -5744,7 +5744,7 @@ function renderPDP(){
   const addCart=$('#addCart'); if(addCart) addCart.textContent = 'Add to cart - '+money(total());
 
   const m=$('#persoMount');
-  if(!S.placements.length && !S.wheels && !S.handles && !S.stickers && !S.panels && !S.cubes){ m.innerHTML=''; return; }
+  if(!S.placements.length && !S.wheels && !S.handles && !S.stickers && !S.panels && !S.cubes && !S.monogram){ m.innerHTML=''; return; }
   const lines=S.placements.map(p=>`<div class="line"><div class="thumb">${thumb(p)}</div><div class="meta"><strong>${POS[p.pos].n} +${money(POS[p.pos].p)}</strong><span>Digital printing</span><span>${subOf(p)}</span></div><div class="acts"><button class="link" data-edit="${p.id}">edit</button><button class="link" data-remove="${p.id}">remove</button></div></div>`);
   if(S.wheels) lines.push(`<div class="line"><div class="thumb" style="background:#f2f2f2;display:grid;place-items:center"><span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px"></span></div><div class="meta"><strong>Custom wheels +${money(WHEELS_PRICE)}</strong><span>${ink(S.wheels).n}</span></div><div class="acts"><button class="link" data-remove-x="wheels">remove</button></div></div>`);
   if(S.handles) lines.push(`<div class="line"><div class="thumb" style="background:#f2f2f2;display:grid;place-items:center"><span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px"></span></div><div class="meta"><strong>Custom handles +${money(HANDLES_PRICE)}</strong><span>${ink(S.handles).n}</span></div><div class="acts"><button class="link" data-remove-x="handles">remove</button></div></div>`);
@@ -6180,6 +6180,13 @@ function commitDraft(){
 }
 function goReview(){
   if(!canReview()) return;
+  if(matchMedia('(max-width:820px)').matches){
+    if(ui.step==='edit' && D && hasContent(D)) commitDraft();
+    D=null; ui.editId=null; ui.rvFrom=null;
+    closeModal();
+    requestAnimationFrame(()=>{ const m=$('#persoMount'); if(m&&m.firstChild) try{ m.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} });
+    return;
+  }
   ui.rvFrom={step:ui.step,sec:ui.sec,id:ui.editId};
   if(ui.step==='edit') ui.rvFrom.id=commitDraft();
   D=null; ui.editId=null; go('review');
