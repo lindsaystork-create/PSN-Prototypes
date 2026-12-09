@@ -432,6 +432,15 @@ svg{display:block}
 .corp-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#E8E2D8;border-radius:8px;padding:10px 12px;margin:12px 0 14px;text-decoration:none;color:inherit}
 .corp-cta:hover{background:#E0D9CD}
 .upload-examples{display:block;margin:10px 0 0;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:left}
+.college-row{display:flex;align-items:center;gap:12px;margin:14px 0 0}
+.college-or{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink)}
+.college-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit}
+.college-btn img{width:22px;height:22px;object-fit:contain;display:block;flex:none}
+.college-btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.college-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
+.college-swatch{aspect-ratio:1;border-radius:6px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);background:#f6f5f4;display:grid;place-items:center;padding:8px;cursor:pointer}
+.college-swatch img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.college-swatch[aria-selected="true"]{border-color:var(--ink);box-shadow:0 0 0 1px #fff inset}
 .corp-cta .corp-cta-copy{min-width:0}
 .corp-cta b{display:block;font-size:14px;font-weight:500;color:var(--ink);line-height:1.3}
 .corp-cta span{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--ink-2);line-height:1.35}
@@ -5340,7 +5349,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, tagColor:null, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default'};
+const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5813,6 +5822,7 @@ function confirmHint(){
   if(ui.sec==='addons') return 'Add an add-on to continue';
   if(!D) return 'Enter text to continue';
   if(D.type==='logo') return 'Upload a logo to continue';
+  if(D.type==='school') return 'Select a college logo to continue';
   if(D.type==='icon') return 'Select an icon to continue';
   return 'Enter text to continue';
 }
@@ -5833,7 +5843,7 @@ function renderStage(){
   if(!ui.open) return;
   const editing=ui.step==='edit'&&D;
   // Placeholder previews only while on Text/Icon; hide incomplete drafts on Luggage/Add-ons
-  let ghost = editing && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
+  let ghost = editing && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='school'&&!D.school)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
   let draft = editing && (hasContent(D)||ghost) ? D : null;
   // Icon tray: faint preview of the first icon until the user selects one
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
@@ -5968,7 +5978,7 @@ function sheetHTML(){
   if(sec==='text'){
     const isMono=D.type==='mono';
     h+=`<div class="sh-sec">
-      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
+      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
       const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
       const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
@@ -5993,8 +6003,10 @@ function sheetHTML(){
       else h+=`<label class="drop" id="drop" tabindex="0"><span>+ UPLOAD IMAGE<small>Drag a file here or browse</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>`;
       if(ui.err) h+=`<p class="err" role="alert">${ui.err}</p>`;
       h+=`</div><button type="button" class="linkish upload-examples" data-act="logo-examples">See examples</button>
+        <div class="college-row"><span class="college-or">OR</span><button type="button" class="college-btn" aria-pressed="${!!ui.college||D.type==='school'}" data-act="college-toggle"><img src="${(SCHOOLS.find(s=>s.k==='asu')||SCHOOLS[0]).img}" alt=""><span>Add college logo</span></button></div>
+        ${(ui.college||D.type==='school')?`<div class="college-swatches" role="listbox" aria-label="College logos">${SCHOOLS.map(s=>`<button type="button" class="college-swatch" role="option" aria-selected="${D.school===s.k}" data-school="${s.k}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${s.img}" alt=""></button>`).join('')}</div>`:''}
         <a class="corp-cta" href="${CORP_GIFTING_URL}" target="_blank" rel="noopener"><span class="corp-cta-copy"><b>Ordering for a team or client?</b><span>Use our corporate gifting form</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-        <div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${D.logo?'':'disabled'}>`;
+        <div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale" ${(D.logo||D.school)?'':'disabled'}>`;
     }
     h+=placeTilesHTML();
     h+='</div>';
@@ -6307,6 +6319,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='rv-close') return closeReview();
   if(a==='insp-close'){ ui.insp=false; return render(); }
+  if(a==='college-toggle'){ ui.college=!ui.college; if(ui.college && D.type==='logo' && !D.logo){ /* keep upload empty */ } return renderSheet(); }
   if(a==='inspire') return openInspire();
   if(a==='logo-examples') return openLogoExamples();
   if(t.dataset.logoEx!==undefined){
@@ -6359,7 +6372,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
@@ -6368,7 +6381,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.style){ D.type='text'; D.style=t.dataset.style; renderSheet(); return renderStage(); }
   if(t.dataset.mstyle){ D.type='mono'; D.mstyle=t.dataset.mstyle; D.text=sanitizeMono(D.text); ui.tray=false; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=D.icon===t.dataset.icon?null:t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
-  if(t.dataset.school){ D.school=t.dataset.school; renderSheet(); return textChanged(); }
+  if(t.dataset.school){ D.type='school'; D.school=t.dataset.school; D.logo=null; D.logoName=''; ui.college=true; ui.err=''; renderSheet(); return textChanged(); }
   if(t.dataset.ink){ if(t.getAttribute('aria-disabled')==='true') return; D.color=t.dataset.ink; renderSheet(); return renderStage(); }
   if(t.dataset.suitc){ S.suit=t.dataset.suitc; fixInk(); closeInteriorView(); renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.tagc){ S.tagColor=t.dataset.tagc; S.monogram=true; syncMonogramPlacement(); ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return textChanged(); }
@@ -6439,7 +6452,7 @@ function handleFile(f){
   if(f.size>5*1024*1024){ ui.err='File is too large. Keep it under 5 MB.'; return renderSheet(); }
   const r=new FileReader(); r.onload=()=>setLogo(r.result,f.name); r.onerror=()=>{ui.err='We could not read that file. Try another.';renderSheet();}; r.readAsDataURL(f);
 }
-function setLogo(url,name){ D.logo=url; D.logoName=name; D.k=1; ui.err=''; renderSheet(); textChanged(); }
+function setLogo(url,name){ D.logo=url; D.logoName=name; D.k=1; D.type='logo'; D.school=null; ui.err=''; renderSheet(); textChanged(); }
 function logoDataUri(inner){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">${inner}</svg>`;
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
