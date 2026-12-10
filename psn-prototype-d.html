@@ -862,7 +862,7 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 
 /* ========== Prototype D: in-PDP buy-box flyout (desktop) ========== */
 html,body{min-width:1100px}
-body.proto-d{--buy:400px;--fn-w:118px}
+body.proto-d{--buy:368px;--fn-w:118px}
 @media (max-width:820px){
   body.proto-d::before{content:"Prototype D is desktop-only — widen your window.";position:sticky;top:0;z-index:9999;display:block;background:#1a1a1a;color:#fff;text-align:center;padding:10px 16px;font-size:14px}
 }
@@ -1017,7 +1017,7 @@ body.proto-d #buyFlyoutHost .mx-top{display:none!important}
 
 /* Buy-box host — tray sits under swatches as an addition (buy box stays visible) */
 body.proto-d #buyFlyoutHost{
-  display:none;position:relative;width:100%;max-width:100%;
+  display:none;position:relative;width:var(--buy);max-width:100%;
   min-height:0;margin:16px 0 8px;box-sizing:border-box;
 }
 body.perso-open #buyFlyoutHost{
@@ -1028,7 +1028,7 @@ body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
   position:relative!important;left:auto!important;right:auto!important;top:auto!important;
-  width:100%!important;max-width:100%;
+  width:var(--buy)!important;max-width:100%;
   height:auto;max-height:none;z-index:2;
   grid-template-columns:1fr!important;gap:0;
 }
@@ -1037,13 +1037,17 @@ body.proto-d .mx[data-step="edit"] .dock{display:grid}
 body.proto-d .dock .rail,
 body.proto-d #buyFlyoutHost .dock .rail{display:none!important}
 body.proto-d #buyFlyoutHost .dock .sheet,
-body.proto-d .dock .sheet{width:100%!important;max-width:100%!important;grid-column:1 / -1!important}
 body.proto-d .dock .sheet{
-  width:100%!important;height:auto!important;min-height:0;max-height:none;
+  width:var(--buy)!important;max-width:100%!important;grid-column:1 / -1!important;
+  box-sizing:border-box;
+}
+body.proto-d .dock .sheet{
+  width:var(--buy)!important;max-width:100%!important;height:auto!important;min-height:0;max-height:none;
   border-radius:16px;overflow:visible;
   background:#fff;box-shadow:0 12px 40px rgba(40,30,20,.16),0 2px 8px rgba(0,0,0,.06);
   border:1px solid rgba(0,0,0,.06);
   display:flex!important;flex-direction:column;
+  box-sizing:border-box;
 }
 body.proto-d .dock .sh-tray{display:flex!important;flex-direction:column;height:auto!important;min-height:0;max-height:none;flex:1;position:relative;overflow:visible}
 body.proto-d .dock #shBody{flex:1 1 auto;min-height:0;max-height:none!important;overflow:visible!important}
@@ -6264,13 +6268,21 @@ function syncBuyBoxFlyout(){
   // Stay in normal buy-box flow under swatches
   dock.style.position='relative';
   dock.style.left='auto'; dock.style.right='auto'; dock.style.top='auto';
-  dock.style.width='100%';
+  dock.style.width='var(--buy)';
+  dock.style.maxWidth='100%';
   dock.style.gridTemplateColumns='1fr';
   dock.style.gap='0';
   dock.style.height='auto'; dock.style.maxHeight='none';
+  host.style.width='var(--buy)';
+  host.style.maxWidth='100%';
   host.style.minHeight='';
   const sheet=dock.querySelector('.sheet');
-  if(sheet){ sheet.style.width='100%'; sheet.style.maxWidth='100%'; sheet.style.gridColumn='1 / -1'; }
+  if(sheet){
+    sheet.style.width='var(--buy)';
+    sheet.style.maxWidth='100%';
+    sheet.style.gridColumn='1 / -1';
+    sheet.style.boxSizing='border-box';
+  }
 }
 
 function confirmHint(){
