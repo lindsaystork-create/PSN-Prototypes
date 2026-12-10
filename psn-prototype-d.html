@@ -882,7 +882,7 @@ body.proto-d{--buy:400px;--fn-w:118px}
 /* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
 .gallery .float-nav{
   position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:6;
-  /* persistent with sticky gallery — JS must not retarget top while scrolling buy box */
+  transition:top .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1);
   display:flex;flex-direction:column;align-items:center;gap:10px;
   width:var(--fn-w);padding:14px 10px 16px;box-sizing:border-box;
   border-radius:18px;
@@ -974,6 +974,10 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 }
 
 /* When personalizing: enable 3D interaction on PDP suitcase */
+/* While tray is open, keep customize nav pinned to top of sticky 3D column */
+body.perso-open .gallery .float-nav{
+  top:24px;transform:none;
+}
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
@@ -6128,7 +6132,6 @@ function openModal(editId){
   ensureModalViewer();
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); }));
-  setTimeout(()=>{ posHL(); alignBuyBoxToFloatNav(); }, 120);
 }
 function snapPersoState(){
   return {
@@ -6195,14 +6198,24 @@ function posHL(){
 function alignBuyBoxToFloatNav(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
-  const box=document.querySelector('.info-bot');
-  if(!nav||!box) return;
-  // Nav stays persistent on the sticky 3D column — never move it with the buy box
+  // Align the customization tray panel itself to the nav top
+  const tray=document.getElementById('buyFlyoutHost') || document.querySelector('#buyFlyoutHost .sheet, .dock .sheet');
+  if(!nav||!tray || tray.offsetParent===null) return;
+  // Clear any leftover inline positioning — CSS handles pinned top while open
   resetFloatNavPos();
-  const delta=box.getBoundingClientRect().top - nav.getBoundingClientRect().top;
-  if(Math.abs(delta)>2){
-    window.scrollBy({top:delta, left:0, behavior:'smooth'});
-  }
+  const run=()=>{
+    if(!ui.open) return;
+    const navTop=nav.getBoundingClientRect().top;
+    const trayTop=tray.getBoundingClientRect().top;
+    const delta=trayTop-navTop;
+    if(Math.abs(delta)>1){
+      window.scrollTo({top:window.scrollY+delta, left:0, behavior:'smooth'});
+    }
+  };
+  // Wait for open layout (nav top pin + tray mount) then align
+  requestAnimationFrame(()=>requestAnimationFrame(run));
+  setTimeout(run, 80);
+  setTimeout(run, 220);
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
@@ -6711,7 +6724,6 @@ function setSec(s){
   render(); animateTrayIn();
   if(document.body.classList.contains('proto-d')){
     requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); });
-    setTimeout(alignBuyBoxToFloatNav, 120);
   }
 }
 function editPlacement(id){
