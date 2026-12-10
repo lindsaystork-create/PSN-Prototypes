@@ -1150,15 +1150,27 @@ body.proto-d .dock .tray{
   transform:none!important;transition:none!important;
   z-index:12!important;
 }
-body.proto-d .mx .tray .th{display:none!important}
-body.proto-d .mx .tray .tray-countbar{display:none!important}
-body.proto-d .mx .tray .tdone{
-  margin-top:16px!important;height:40px!important;
-  background:#fff!important;color:var(--ink)!important;border:1px solid var(--ink)!important;
+body.proto-d .mx .tray .th,
+body.proto-d #buyFlyoutHost .tray .th,
+body.proto-d .dock .tray .th{display:none!important}
+body.proto-d .mx .tray .tray-countbar,
+body.proto-d #buyFlyoutHost .tray .tray-countbar,
+body.proto-d .dock .tray .tray-countbar{display:block!important;text-align:left!important;margin:0 0 10px!important}
+body.proto-d .mx .tray .tdone,
+body.proto-d #buyFlyoutHost .tray .tdone,
+body.proto-d .dock .tray .tdone{
+  margin-top:14px!important;height:40px!important;
+  background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;
 }
-body.proto-d .mx .tgrid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
+body.proto-d .mx .tgrid,
+body.proto-d #buyFlyoutHost .tgrid,
+body.proto-d .dock .tgrid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
 body.proto-d .mx .ticon,
-body.proto-d .mx .ticon-wrap{width:auto!important;height:auto!important;aspect-ratio:1!important}
+body.proto-d .mx .ticon-wrap,
+body.proto-d #buyFlyoutHost .ticon,
+body.proto-d #buyFlyoutHost .ticon-wrap,
+body.proto-d .dock .ticon,
+body.proto-d .dock .ticon-wrap{width:auto!important;height:auto!important;aspect-ratio:1!important}
 
 /* Tray is additive — keep swatches / CTA / delivery visible */
 body.perso-open .info-bot{min-height:0}
@@ -6623,8 +6635,11 @@ function toksHTML(t){
   return a.map(ch=>{ const ic=iconOf(ch); return ic?`<svg class="tk-i" viewBox="0 0 24 24">${iconSVG(ic,'#111')}</svg>`:`<span>${esc(ch)}</span>`; }).join('')+'<i class="caret"></i>';
 }
 function trayHTML(instant){
-  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
-  <div class="tgrid">${ICONS.map((i,ix)=>{ const on=D.text.includes(ICON_CH[ix]); return `<button class="ticon" aria-pressed="${on}" aria-label="${i.n}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk"></i>':''}</button>`; }).join('')}</div>
+  const chars=[...D.text];
+  const used=chars.length;
+  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span class="tray-count" aria-live="polite">${used}/${MAX_CHARS}</span><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
+  <div class="tray-countbar" aria-live="polite">${used}/${MAX_CHARS}</div>
+  <div class="tgrid">${ICONS.map((i,ix)=>{ const ch=ICON_CH[ix]; const count=chars.filter(c=>c===ch).length; const on=count>0; return `<div class="ticon-wrap"><button class="ticon" aria-pressed="${on}" aria-label="Add ${i.n}${count?`, ${count} selected`:''}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg></button>${count?`<span class="ticon-badge"><button type="button" class="cnt-rm" data-tic-rm="${i.k}" aria-label="Remove one ${i.n}">-</button><span class="cnt" aria-hidden="true">${count}</span></span>`:''}</div>`; }).join('')}</div>
   <button class="btn ghost sm tdone" data-tray-close>Done</button></div>`;
 }
 function dots(list,cur,attr,dis){
@@ -7176,10 +7191,9 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
 });
 function toggleTrayIcon(k){
-  const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)]; const idx=D.text.lastIndexOf(ch);
-  if(idx>=0) D.text=D.text.slice(0,idx)+D.text.slice(idx+1);
-  else if([...D.text].length<MAX_CHARS) D.text+=ch;
-  else return toast('Up to '+MAX_CHARS+' characters');
+  const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)];
+  if([...D.text].length>=MAX_CHARS) return toast('Up to '+MAX_CHARS+' characters');
+  D.text+=ch;
   renderSheet(); textChanged(); const b=document.querySelector('[data-tic="'+k+'"]'); if(b) b.focus();
 }
 function removeTrayIcon(k){
