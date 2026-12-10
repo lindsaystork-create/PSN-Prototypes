@@ -1125,7 +1125,7 @@ body.proto-d .mx .ticon-wrap{width:auto!important;height:auto!important;aspect-r
 
 /* Tray is additive — keep swatches / CTA / delivery visible */
 body.perso-open .info-bot{min-height:0}
-body.perso-open #persoMount{margin-top:12px}
+body.perso-open #persoMount{display:none!important;margin-top:0}
 
 /* proto-d-confirm-secondary */
 body.proto-d .rv-btn,
@@ -6116,7 +6116,9 @@ function renderPDP(){
 
   const m=$('#persoMount');
   const hasPerso=!!(S.placements.length || S.wheels || S.handles || S.stickers || S.panels || S.cubes || S.monogram);
-  document.body.classList.toggle('has-perso', hasPerso);
+  document.body.classList.toggle('has-perso', hasPerso && !(document.body.classList.contains('proto-d') && ui.open));
+  // Proto D: only show Your customizations when the tray is closed
+  if(document.body.classList.contains('proto-d') && ui.open){ if(m) m.innerHTML=''; return; }
   if(!hasPerso){ m.innerHTML=''; return; }
   const line=(thumbHTML,title,sub,price,acts)=>`<div class="line"><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
   const lines=[];
@@ -6637,7 +6639,8 @@ function commitDraft(){
 function goReview(){
   if(!canReview()) return;
   ui.confirmedPerso=true; ui.persoSnap=null;
-  if(matchMedia('(max-width:820px)').matches){
+  // Prototype D (and mobile): commit + close tray; show Your customizations on PDP
+  if(document.body.classList.contains('proto-d') || matchMedia('(max-width:820px)').matches){
     if(ui.step==='edit' && D && hasContent(D)) commitDraft();
     D=null; ui.editId=null; ui.rvFrom=null;
     closeModal();
