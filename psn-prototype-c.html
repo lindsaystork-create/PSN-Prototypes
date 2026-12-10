@@ -904,6 +904,22 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 .rl-d{display:none!important}
 @media (min-width:821px){.rl-m{display:none!important}.rl-d{display:block!important}}
 
+
+/* Static below-fold PDP details (desktop) — mirrors Away buy-box continuation beside gallery */
+.pdp-more{display:none;margin-top:40px;padding-top:8px;pointer-events:none;user-select:none;-webkit-user-select:none}
+@media (min-width:821px){
+  .pdp-more{display:block}
+}
+.pdp-more-h{font-size:22px;font-weight:600;line-height:1.3;margin:0 0 28px;letter-spacing:-.015em;color:var(--ink)}
+.pdp-benefits{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;margin:0 0 36px;list-style:none;padding:0}
+.pdp-benefit{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--ink)}
+.pdp-benefit svg{width:28px;height:28px;flex:none}
+.pdp-acc{border-top:1px solid var(--line)}
+.pdp-acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;color:var(--ink)}
+.pdp-acc-row .plus{font-size:22px;font-weight:300;line-height:1;color:var(--ink)}
+.pdp-more-links{display:flex;flex-wrap:wrap;gap:16px 28px;margin:28px 0 0;padding:0;list-style:none;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pdp-more-links span{text-decoration:underline;text-underline-offset:3px}
+
 </style>
 </head>
 <body>
@@ -940,7 +956,28 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
       <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
     <ul class="deliv"><li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13v11H3zM16 12h5l3 3v4h-8"/><circle cx="8" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span>Delivered as soon as <b>Dec 1</b></span></li><li><i class="gdot"></i><span>Get it same-day from <u><b>NYC: Noho</b></u></span></li></ul>
-    <p class="proto-note">Prototype C only. Prices, ratings, delivery dates and shipping copy are placeholders and need confirming before any external use.</p>
+    
+    <div class="pdp-more" aria-hidden="true">
+      <h2 class="pdp-more-h">The Bigger Carry-On is our best-selling suitcase, designed by travelers for travelers and built for pushing plans a little further.</h2>
+      <ul class="pdp-benefits">
+        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h22"/><path d="M6 14l3-3h4l2-5h2l-1 5h4l3 3"/><path d="M8 14l-2 6h2l2-3h8l2 3h2l-2-6"/></svg><span>Fits overhead on most major US airlines</span></li>
+        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10V8.5A5 5 0 0 1 19 8.5V10"/><path d="M7 10h14l-1.2 12.5a2 2 0 0 1-2 1.8H10.2a2 2 0 0 1-2-1.8L7 10z"/><path d="M11 14v4M17 14v4"/></svg><span>6-9 outfits</span></li>
+        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="16" height="12" rx="2"/><path d="M10 12V9a4 4 0 0 1 8 0v3"/><circle cx="14" cy="18" r="1.6"/></svg><span>TSA combination lock</span></li>
+        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="5" width="12" height="16" rx="1.5"/><path d="M11 21v2M17 21v2"/><rect x="5" y="9" width="12" height="16" rx="1.5" opacity=".55"/></svg><span>Nests in checked luggage</span></li>
+      </ul>
+      <div class="pdp-acc">
+        <div class="pdp-acc-row"><span>Description</span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="pdp-acc-row"><span>Features</span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="pdp-acc-row"><span>Size</span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="pdp-acc-row"><span>Warranty</span><span class="plus" aria-hidden="true">+</span></div>
+      </div>
+      <ul class="pdp-more-links">
+        <li><span>Airline compatibility</span></li>
+        <li><span>What it fits ↓</span></li>
+        <li><span>Features you'll love ↓</span></li>
+      </ul>
+    </div>
+<p class="proto-note">Prototype C only. Prices, ratings, delivery dates and shipping copy are placeholders and need confirming before any external use.</p>
   </section>
 </main>
 
