@@ -862,29 +862,81 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 
 /* ========== Prototype D: in-PDP buy-box flyout (desktop) ========== */
 html,body{min-width:1100px}
-body.proto-d{--buy:400px}
-/* Hide mobile sheet chrome; force desktop dock patterns */
+body.proto-d{--buy:400px;--fn-w:118px}
 @media (max-width:820px){
   body.proto-d::before{content:"Prototype D is desktop-only — widen your window.";position:sticky;top:0;z-index:9999;display:block;background:#1a1a1a;color:#fff;text-align:center;padding:10px 16px;font-size:14px}
 }
-/* Floating nav over 3D gallery — always available as entry */
-.gallery .float-nav{
-  position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:6;
-  display:flex;flex-direction:column;align-items:center;gap:14px;
-  padding:14px 8px;border-radius:999px;
-  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.32));
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  border:1px solid rgba(255,255,255,.85);
-  box-shadow:0 10px 28px rgba(60,50,40,.14),inset 0 1px 0 rgba(255,255,255,.95);
+
+/* Sticky 3D on the left; right column scrolls */
+@media (min-width:821px){
+  body.proto-d .pdp{align-items:start}
+  body.proto-d .gallery{
+    position:sticky;top:56px;align-self:start;z-index:2;
+    height:calc(100vh - 56px);max-height:calc(100vh - 56px);min-height:0;
+  }
+  body.proto-d .gallery #pdpSuit{inset:48px 0 64px}
+  body.proto-d .info-top{padding-top:72px}
+  body.proto-d .info-bot{max-width:none;width:100%;padding-bottom:80px}
 }
-.gallery .float-nav .ri{width:44px;padding:8px 4px;border:0;background:transparent;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1a1a1a}
-.gallery .float-nav .ri .rl{font-size:9px;letter-spacing:.02em;line-height:1.1;opacity:.7}
-.gallery .float-nav .ri.on{background:rgba(255,255,255,.88);box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.gallery .float-nav .ric{display:grid;place-items:center;width:22px;height:22px;font-weight:600}
+
+/* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
+.gallery .float-nav{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  width:var(--fn-w);padding:14px 10px 16px;box-sizing:border-box;
+  border-radius:18px;
+  background:rgba(236,234,232,.92);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 28px rgba(60,50,40,.12),inset 0 1px 0 rgba(255,255,255,.9);
+  isolation:isolate;
+}
+.gallery .float-nav .fn-title{
+  margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:#1a1a1a;line-height:1.2;text-align:center;
+}
+.gallery .float-nav .ri{
+  width:100%;padding:10px 6px;border:0;background:transparent;border-radius:14px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:#1a1a1a;
+}
+.gallery .float-nav .ri .rl{
+  font-size:14px;font-weight:500;letter-spacing:0;line-height:1.15;opacity:1;
+  text-align:center;max-width:100%;
+}
+.gallery .float-nav .ri.on{
+  background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.10);
+}
+.gallery .float-nav .ri.on .rl{font-weight:600}
+.gallery .float-nav .ric{
+  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:600;
+}
 .gallery .float-nav .ric svg{width:18px;height:18px}
-.gallery .float-nav .ric-t{font-family:Georgia,serif;font-size:16px}
-.gallery .float-nav .pie{display:block;width:14px;height:14px;border-radius:50%;background:conic-gradient(#1a1a1a 0 25%,#8a8a8a 0 50%,#d0d0d0 0 75%,#f5f5f5 0)}
+.gallery .float-nav .ric-t{font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1}
+.gallery .float-nav .pie{
+  display:block;width:22px;height:22px;border-radius:50%;
+  background:conic-gradient(#2bb3a3 0 33.33%, #f0c43a 0 66.66%, #e56b8a 0);
+}
 body:not(.perso-open) .gallery .float-nav .ri.on{background:transparent;box-shadow:none}
+body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:500}
+
+/* Rainbow flare border — flashes in, then dissolves */
+.gallery .float-nav::before{
+  content:"";position:absolute;inset:-2px;border-radius:20px;padding:2px;
+  background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;pointer-events:none;z-index:-1;
+}
+body.proto-d.fn-flare .gallery .float-nav::before{
+  animation:fnFlare 2.4s ease-out 0.35s forwards;
+}
+@keyframes fnFlare{
+  0%{opacity:0;filter:blur(2px) saturate(1.2)}
+  18%{opacity:1;filter:blur(0) saturate(1.35)}
+  55%{opacity:.85;filter:blur(0) saturate(1.2)}
+  100%{opacity:0;filter:blur(1px) saturate(1)}
+}
 
 /* When personalizing: enable 3D interaction on PDP suitcase */
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
@@ -904,47 +956,72 @@ body.proto-d .mx-stage > :not(.dock){display:none!important}
 body.proto-d .p1-head,.pins,.view-toggle#rotM,.interior-toggle{display:none!important}
 body.proto-d #mV3d{display:none!important}
 body.proto-d #mV3dIn{
-  display:none!important;position:fixed;z-index:5;pointer-events:auto;
+  display:none!important;position:absolute;z-index:5;pointer-events:auto;
   border-radius:0;background:transparent;
 }
 body.proto-d.perso-interior #mV3dIn{display:block!important}
 body.proto-d.perso-interior #pdpSuit{visibility:hidden}
 body.proto-d.perso-interior .gallery .float-nav{z-index:7}
-body.proto-d .gallery .inov{display:none;position:absolute;inset:64px 0 80px;pointer-events:none;z-index:4}
+body.proto-d .gallery .inov{display:none;position:absolute;inset:48px 0 64px;pointer-events:none;z-index:4}
 body.proto-d.perso-interior .gallery .inov{display:block}
 body.proto-d .gallery .inov canvas{position:absolute;inset:0;width:100%;height:100%}
-body.proto-d .mx-top{
+
+/* Flyout chrome: Get Inspired + close only (no title/price) */
+body.proto-d .mx-top,
+body.proto-d #buyFlyoutHost .mx-top{
   pointer-events:auto;
-  position:fixed;right:max(24px, calc((100vw - 1280px)/2 + 24px));
-  top:72px;width:min(400px, calc(100vw * .38));z-index:60;
-  background:transparent;border:0;padding:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  position:absolute;left:0;right:0;top:0;width:100%;z-index:3;
+  background:transparent;border:0;padding:0 0 10px;
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  box-sizing:border-box;
 }
-body.proto-d .mx-top .mx-title{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-body.proto-d .mx-top .mx-name{font-size:15px}
+body.proto-d .mx-top .mx-title{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
+body.proto-d .mx-top .mx-name{display:none!important}
+body.proto-d .mx-top .mx-total{display:none!important}
 body.proto-d .mx-top .hb-x1,.mx-top .hb-back{display:none}
-body.proto-d .mx-top .hb-x2{display:grid}
-body.proto-d .dock{
+body.proto-d .mx-top .slot{display:none}
+body.proto-d .mx-top .hb-x2{display:grid;order:2;flex:none}
+body.proto-d .mx-top .mx-inspire{order:1}
+
+/* Buy-box host for flyout — in-flow so right column scrolls beside sticky 3D */
+body.proto-d #buyFlyoutHost{
+  display:none;position:relative;width:100%;
+  min-height:0;margin:8px 0 0;
+}
+body.perso-open #buyFlyoutHost{display:block;min-height:560px;padding-top:48px}
+body.proto-d .dock,
+body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
-  position:fixed;z-index:60;
-  right:max(24px, calc((100vw - 1280px)/2 + 24px));
-  top:120px;width:min(400px, calc(100vw * .38));
-  height:auto;max-height:min(640px, calc(100vh - 160px));
+  position:absolute;left:0;right:0;top:48px;width:100%!important;
+  height:auto;max-height:none;z-index:2;
   grid-template-columns:1fr!important;gap:0;
 }
+body.perso-open #buyFlyoutHost .dock,
 body.proto-d .mx[data-step="edit"] .dock{display:grid}
-body.proto-d .dock .rail{display:none!important} /* rail lives on gallery as float-nav */
+body.proto-d .dock .rail,
+body.proto-d #buyFlyoutHost .dock .rail{display:none!important}
+body.proto-d #buyFlyoutHost .dock .sheet,
+body.proto-d .dock .sheet{width:100%!important;max-width:none!important;grid-column:1 / -1!important}
 body.proto-d .dock .sheet{
-  width:100%!important;height:auto!important;min-height:320px;max-height:min(640px, calc(100vh - 160px));
-  border-radius:16px;overflow:hidden;
+  width:100%!important;height:auto!important;min-height:420px;max-height:none;
+  border-radius:16px;overflow:visible;
   background:#fff;box-shadow:0 12px 40px rgba(40,30,20,.16),0 2px 8px rgba(0,0,0,.06);
   border:1px solid rgba(0,0,0,.06);
   display:flex!important;flex-direction:column;
 }
-body.proto-d .dock .sh-tray{display:flex!important;flex-direction:column;height:auto!important;min-height:320px;max-height:inherit;flex:1}
-body.proto-d .dock #shBody{flex:1 1 auto;min-height:200px;max-height:min(480px, calc(100vh - 280px));overflow:auto}
+body.proto-d .dock .sh-tray{display:flex!important;flex-direction:column;height:auto!important;min-height:420px;max-height:none;flex:1}
+body.proto-d .dock #shBody{flex:1 1 auto;min-height:280px;max-height:none;overflow:visible}
+body.proto-d .dock #shBody .sh-sec,
+body.proto-d .dock #shBody .acc-list,
+body.proto-d .dock #shBody .addon-list{width:100%;max-width:none;box-sizing:border-box}
+/* proto-d-addons-width */
+body.proto-d .dock .sheet .sh-body,
+body.proto-d .dock #shBody{padding-left:20px;padding-right:20px;box-sizing:border-box}
+body.proto-d .dock #shBody .sh-sec{width:100%!important;max-width:100%!important}
+body.proto-d .dock .sh-bar{width:100%;box-sizing:border-box}
 body.proto-d .sh-grab{display:none!important}
 body.proto-d .sh-bar-tray .sh-nav{display:none}
-body.proto-d .rv{pointer-events:auto}
+body.proto-d .rv{pointer-events:auto;position:relative}
 body.proto-d .insp{pointer-events:auto}
 body.proto-d .insp-scrim{pointer-events:auto;display:none}
 body.proto-d.insp-open .insp-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70}
@@ -957,14 +1034,20 @@ body.perso-open .info-bot .le,
 body.perso-open .info-bot .cta-row,
 body.perso-open .info-bot .deliv,
 body.perso-open .info-bot .proto-note,
-body.perso-open #persoMount{visibility:hidden;pointer-events:none}
-body.perso-open .info-bot{min-height:680px}
+body.perso-open #persoMount{visibility:hidden;pointer-events:none;height:0;margin:0;padding:0;overflow:hidden}
+body.perso-open .info-bot{min-height:0}
 body.perso-open .info-top .pay{opacity:.45}
+
+/* No Customize CTA in Prototype D */
+body.proto-d .cta-row .cta-p{display:none!important}
+body.proto-d .cta-row{display:block}
+body.proto-d .cta-row .cta-a{flex:none;width:100%}
+body.proto-d .cta-row .cta-a .btn{width:100%}
 
 /* Review card in buy-box column */
 body.proto-d .mx[data-step="place"] .dock,
 body.proto-d .mx.has-review .rv{display:block}
-body.proto-d .rv-card{max-width:400px;margin-left:auto}
+body.proto-d .rv-card{max-width:none;width:100%;margin:0}
 
 /* Desktop-only: suppress mobile tray modes */
 body.proto-d .mx.tray-full .rail,
@@ -997,8 +1080,9 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <div class="view-toggle rot-hint" id="rotP" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5l3 1.7v3.6l-3 1.7-3-1.7V8.2z"/><path d="M9 8.2l3 1.7 3-1.7M12 9.9v3.6"/><path d="M4 14.5c.6 2.3 4 4 8 4s7.4-1.7 8-4"/><path d="M18.2 15.8l1.9-1.6.3 2.5"/></svg><span>Drag to rotate</span></div>
     <span class="heart" aria-hidden="true">&#9825;</span>
     <nav class="float-nav rail" id="floatNav" aria-label="Customize">
-      <button class="ri" type="button" data-open data-jump="text" data-sec="text" aria-label="Text/Icon"><span class="ric ric-t">T</span><span class="rl">Text/Icon</span></button>
-      <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Luggage"><span class="ric"><i class="pie"></i></span><span class="rl">Luggage</span></button>
+      <p class="fn-title">Customize</p>
+      <button class="ri" type="button" data-open data-jump="text" data-sec="text" aria-label="Add Text/Icon"><span class="ric ric-t">T</span><span class="rl">Add Text/Icon</span></button>
+      <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Wheels &amp; Handles"><span class="ric"><i class="pie" aria-hidden="true"></i></span><span class="rl">Wheels &amp; Handles</span></button>
       <button class="ri" type="button" data-open data-jump="addons" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl">Add-ons</span></button>
     </nav>
   </section>
@@ -1007,9 +1091,9 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <div class="swatches" id="pdpSwatches" role="radiogroup" aria-label="Suitcase color"></div>
     <p class="le">Limited edition</p>
     <div class="swatches" aria-label="Limited edition colors"><button class="sw" aria-label="Green (limited edition)" data-ltd style="background:#6cb33f"></button><button class="sw" aria-label="Red (limited edition)" data-ltd style="background:#b8212f"></button></div>
+    <div id="buyFlyoutHost" aria-live="polite"></div>
     <div id="persoMount"></div>
     <div class="cta-row">
-      <button class="btn ghost cta-p" data-open><span class="chip">AWY</span>Customize</button>
       <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
     <ul class="deliv"><li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13v11H3zM16 12h5l3 3v4h-8"/><circle cx="8" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span>Delivered as soon as <b>Dec 1</b></span></li><li><i class="gdot"></i><span>Get it same-day from <u><b>NYC: Noho</b></u></span></li></ul>
@@ -5961,6 +6045,7 @@ function openModal(editId){
   else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front'; ui.nudgeDone=true; ui.pendingNudge=false; ui.sheetOpen=true; ui.trayMode='default';
   $('#ovl').classList.add('open'); document.body.classList.add('perso-open'); document.body.style.overflow='';
+  ensureBuyFlyoutMount();
   snapFront(); render();
   ensureModalViewer();
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
@@ -5990,7 +6075,7 @@ function render(){
   syncTotals();
   const rchev=$('#rchev'); if(rchev) rchev.setAttribute('aria-expanded',ui.railOpen);
   document.querySelectorAll('.ri').forEach(b=>{
-    const on=ui.step==='edit' && ui.sheetOpen && b.dataset.sec===ui.sec;
+    const on=!!ui.open && ui.step==='edit' && ui.sheetOpen && b.dataset.sec===ui.sec;
     b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   });
   renderPins(); renderSheet(); renderReview(); renderStage();
@@ -6008,26 +6093,36 @@ function posHL(){
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
 window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
 
-function syncBuyBoxFlyout(){
-  if(!document.body.classList.contains('proto-d') || !ui.open) return;
-  const topBox=document.querySelector('.info-top');
-  const bot=document.querySelector('.info-bot');
+function ensureBuyFlyoutMount(){
+  if(!document.body.classList.contains('proto-d')) return;
+  const host=document.getElementById('buyFlyoutHost');
   const dock=document.querySelector('.dock');
   const top=document.querySelector('.mx-top');
-  if(!bot||!dock) return;
-  const r=bot.getBoundingClientRect();
-  const tr=topBox?topBox.getBoundingClientRect():r;
-  const left=Math.round(r.left)+'px';
-  const width=Math.round(r.width)+'px';
-  // Sit just under title/price block
-  const startY=Math.round(Math.max(64, Math.min(r.top, tr.bottom - 8)));
-  if(top){ top.style.left=left; top.style.right='auto'; top.style.width=width; top.style.top=startY+'px'; }
-  const dockTop=Math.round(startY + (top?Math.max(top.offsetHeight,56)+8:8));
-  dock.style.position='fixed';
-  dock.style.left=left; dock.style.right='auto'; dock.style.width=width;
-  dock.style.top=dockTop+'px';
-  dock.style.height='auto';
-  dock.style.maxHeight=Math.max(280, Math.min(640, window.innerHeight - dockTop - 24))+'px';
+  if(!host||!dock) return;
+  if(top && top.parentElement!==host) host.appendChild(top);
+  if(dock.parentElement!==host) host.appendChild(dock);
+}
+function syncBuyBoxFlyout(){
+  if(!document.body.classList.contains('proto-d') || !ui.open) return;
+  ensureBuyFlyoutMount();
+  const dock=document.querySelector('.dock');
+  const top=document.querySelector('.mx-top');
+  const host=document.getElementById('buyFlyoutHost');
+  if(!dock||!host) return;
+  // In-flow absolute within host — clear leftover fixed coords
+  if(top){ top.style.left=top.style.right=top.style.width=top.style.top=''; }
+  dock.style.position='absolute';
+  dock.style.left='0'; dock.style.right='0'; dock.style.width='100%';
+  dock.style.gridTemplateColumns='1fr';
+  dock.style.gap='0';
+  dock.style.top=(top?Math.max(top.offsetHeight,40)+8:8)+'px';
+  dock.style.height='auto'; dock.style.maxHeight='none';
+  const sheet=dock.querySelector('.sheet');
+  if(sheet){ sheet.style.width='100%'; sheet.style.maxWidth='none'; sheet.style.gridColumn='1 / -1'; }
+  // Grow host to fit sheet so page can scroll
+  const sheetEl=dock.querySelector('.sheet');
+  const needed=(top?top.offsetHeight+8:0)+(sheetEl?sheetEl.offsetHeight:420)+24;
+  host.style.minHeight=Math.max(560, needed)+'px';
 }
 
 function confirmHint(){
@@ -6867,6 +6962,8 @@ window.addEventListener('resize', fitSheetToRail);
 new ResizeObserver(updatePins).observe($('#mV3d'));
 window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
+  document.body.classList.add('fn-flare');
+  setTimeout(()=>document.body.classList.remove('fn-flare'), 3200);
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
