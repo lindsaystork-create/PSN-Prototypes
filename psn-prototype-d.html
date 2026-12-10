@@ -963,7 +963,7 @@ body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:400}
   opacity:0;pointer-events:none;z-index:-1;
 }
 body.proto-d.fn-flare .gallery .float-nav::before{
-  animation:fnFlare 2.4s ease-out 0.35s forwards;
+  animation:fnFlare 2.4s ease-out forwards;
 }
 @keyframes fnFlare{
   0%{opacity:0;filter:blur(2px) saturate(1.2)}
@@ -7054,8 +7054,10 @@ window.addEventListener('resize', fitSheetToRail);
 new ResizeObserver(updatePins).observe($('#mV3d'));
 window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
-  document.body.classList.add('fn-flare');
-  setTimeout(()=>document.body.classList.remove('fn-flare'), 3200);
+  setTimeout(()=>{
+    document.body.classList.add('fn-flare');
+    setTimeout(()=>document.body.classList.remove('fn-flare'), 2600);
+  }, 2000);
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
