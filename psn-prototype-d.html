@@ -862,7 +862,7 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 
 /* ========== Prototype D: in-PDP buy-box flyout (desktop) ========== */
 html,body{min-width:1100px}
-body.proto-d{--buy:100%;--fn-w:108px}
+body.proto-d{--buy:100%;--fn-w:96px}
 @media (max-width:820px){
   body.proto-d::before{content:"Prototype D is desktop-only — widen your window.";position:sticky;top:0;z-index:9999;display:block;background:#1a1a1a;color:#fff;text-align:center;padding:10px 16px;font-size:14px}
 }
@@ -886,9 +886,9 @@ body.proto-d{--buy:100%;--fn-w:108px}
 /* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
 .gallery .float-nav{
   position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:6;
-  display:flex;flex-direction:column;align-items:center;gap:10px;
-  width:var(--fn-w);padding:14px 10px 16px;box-sizing:border-box;
-  border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  width:var(--fn-w);padding:10px 8px 12px;box-sizing:border-box;
+  border-radius:16px;
   background:rgba(236,234,232,.92);
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1.5px solid rgba(255,255,255,.95);
@@ -900,8 +900,8 @@ body.proto-d{--buy:100%;--fn-w:108px}
   text-transform:uppercase;color:#1a1a1a;line-height:1.2;text-align:center;
 }
 .gallery .float-nav .ri{
-  width:100%;padding:10px 6px;border:0;background:transparent;border-radius:14px;
-  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:#1a1a1a;
+  width:100%;padding:6px 4px;border:0;background:transparent;border-radius:12px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:#1a1a1a;
 }
 .gallery .float-nav .ri .rl{
   font-size:12px;font-weight:400;letter-spacing:0;line-height:1.2;opacity:1;
@@ -910,7 +910,7 @@ body.proto-d{--buy:100%;--fn-w:108px}
 .gallery .float-nav{isolation:isolate}
 .gallery .float-nav .rail-hl,
 .gallery .float-nav #floatHL{
-  display:block;position:absolute;left:0;top:0;width:0;height:0;border-radius:14px;
+  display:block;position:absolute;left:0;top:0;width:0;height:0;border-radius:12px;
   background:rgba(255,255,255,.9);
   box-shadow:0 1px 6px rgba(0,0,0,.08),inset 0 1px 0 #fff;
   transition:transform .32s cubic-bezier(.4,0,.2,1),width .32s cubic-bezier(.4,0,.2,1),height .32s cubic-bezier(.4,0,.2,1);
@@ -924,7 +924,7 @@ body.proto-d{--buy:100%;--fn-w:108px}
 }
 .gallery .float-nav .ri.on .rl{font-weight:400}
 .gallery .float-nav .ric{
-  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
   background:#fff;border:1.5px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:600;
   transition:background .2s,box-shadow .2s,border-color .2s,color .2s,transform .2s;
 }
@@ -940,15 +940,15 @@ body.proto-d{--buy:100%;--fn-w:108px}
 .gallery .float-nav .ri.on .pie{
   box-shadow:inset 0 0 0 1.5px #fff;
 }
-.gallery .float-nav .ric svg{width:18px;height:18px}
-.gallery .float-nav .ric-t{font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1}
+.gallery .float-nav .ric svg{width:16px;height:16px}
+.gallery .float-nav .ric-t{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1}
 .gallery .float-nav .pie{
-  display:block;width:22px;height:22px;border-radius:50%;
+  display:block;width:18px;height:18px;border-radius:50%;
   background:conic-gradient(#2bb3a3 0 33.33%, #f0c43a 0 66.66%, #e56b8a 0);
 }
 .gallery .float-nav .fn-inspire{
-  margin:6px 0 0;width:100%;padding:8px 6px;border-radius:999px;border:1px solid transparent;
-  background:#fff;font-size:11px;font-weight:500;letter-spacing:.01em;cursor:pointer;
+  margin:2px 0 0;width:100%;padding:6px 4px;border-radius:999px;border:1px solid transparent;
+  background:#fff;font-size:10px;font-weight:500;letter-spacing:.01em;cursor:pointer;
   box-shadow:0 1px 4px rgba(0,0,0,.08);
   background:
     linear-gradient(#fff,#fff) padding-box,
@@ -960,7 +960,7 @@ body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:400}
 
 /* Rainbow flare border — flashes in, then dissolves */
 .gallery .float-nav::before{
-  content:"";position:absolute;inset:-2px;border-radius:20px;padding:2px;
+  content:"";position:absolute;inset:-2px;border-radius:18px;padding:2px;
   background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
