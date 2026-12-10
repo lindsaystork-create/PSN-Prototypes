@@ -673,16 +673,24 @@ body.cta-flare .cta-p::before{
 [data-step="review"] .rv{display:flex}
 .rv-card{width:100%;max-width:none;background:#fff;border-radius:22px 22px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));max-height:94%;overflow:auto}
 .rv-h{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500;margin:0 0 10px;padding-left:4px}
-.rv-line{display:flex;gap:12px;padding:10px 0;font-size:14px;align-items:flex-start}
+.rv-line{
+  display:flex;flex-wrap:wrap;gap:10px 12px;padding:12px;margin:0 0 10px;font-size:14px;align-items:flex-start;
+  border:1px solid #e4e1de;border-radius:10px;background:#fff;box-sizing:border-box;
+}
 .rv-line .thumb{width:44px;height:44px;border-radius:4px;flex:none;display:grid;place-items:center;background:#f2f2f2;overflow:hidden}
 .rv-line .meta{flex:1;min-width:0;line-height:1.35}
 .rv-line .meta span{display:block;color:var(--ink-2);font-size:13px}
 .rv-line .meta .acts{display:flex;gap:14px;margin-top:2px}
 .rv-line .meta .acts button{text-decoration:underline;font-size:13px;color:var(--ink)}
-.rv-line>b{font-weight:500}
+.rv-line>b{font-weight:500;margin-left:auto}
+.rv-line .rv-print{
+  flex:1 1 100%;width:auto;margin:2px 0 0;padding:0;border:0;background:none;
+  font:inherit;font-size:13px;font-weight:500;color:var(--ink);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;
+}
 .rv-note{background:#efedeb;border-radius:6px;padding:12px;font-size:12px;line-height:1.45;margin:10px 0 16px;color:var(--ink)}
 .rv-card .btn+.btn{margin-top:10px}
-.rv-print{display:block;width:100%;margin:4px 0 16px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+/* print link lives inside PSN rv-line cards */
 .rv-print-h{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin:0 0 16px;position:relative}
 .rv-print-h>span{text-align:center;font-size:16px;font-weight:500}
 .rv-print-h .print-back,.rv-print-h .xbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f0eeec;border:0;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);padding:0}
@@ -6260,10 +6268,21 @@ function renderReview(){
     return;
   }
   const bg=suitHex();
-  const line=(thumbHTML,t,sub,acts,price)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}</div>`;
+  const line=(thumbHTML,t,sub,acts,price,extra)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}${extra||''}</div>`;
+  const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open">See how it's printed</button>`;
   let h=`<div class="rv-h"><span>Added personalizations</span><button class="xbtn" data-act="rv-close" aria-label="Close">&times;</button></div>`;
   h+=line(suitIcon(bg,44),'The Bigger Carry-On',`<span>${suitName()}</span>`,'',`<b>${money(BASE_PRICE)}</b>`);
-  S.placements.forEach(p=>{ h+=line(thumb(p).replace('width="56" height="56"','width="44" height="44"'),'Customization: '+POS[p.pos].n,`<span>${subOf(p)}</span>`,`<button data-edit="${p.id}">Edit</button><button data-remove="${p.id}">remove</button>`,`<b>${money(POS[p.pos].p)}</b>`); });
+  // PSN print items: pair "See how it's printed" inside each placement card
+  S.placements.forEach(p=>{
+    h+=line(
+      thumb(p).replace('width="56" height="56"','width="44" height="44"'),
+      'Customization: '+POS[p.pos].n,
+      `<span>${subOf(p)}</span>`,
+      `<button data-edit="${p.id}">Edit</button><button data-remove="${p.id}">remove</button>`,
+      `<b>${money(POS[p.pos].p)}</b>`,
+      printLink
+    );
+  });
   const dotThumb=c=>`<span class="dotbtn" style="background:${c};pointer-events:none;width:26px;height:26px"></span>`;
   if(S.wheels) h+=line(dotThumb(ink(S.wheels).h),'Custom wheels',`<span>${ink(S.wheels).n}</span>`,`<button data-remove-x="wheels">remove</button>`,`<b>${money(WHEELS_PRICE)}</b>`);
   if(S.handles) h+=line(dotThumb(ink(S.handles).h),'Custom handles',`<span>${ink(S.handles).n}</span>`,`<button data-remove-x="handles">remove</button>`,`<b>${money(HANDLES_PRICE)}</b>`);
@@ -6272,7 +6291,6 @@ function renderReview(){
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); h+=line(`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:26px;height:26px"></span>`,'Packing cubes',`<span>${cc?cc.n:''}</span>`,`<button data-remove-x="cubes">remove</button>`,`<b>${money(CUBES_PRICE)}</b>`); }
   if(S.monogram) h+=line(tagThumb(),'Tag color',(S.tagColor?ink(S.tagColor).n:'Colored tag'),`<button data-remove-x="monogram">remove</button>`,`<b>${money(MONOGRAM_PRICE)}</b>`);
   h+=`<p class="rv-note">${NOTICE}</p>`;
-  h+=`<button type="button" class="perso-print rv-print" data-act="print-open">See how it's printed</button>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
   h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another placement</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
   $('#rvCard').innerHTML=h;
