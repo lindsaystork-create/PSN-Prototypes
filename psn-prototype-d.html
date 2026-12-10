@@ -1020,7 +1020,7 @@ body.proto-d #buyFlyoutHost .mx-top{display:none!important}
 body.proto-d #buyFlyoutHost{
   display:none;position:relative;width:100%;max-width:100%;
   min-height:0;margin:16px 0 8px;margin-left:0;margin-right:0;
-  padding-left:0;padding-right:0;box-sizing:border-box;overflow:hidden;
+  padding-left:0;padding-right:0;box-sizing:border-box;overflow:visible;
 }
 body.perso-open #buyFlyoutHost{
   display:block;min-height:0;padding-top:0;margin-top:0;
@@ -1040,13 +1040,26 @@ body.proto-d #buyFlyoutHost .seg{
   width:100%!important;
   box-sizing:border-box!important;
 }
-body.proto-d #buyFlyoutHost .row-scroll,
 body.proto-d #buyFlyoutHost .car{
   max-width:100%!important;
   min-width:0!important;
   box-sizing:border-box!important;
-  overflow-x:auto!important;
+  overflow:visible!important;
+  padding:0 16px;
 }
+body.proto-d #buyFlyoutHost .row-scroll{
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-x:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+  scroll-padding-left:2px;
+}
+body.proto-d #buyFlyoutHost .car-btn.prev{left:0}
+body.proto-d #buyFlyoutHost .car-btn.next{right:0}
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
