@@ -977,8 +977,13 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 body.perso-open .gallery .float-nav{
   top:24px!important;transform:none!important;
 }
-body.perso-open .pdp{
-  padding-bottom:var(--perso-scroll-pad, 70vh);
+/* Spacer lengthens .pdp so left gallery stays sticky while tray scrolls up */
+body.perso-open .info-bot::after{
+  content:"";display:block;height:var(--perso-scroll-pad, 75vh);pointer-events:none;
+}
+/* Tray sticks at same viewport top as customize nav (header 56 + nav 24) */
+body.perso-open #buyFlyoutHost{
+  position:sticky;top:80px;z-index:3;scroll-margin-top:80px;
 }
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
@@ -6215,14 +6220,18 @@ function alignBuyBoxToFloatNav(){
     let delta=trayTop-navTop;
     if(Math.abs(delta)<=1) return;
 
-    // Make sure the page can scroll far enough for tray top to reach nav top
-    const maxScroll=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const target=window.scrollY + delta;
-    if(target>maxScroll){
-      const need=Math.ceil(target - maxScroll + 48);
-      document.documentElement.style.setProperty('--perso-scroll-pad', need+'px');
-      void document.body.offsetHeight; // reflow with new padding
-      delta=tray.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    // Ensure enough sticky runway + scroll room (info-bot ::after)
+    const gal=document.querySelector('.gallery');
+    const pdp=document.querySelector('.pdp');
+    if(gal&&pdp){
+      const galH=gal.getBoundingClientRect().height;
+      const travel=Math.max(0, pdp.getBoundingClientRect().height - galH);
+      if(travel < delta + 80){
+        const need=Math.ceil(delta - travel + 160);
+        document.documentElement.style.setProperty('--perso-scroll-pad', need+'px');
+        void document.body.offsetHeight;
+        delta=tray.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      }
     }
     window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
   };
