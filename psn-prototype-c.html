@@ -84,9 +84,18 @@ body.has-perso .cta-a .btn{width:100%}
   body.has-perso .cta-p{display:flex}
   body.has-perso .cta-a{flex:1}
 }
-.printpg{display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
-body.print-open .printpg{display:flex}
-.print-sheet{width:100%;max-width:560px;max-height:min(92vh,860px);background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+.printpg{display:flex;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+body.print-open .printpg{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+.print-sheet{width:100%;max-width:560px;max-height:min(92vh,860px);background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.18);transform:translateY(102%);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+body.print-open .print-sheet{transform:none}
+@media (min-width:821px){
+  .print-sheet{transform:none;transition:none}
+  body.print-open .print-sheet{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .printpg,.print-sheet{transition:none!important}
+  .print-sheet{transform:none}
+}
 .print-h{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 56px;border-bottom:1px solid var(--line);flex:none}
 .print-h span{font-size:16px;font-weight:500}
 .print-h .print-back,.print-h .xbtn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f0eeec;border:0;cursor:pointer;font-size:22px;line-height:1;color:var(--ink)}
@@ -6433,6 +6442,9 @@ function openPrintModal(){
   const body=$('#printBody');
   if(body) body.innerHTML=printInfoHTML();
   const pg=$('#printPg'); if(pg) pg.setAttribute('aria-hidden','false');
+  // Reflow so mobile slide-up starts from off-screen after content height is known
+  const sheet=pg&&pg.querySelector('.print-sheet');
+  if(sheet) void sheet.offsetWidth;
   document.body.classList.add('print-open');
 }
 function closePrintModal(){
