@@ -976,14 +976,15 @@ body.proto-d.fn-flare .gallery .float-nav::before{
   100%{opacity:0;filter:blur(1px) saturate(1)}
 }
 
-/* When personalizing: enable 3D interaction on PDP suitcase */
+/* Prototype D: 3D is always rotatable on the PDP, tray open or closed */
+body.proto-d #pdpSuit,body.proto-d #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
+body.proto-d #pdpSuit:active,body.proto-d #pdpSuit canvas:active{cursor:grabbing!important}
+body.proto-d .gallery .rot-hint,
+body.proto-d #rotP{display:flex!important;opacity:1}
 /* Customize nav stays at its default centered position on the sticky gallery */
 body.perso-open .info-bot::after{
   content:"";display:block;height:var(--perso-scroll-pad, 60vh);pointer-events:none;
 }
-body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
-body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
-body.perso-open .gallery .rot-hint{opacity:1}
 body.proto-d .gallery .nudge-hand{left:50%;bottom:22%;z-index:8}
 body.proto-d .gallery .nudge-hand.on{animation:nudgeBob 1.4s ease-in-out infinite}
 @keyframes nudgeBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
