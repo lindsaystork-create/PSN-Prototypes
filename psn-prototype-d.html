@@ -1131,6 +1131,41 @@ body.proto-d .mx .ticon-wrap{width:auto!important;height:auto!important;aspect-r
 body.perso-open .info-bot{min-height:0}
 body.perso-open #persoMount{display:none!important;margin-top:0}
 
+/* proto-d-colors-tray */
+body.proto-d .cc-tray{margin-top:4px}
+body.proto-d .cc-banner{
+  background:#efedeb;border-radius:10px;padding:14px 16px;
+  font-size:14px;line-height:1.4;color:var(--ink);margin:0 0 8px;
+}
+body.proto-d .cc-block{padding:18px 0 6px}
+body.proto-d .cc-block + .cc-block{border-top:0}
+body.proto-d .cc-head{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;
+}
+body.proto-d .cc-label{font-size:16px;font-weight:500;color:var(--ink)}
+body.proto-d .cc-tray .price-tag{
+  border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500;
+  border:1.5px solid #111;background:#fff;color:#111;
+}
+body.proto-d .cc-tray .price-tag.on{
+  background:#111;color:#fff;border-color:#111;
+}
+body.proto-d .cc-rm{
+  margin-left:2px;font-size:14px;text-decoration:underline;color:var(--ink);
+  background:none;border:0;padding:0;cursor:pointer;font:inherit;
+}
+body.proto-d .cc-dots{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+}
+body.proto-d .cc-dots .bigdot{
+  width:32px;height:32px;margin:0;border:1px solid rgba(0,0,0,.12);
+  box-sizing:border-box;
+}
+body.proto-d .cc-dots .bigdot[aria-checked="true"]{
+  box-shadow:0 0 0 2px #fff,0 0 0 4px #111;
+}
+body.proto-d .sh-t{font-size:18px;font-weight:500;margin-bottom:16px}
+
 /* proto-d-confirm-secondary */
 body.proto-d .rv-btn,
 body.proto-d .sh-bar .btn[data-act="confirm"],
@@ -6448,6 +6483,20 @@ function trayHTML(instant){
 function dots(list,cur,attr,dis){
   return car(list.map(i=>`<button class="bigdot" role="radio" aria-checked="${cur===i.k}" aria-label="${i.n}" ${dis&&dis(i.k)?'aria-disabled="true" tabindex="-1"':''} data-${attr}="${i.k}" style="background:${i.h}"></button>`).join(''),'colors');
 }
+function colorDots(list,cur,attr){
+  return `<div class="cc-dots" role="radiogroup">${list.map(i=>`<button class="bigdot" role="radio" aria-checked="${cur===i.k}" aria-label="${i.n}" data-${attr}="${i.k}" style="background:${i.h}"></button>`).join('')}</div>`;
+}
+function colorsBlock(label,cur,price,attr,removeKey){
+  const on=!!cur;
+  return `<div class="cc-block">
+    <div class="cc-head">
+      <span class="cc-label">${label}</span>
+      <span class="price-tag ${on?'on':''}">+${money(price)}</span>
+      ${on?`<button type="button" class="link cc-rm" data-remove-x="${removeKey}">Remove</button>`:''}
+    </div>
+    ${colorDots(partInks(),cur,attr)}
+  </div>`;
+}
 function inkDot(i,cur){
   const dis=inkDisabled(i.k);
   return `<button class="bigdot" role="radio" aria-checked="${cur===i.k}" aria-label="${i.n}" ${dis?'aria-disabled="true" tabindex="-1"':''} data-ink="${i.k}" style="background:${i.h}"></button>`;
@@ -6469,7 +6518,7 @@ const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
 const partInks=()=>INKS.filter(i=>i.w);
-const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Custom luggage colors',addons:'Add-ons'};
+const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Add custom colors',addons:'Add-ons'};
 const TAG_NOTE=()=>`A black luggage tag is included with every suitcase. A colored tag is sold separately for ${money(MONOGRAM_PRICE)} and ships in addition to the included black tag.`;
 function accD(k,label,cur,price,attr,note){
   const open=ui.acc===k, c=cur?ink(cur):null;
@@ -6518,8 +6567,14 @@ function sheetHTML(){
   }
   h+=`<h3 class="sh-t">${TITLES[sec]||''}</h3><div class="sh-sec">`;
   if(sec==='colors'){
-    if(matchMedia('(min-width:821px)').matches){
-      h+=`<div class="acc">${accD('wheels','Custom wheels',S.wheels,WHEELS_PRICE,'wheel')}${accD('handles','Custom handles',S.handles,HANDLES_PRICE,'handle')}${accD('monogram','Tag color',S.monogram?(S.tagColor||partInks()[0].k):null,MONOGRAM_PRICE,'tagc',TAG_NOTE())}</div>`;
+    // Flat "Add custom colors" tray (matches design): banner + always-open sections
+    if(document.body.classList.contains('proto-d') || matchMedia('(min-width:821px)').matches){
+      h+=`<div class="cc-tray">
+        <p class="cc-banner">Assembly required. Wheels and handles ship separately.</p>
+        ${colorsBlock('Wheels',S.wheels,WHEELS_PRICE,'wheel','wheels')}
+        ${colorsBlock('Handles',S.handles,HANDLES_PRICE,'handle','handles')}
+        ${colorsBlock('Luggage Tag',S.monogram?S.tagColor:null,MONOGRAM_PRICE,'tagc','monogram')}
+      </div>`;
     } else {
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="nm">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels" style="margin-top:10px">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
