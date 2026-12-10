@@ -6672,6 +6672,7 @@ function sheetHTML(){
         const on=D.icon===i.k;
         return `<button class="icon-tile" aria-pressed="${on}" aria-label="${i.n}" data-icon="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk" aria-hidden="true"></i>':''}</button>`;
       }).join(''))}
+        ${D.icon?`<button type="button" class="link acc-rm" data-clear-icon>Remove</button>`:''}
         <div class="chips"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else {
@@ -7135,6 +7136,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.addonCube){ S.cubes=t.dataset.addonCube; ui.acc='cubes'; openInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
   if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; closeInteriorView(); } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; renderSheet(); return textChanged(); }
+  if(t.hasAttribute('data-clear-icon')){ D.icon=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
 });
