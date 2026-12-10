@@ -977,6 +977,9 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 body.perso-open .gallery .float-nav{
   top:24px!important;transform:none!important;
 }
+body.perso-open .pdp{
+  padding-bottom:var(--perso-scroll-pad, 70vh);
+}
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
@@ -6199,19 +6202,29 @@ function alignBuyBoxToFloatNav(){
   const nav=document.getElementById('floatNav');
   const tray=document.getElementById('buyFlyoutHost');
   if(!nav||!tray || getComputedStyle(tray).display==='none') return;
-  // Lock nav to sticky-gallery top immediately (no transition race)
+  // Lock nav to sticky-gallery top immediately
   nav.style.transition='none';
   nav.style.top='24px';
   nav.style.transform='none';
   void nav.offsetHeight;
+
   const run=()=>{
     if(!ui.open) return;
     const navTop=nav.getBoundingClientRect().top;
     const trayTop=tray.getBoundingClientRect().top;
-    const delta=trayTop-navTop;
-    if(Math.abs(delta)>1){
-      window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
+    let delta=trayTop-navTop;
+    if(Math.abs(delta)<=1) return;
+
+    // Make sure the page can scroll far enough for tray top to reach nav top
+    const maxScroll=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const target=window.scrollY + delta;
+    if(target>maxScroll){
+      const need=Math.ceil(target - maxScroll + 48);
+      document.documentElement.style.setProperty('--perso-scroll-pad', need+'px');
+      void document.body.offsetHeight; // reflow with new padding
+      delta=tray.getBoundingClientRect().top - nav.getBoundingClientRect().top;
     }
+    window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
   };
   run();
   requestAnimationFrame(()=>{ run(); requestAnimationFrame(run); });
@@ -6220,6 +6233,7 @@ function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
   if(!nav) return;
   nav.style.top=''; nav.style.transform=''; nav.style.transition='';
+  document.documentElement.style.removeProperty('--perso-scroll-pad');
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
 window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
