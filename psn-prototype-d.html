@@ -973,14 +973,7 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 }
 
 /* When personalizing: enable 3D interaction on PDP suitcase */
-/* While tray is open, keep customize nav pinned to top of sticky 3D column */
-body.perso-open .gallery .float-nav{
-  top:24px!important;transform:none!important;
-}
-/* Spacer lengthens .pdp so left gallery stays sticky while tray scrolls up */
-body.perso-open .info-bot::after{
-  content:"";display:block;height:var(--perso-scroll-pad, 75vh);pointer-events:none;
-}
+/* Customize nav stays at its default centered position on the sticky gallery */
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
@@ -1022,7 +1015,7 @@ body.proto-d #buyFlyoutHost{
 }
 body.perso-open #buyFlyoutHost{
   display:block;min-height:0;padding-top:0;margin-top:0;
-  position:sticky;top:80px;z-index:3;scroll-margin-top:80px;
+  position:relative;z-index:3;
 }
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
@@ -6206,40 +6199,10 @@ function posHL(){
   if(!hl._placed){ hl.style.transition='none'; set(); hl.offsetWidth; hl.style.transition=''; hl._placed=true; } else set();
 }
 function alignBuyBoxToFloatNav(){
-  if(!document.body.classList.contains('proto-d') || !ui.open) return;
+  // Nav stays in its default centered position on the sticky gallery — no reposition / scroll-align
   const nav=document.getElementById('floatNav');
-  const tray=document.getElementById('buyFlyoutHost');
-  if(!nav||!tray || getComputedStyle(tray).display==='none') return;
-  // Lock nav to sticky-gallery top immediately
-  nav.style.transition='none';
-  nav.style.top='24px';
-  nav.style.transform='none';
-  void nav.offsetHeight;
-
-  const run=()=>{
-    if(!ui.open) return;
-    const navTop=nav.getBoundingClientRect().top;
-    const trayTop=tray.getBoundingClientRect().top;
-    let delta=trayTop-navTop;
-    if(Math.abs(delta)<=1) return;
-
-    // Ensure enough sticky runway + scroll room (info-bot ::after)
-    const gal=document.querySelector('.gallery');
-    const pdp=document.querySelector('.pdp');
-    if(gal&&pdp){
-      const galH=gal.getBoundingClientRect().height;
-      const travel=Math.max(0, pdp.getBoundingClientRect().height - galH);
-      if(travel < delta + 80){
-        const need=Math.ceil(delta - travel + 160);
-        document.documentElement.style.setProperty('--perso-scroll-pad', need+'px');
-        void document.body.offsetHeight;
-        delta=tray.getBoundingClientRect().top - nav.getBoundingClientRect().top;
-      }
-    }
-    window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
-  };
-  run();
-  requestAnimationFrame(()=>{ run(); requestAnimationFrame(run); });
+  if(!nav) return;
+  nav.style.top=''; nav.style.transform=''; nav.style.transition='';
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
