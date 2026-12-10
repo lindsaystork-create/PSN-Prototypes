@@ -900,13 +900,13 @@ body.proto-d{--buy:400px;--fn-w:118px}
   cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:#1a1a1a;
 }
 .gallery .float-nav .ri .rl{
-  font-size:14px;font-weight:500;letter-spacing:0;line-height:1.15;opacity:1;
+  font-size:14px;font-weight:400;letter-spacing:0;line-height:1.15;opacity:1;
   text-align:center;max-width:100%;
 }
 .gallery .float-nav .ri.on{
   background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.10);
 }
-.gallery .float-nav .ri.on .rl{font-weight:600}
+.gallery .float-nav .ri.on .rl{font-weight:400}
 .gallery .float-nav .ric{
   display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:600;
@@ -917,8 +917,17 @@ body.proto-d{--buy:400px;--fn-w:118px}
   display:block;width:22px;height:22px;border-radius:50%;
   background:conic-gradient(#2bb3a3 0 33.33%, #f0c43a 0 66.66%, #e56b8a 0);
 }
+.gallery .float-nav .fn-inspire{
+  margin:6px 0 0;width:100%;padding:8px 6px;border-radius:999px;border:1px solid transparent;
+  background:#fff;font-size:11px;font-weight:500;letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  background:
+    linear-gradient(#fff,#fff) padding-box,
+    linear-gradient(90deg,#ff6b9a,#ffb347,#5fd0b5,#7ec8ff) border-box;
+  border:1.5px solid transparent;
+}
 body:not(.perso-open) .gallery .float-nav .ri.on{background:transparent;box-shadow:none}
-body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:500}
+body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:400}
 
 /* Rainbow flare border — flashes in, then dissolves */
 .gallery .float-nav::before{
@@ -942,6 +951,9 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
+body.proto-d .gallery .nudge-hand{left:50%;bottom:22%;z-index:8}
+body.proto-d .gallery .nudge-hand.on{animation:nudgeBob 1.4s ease-in-out infinite}
+@keyframes nudgeBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
 
 /* Overlay becomes a transparent shell — no full-page cover */
 body.proto-d .ovl{background:transparent;pointer-events:none}
@@ -968,31 +980,19 @@ body.proto-d .gallery .inov canvas{position:absolute;inset:0;width:100%;height:1
 
 /* Flyout chrome: Get Inspired + close only (no title/price) */
 body.proto-d .mx-top,
-body.proto-d #buyFlyoutHost .mx-top{
-  pointer-events:auto;
-  position:absolute;left:0;right:0;top:0;width:100%;z-index:3;
-  background:transparent;border:0;padding:0 0 10px;
-  display:flex;align-items:center;justify-content:flex-end;gap:8px;
-  box-sizing:border-box;
-}
-body.proto-d .mx-top .mx-title{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
-body.proto-d .mx-top .mx-name{display:none!important}
-body.proto-d .mx-top .mx-total{display:none!important}
-body.proto-d .mx-top .hb-x1,.mx-top .hb-back{display:none}
-body.proto-d .mx-top .slot{display:none}
-body.proto-d .mx-top .hb-x2{display:grid;order:2;flex:none}
-body.proto-d .mx-top .mx-inspire{order:1}
+body.proto-d #buyFlyoutHost .mx-top{display:none!important}
 
-/* Buy-box host for flyout — in-flow so right column scrolls beside sticky 3D */
+/* Buy-box host — tray sits under swatches as an addition (buy box stays visible) */
 body.proto-d #buyFlyoutHost{
-  display:none;position:relative;width:100%;
-  min-height:0;margin:8px 0 0;
+  display:none;position:relative;width:100%;max-width:100%;
+  min-height:0;margin:16px 0 8px;box-sizing:border-box;
 }
-body.perso-open #buyFlyoutHost{display:block;min-height:560px;padding-top:48px}
+body.perso-open #buyFlyoutHost{display:block;min-height:0;padding-top:0}
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
-  position:absolute;left:0;right:0;top:48px;width:100%!important;
+  position:relative!important;left:auto!important;right:auto!important;top:auto!important;
+  width:100%!important;max-width:100%;
   height:auto;max-height:none;z-index:2;
   grid-template-columns:1fr!important;gap:0;
 }
@@ -1001,42 +1001,43 @@ body.proto-d .mx[data-step="edit"] .dock{display:grid}
 body.proto-d .dock .rail,
 body.proto-d #buyFlyoutHost .dock .rail{display:none!important}
 body.proto-d #buyFlyoutHost .dock .sheet,
-body.proto-d .dock .sheet{width:100%!important;max-width:none!important;grid-column:1 / -1!important}
+body.proto-d .dock .sheet{width:100%!important;max-width:100%!important;grid-column:1 / -1!important}
 body.proto-d .dock .sheet{
-  width:100%!important;height:auto!important;min-height:420px;max-height:none;
-  border-radius:16px;overflow:visible;
+  width:100%!important;height:auto!important;min-height:0;max-height:none;
+  border-radius:16px;overflow:hidden;
   background:#fff;box-shadow:0 12px 40px rgba(40,30,20,.16),0 2px 8px rgba(0,0,0,.06);
   border:1px solid rgba(0,0,0,.06);
   display:flex!important;flex-direction:column;
 }
-body.proto-d .dock .sh-tray{display:flex!important;flex-direction:column;height:auto!important;min-height:420px;max-height:none;flex:1}
-body.proto-d .dock #shBody{flex:1 1 auto;min-height:280px;max-height:none;overflow:visible}
+body.proto-d .dock .sh-tray{display:flex!important;flex-direction:column;height:auto!important;min-height:0;max-height:none;flex:1;position:relative}
+body.proto-d .dock #shBody{flex:1 1 auto;min-height:0;max-height:min(52vh,560px);overflow:auto}
 body.proto-d .dock #shBody .sh-sec,
 body.proto-d .dock #shBody .acc-list,
 body.proto-d .dock #shBody .addon-list{width:100%;max-width:none;box-sizing:border-box}
-/* proto-d-addons-width */
 body.proto-d .dock .sheet .sh-body,
 body.proto-d .dock #shBody{padding-left:20px;padding-right:20px;box-sizing:border-box}
 body.proto-d .dock #shBody .sh-sec{width:100%!important;max-width:100%!important}
 body.proto-d .dock .sh-bar{width:100%;box-sizing:border-box}
 body.proto-d .sh-grab{display:none!important}
 body.proto-d .sh-bar-tray .sh-nav{display:none}
+/* Close control inside tray */
+body.proto-d .sh-close{
+  position:absolute;top:10px;right:10px;z-index:5;
+  width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.10);
+  display:grid;place-items:center;color:#1a1a1a;padding:0;
+}
+body.proto-d .sh-close svg{width:18px;height:18px}
+body.proto-d .dock #shBody{padding-top:44px}
 body.proto-d .rv{pointer-events:auto;position:relative}
 body.proto-d .insp{pointer-events:auto}
 body.proto-d .insp-scrim{pointer-events:auto;display:none}
 body.proto-d.insp-open .insp-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70}
 body.proto-d .insp{z-index:80}
 
-/* Buy box dims / yields space when flyout open */
-body.perso-open .info-bot .eyebrow,
-body.perso-open .info-bot .swatches,
-body.perso-open .info-bot .le,
-body.perso-open .info-bot .cta-row,
-body.perso-open .info-bot .deliv,
-body.perso-open .info-bot .proto-note,
-body.perso-open #persoMount{visibility:hidden;pointer-events:none;height:0;margin:0;padding:0;overflow:hidden}
+/* Tray is additive — keep swatches / CTA / delivery visible */
 body.perso-open .info-bot{min-height:0}
-body.perso-open .info-top .pay{opacity:.45}
+body.perso-open #persoMount{margin-top:12px}
 
 /* No Customize CTA in Prototype D */
 body.proto-d .cta-row .cta-p{display:none!important}
@@ -1079,11 +1080,15 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <div class="inov" id="mOvl" aria-hidden="true"><canvas id="ovlPanel"></canvas><canvas id="ovlCubes"></canvas></div>
     <div class="view-toggle rot-hint" id="rotP" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5l3 1.7v3.6l-3 1.7-3-1.7V8.2z"/><path d="M9 8.2l3 1.7 3-1.7M12 9.9v3.6"/><path d="M4 14.5c.6 2.3 4 4 8 4s7.4-1.7 8-4"/><path d="M18.2 15.8l1.9-1.6.3 2.5"/></svg><span>Drag to rotate</span></div>
     <span class="heart" aria-hidden="true">&#9825;</span>
+    <div class="nudge-hand" id="nudgeHand" aria-hidden="true" title="Drag to rotate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V13"/><path d="M5 11.5V13"/></svg>
+        </div>
     <nav class="float-nav rail" id="floatNav" aria-label="Customize">
       <p class="fn-title">Customize</p>
       <button class="ri" type="button" data-open data-jump="text" data-sec="text" aria-label="Add Text/Icon"><span class="ric ric-t">T</span><span class="rl">Add Text/Icon</span></button>
       <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Wheels &amp; Handles"><span class="ric"><i class="pie" aria-hidden="true"></i></span><span class="rl">Wheels &amp; Handles</span></button>
       <button class="ri" type="button" data-open data-jump="addons" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl">Add-ons</span></button>
+      <button class="fn-inspire inspire" type="button" data-act="inspire">Get Inspired</button>
     </nav>
   </section>
   <section class="info-bot">
@@ -1118,9 +1123,7 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
       <h2 class="p1-head">Choose a placement or luggage tag</h2>
       <div class="vbox" id="vbox">
         <div class="v3d" id="mV3d"></div>
-        <div class="nudge-hand" id="nudgeHand" aria-hidden="true" title="Drag to rotate">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V13"/><path d="M5 11.5V13"/></svg>
-        </div>
+        
         <div class="pins" id="pins">
           <button class="pin" data-pin="tag"><i>+</i><span></span><em class="px" data-pin-x="tag" role="button" aria-label="Remove placement">&times;</em></button>
           <button class="pin" data-pin="ct"><i>+</i><span></span><em class="px" data-pin-x="ct" role="button" aria-label="Remove placement">&times;</em></button>
@@ -1141,6 +1144,7 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
       <section class="sheet" id="sheet" aria-live="polite">
         <div class="sh-tray" id="shTray">
         <button class="sh-grab" id="shGrab" type="button" data-act="sheet-toggle" aria-label="Drag to dismiss panel" aria-expanded="true"><span></span></button>
+        <button class="sh-close" id="shClose" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <div class="sh-body" id="shBody"></div>
         <div class="sh-sub"><span>Subtotal</span><b id="shSub"></b></div>
         <div class="sh-bar sh-bar-tray">
@@ -5918,9 +5922,9 @@ function ensureModalViewer(){
   if(NO3D){ renderStage(); return; }
   // Prototype D: personalize on the PDP 3D asset (same Car3D as the gallery)
   if(document.body.classList.contains('proto-d')){
-    if(viewers.pdp){ viewers.m=viewers.pdp; try{ viewers.m.resize(); }catch(e){} renderStage(); return; }
+    if(viewers.pdp){ viewers.m=viewers.pdp; try{ viewers.m.resize(); }catch(e){} renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); return; }
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(viewers.pdp){ viewers.m=viewers.pdp; renderStage(); }
+      if(viewers.pdp){ viewers.m=viewers.pdp; renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); }
       else initViewer('pdp','#pdpSuit');
     }));
     return;
@@ -6043,7 +6047,9 @@ function openModal(editId){
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
   else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
-  ui.pview='front'; ui.nudgeDone=true; ui.pendingNudge=false; ui.sheetOpen=true; ui.trayMode='default';
+  ui.pview='front'; ui.sheetOpen=true; ui.trayMode='default';
+  // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
+  if(ex){ ui.nudgeDone=true; ui.pendingNudge=false; }
   $('#ovl').classList.add('open'); document.body.classList.add('perso-open'); document.body.style.overflow='';
   ensureBuyFlyoutMount();
   snapFront(); render();
@@ -6106,23 +6112,18 @@ function syncBuyBoxFlyout(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   ensureBuyFlyoutMount();
   const dock=document.querySelector('.dock');
-  const top=document.querySelector('.mx-top');
   const host=document.getElementById('buyFlyoutHost');
   if(!dock||!host) return;
-  // In-flow absolute within host — clear leftover fixed coords
-  if(top){ top.style.left=top.style.right=top.style.width=top.style.top=''; }
-  dock.style.position='absolute';
-  dock.style.left='0'; dock.style.right='0'; dock.style.width='100%';
+  // Stay in normal buy-box flow under swatches
+  dock.style.position='relative';
+  dock.style.left='auto'; dock.style.right='auto'; dock.style.top='auto';
+  dock.style.width='100%';
   dock.style.gridTemplateColumns='1fr';
   dock.style.gap='0';
-  dock.style.top=(top?Math.max(top.offsetHeight,40)+8:8)+'px';
   dock.style.height='auto'; dock.style.maxHeight='none';
+  host.style.minHeight='';
   const sheet=dock.querySelector('.sheet');
-  if(sheet){ sheet.style.width='100%'; sheet.style.maxWidth='none'; sheet.style.gridColumn='1 / -1'; }
-  // Grow host to fit sheet so page can scroll
-  const sheetEl=dock.querySelector('.sheet');
-  const needed=(top?top.offsetHeight+8:0)+(sheetEl?sheetEl.offsetHeight:420)+24;
-  host.style.minHeight=Math.max(560, needed)+'px';
+  if(sheet){ sheet.style.width='100%'; sheet.style.maxWidth='100%'; sheet.style.gridColumn='1 / -1'; }
 }
 
 function confirmHint(){
