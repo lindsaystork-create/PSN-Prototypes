@@ -978,6 +978,9 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 
 /* When personalizing: enable 3D interaction on PDP suitcase */
 /* Customize nav stays at its default centered position on the sticky gallery */
+body.perso-open .info-bot::after{
+  content:"";display:block;height:var(--perso-scroll-pad, 60vh);pointer-events:none;
+}
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
@@ -6229,10 +6232,56 @@ function posHL(){
   if(!hl._placed){ hl.style.transition='none'; set(); hl.offsetWidth; hl.style.transition=''; hl._placed=true; } else set();
 }
 function alignBuyBoxToFloatNav(){
-  // Nav stays in its default centered position on the sticky gallery — no reposition / scroll-align
+  if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
-  if(!nav) return;
+  const tray=document.getElementById('buyFlyoutHost');
+  if(!nav||!tray || getComputedStyle(tray).display==='none') return;
+  // Never move the nav — keep default centered sticky-gallery position
   nav.style.top=''; nav.style.transform=''; nav.style.transition='';
+
+  const center=el=>{
+    const r=el.getBoundingClientRect();
+    return r.top + r.height/2;
+  };
+  const run=()=>{
+    if(!ui.open) return;
+    // Keep nav untouched
+    nav.style.top=''; nav.style.transform='';
+    let delta=center(tray) - center(nav);
+    if(Math.abs(delta)<=1) return;
+
+    // Ensure enough page scroll room so tray can move without unpinning sticky gallery
+    const gal=document.querySelector('.gallery');
+    const pdp=document.querySelector('.pdp');
+    const maxScroll=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let target=window.scrollY + delta;
+    if(target>maxScroll || target<0){
+      const need=Math.ceil(Math.max(0, target - maxScroll) + Math.max(0, -target) + 120);
+      document.documentElement.style.setProperty('--perso-scroll-pad', need+'px');
+      void document.body.offsetHeight;
+      delta=center(tray) - center(nav);
+      target=window.scrollY + delta;
+    }
+    // Prefer staying within sticky runway when possible
+    if(gal&&pdp){
+      const galH=gal.getBoundingClientRect().height;
+      const pdpBottom=pdp.getBoundingClientRect().bottom + window.scrollY;
+      const stickyEnd=pdpBottom - galH - 56; // approx last scrollY where gallery still sticks
+      if(target>stickyEnd && stickyEnd>window.scrollY){
+        // Still scroll as far as sticky allows — better partial center than unpinning nav
+        // but user asked to center; extend runway instead so sticky holds
+        const extra=Math.ceil(target - stickyEnd + 160);
+        const cur=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--perso-scroll-pad'))||0;
+        document.documentElement.style.setProperty('--perso-scroll-pad', Math.max(cur, extra)+'px');
+        void document.body.offsetHeight;
+        delta=center(tray) - center(nav);
+        target=window.scrollY + delta;
+      }
+    }
+    window.scrollTo({top:Math.max(0, target), left:0, behavior:'auto'});
+  };
+  run();
+  requestAnimationFrame(()=>{ run(); requestAnimationFrame(run); });
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
