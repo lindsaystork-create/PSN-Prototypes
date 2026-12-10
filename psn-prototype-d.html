@@ -904,12 +904,19 @@ body.proto-d{--buy:400px;--fn-w:118px}
   text-align:center;max-width:100%;
 }
 .gallery .float-nav .ri.on{
-  background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.10);
+  background:rgba(255,255,255,.85);box-shadow:0 1px 6px rgba(0,0,0,.08),inset 0 1px 0 #fff;
 }
 .gallery .float-nav .ri.on .rl{font-weight:400}
 .gallery .float-nav .ric{
   display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
-  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:600;
+  background:#fff;border:1.5px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:600;
+  transition:background .15s,box-shadow .15s,border-color .15s;
+}
+.gallery .float-nav .ri.on .ric{
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.7));
+  border:1.5px solid #111;
+  box-shadow:0 6px 18px rgba(60,50,40,.16),inset 0 1px 0 #fff;
+  color:#111;
 }
 .gallery .float-nav .ric svg{width:18px;height:18px}
 .gallery .float-nav .ric-t{font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1}
@@ -6043,6 +6050,7 @@ const NOTICE = `As each suitcase is personalized to order, yours will be truly u
 let lastFocus=null, nudgeRaf=0;
 function openModal(editId){
   lastFocus=document.activeElement;
+  if(document.body.classList.contains('proto-d')){ ui.persoSnap=snapPersoState(); ui.confirmedPerso=false; }
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
@@ -6056,8 +6064,28 @@ function openModal(editId){
   ensureModalViewer();
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
 }
+function snapPersoState(){
+  return {
+    placements:S.placements.map(p=>({...p})),
+    wheels:S.wheels, handles:S.handles, stickers:S.stickers,
+    panels:S.panels, cubes:S.cubes, monogram:S.monogram, tagColor:S.tagColor
+  };
+}
+function restorePersoState(snap){
+  if(!snap) return;
+  S.placements=snap.placements.map(p=>({...p}));
+  S.wheels=snap.wheels; S.handles=snap.handles; S.stickers=snap.stickers;
+  S.panels=snap.panels; S.cubes=snap.cubes; S.monogram=snap.monogram; S.tagColor=snap.tagColor;
+  if(typeof syncMonogramPlacement==='function') try{ syncMonogramPlacement(); }catch(e){}
+}
 function closeModal(){
-  cancelNudge(); ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null;
+  cancelNudge();
+  // Closing without confirming: discard in-progress tray edits (no PDP "Your customizations")
+  if(document.body.classList.contains('proto-d') && ui.open && !ui.confirmedPerso && ui.persoSnap){
+    restorePersoState(ui.persoSnap);
+  }
+  ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null;
+  ui.persoSnap=null; ui.confirmedPerso=false;
   document.body.classList.remove('insp-open','perso-open','perso-interior');
   const vbox=document.getElementById('vbox'); if(vbox) vbox.classList.remove('interior-open');
   $('#ovl').classList.remove('open'); document.body.style.overflow='';
@@ -6490,6 +6518,7 @@ function commitDraft(){
 }
 function goReview(){
   if(!canReview()) return;
+  ui.confirmedPerso=true; ui.persoSnap=null;
   if(matchMedia('(max-width:820px)').matches){
     if(ui.step==='edit' && D && hasContent(D)) commitDraft();
     D=null; ui.editId=null; ui.rvFrom=null;
