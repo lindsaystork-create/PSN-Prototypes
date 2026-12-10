@@ -209,7 +209,7 @@ body.print-open .printpg{display:flex}
   opacity:0;pointer-events:none;z-index:-1;
 }
 body.cta-flare .cta-p::before{
-  animation:ctaFlare 2.4s ease-out forwards;
+  animation:ctaFlare 1.6s ease-out forwards;
 }
 @keyframes ctaFlare{
   0%{opacity:0;filter:blur(2px) saturate(1.2)}
@@ -6780,7 +6780,7 @@ window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
 setTimeout(()=>{
   document.body.classList.add('cta-flare');
-  setTimeout(()=>document.body.classList.remove('cta-flare'), 2600);
+  setTimeout(()=>document.body.classList.remove('cta-flare'), 1800);
 }, 2000);
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
