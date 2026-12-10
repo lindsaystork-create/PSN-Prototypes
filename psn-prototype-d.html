@@ -93,6 +93,10 @@ body.print-open .printpg{display:flex}
 @media (min-width:821px){
   .printpg{align-items:center;padding:24px}
   .print-sheet{border-radius:16px;max-height:min(88vh,820px)}
+  .print-body .print-imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+  .print-body .print-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:#f2f2f2;margin:0}
+  .print-body h4{font-size:13px;letter-spacing:.1em;margin:4px 0 10px}
+  .print-body p{font-size:14px;line-height:1.5}
 }
 .line{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .line:first-of-type{border-top:0;padding-top:0}
@@ -646,13 +650,21 @@ body.print-open .printpg{display:flex}
 [data-step="review"] .rv{display:flex}
 .rv-card{width:100%;max-width:none;background:#fff;border-radius:22px 22px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));max-height:94%;overflow:auto}
 .rv-h{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500;margin:0 0 10px;padding-left:4px}
-.rv-line{display:flex;gap:12px;padding:10px 0;font-size:14px;align-items:flex-start}
+.rv-line{
+  display:flex;flex-wrap:wrap;gap:10px 12px;padding:12px;margin:0 0 10px;font-size:14px;align-items:flex-start;
+  border:1px solid #e4e1de;border-radius:10px;background:#fff;box-sizing:border-box;
+}
 .rv-line .thumb{width:44px;height:44px;border-radius:4px;flex:none;display:grid;place-items:center;background:#f2f2f2;overflow:hidden}
 .rv-line .meta{flex:1;min-width:0;line-height:1.35}
 .rv-line .meta span{display:block;color:var(--ink-2);font-size:13px}
 .rv-line .meta .acts{display:flex;gap:14px;margin-top:2px}
 .rv-line .meta .acts button{text-decoration:underline;font-size:13px;color:var(--ink)}
-.rv-line>b{font-weight:500}
+.rv-line>b{font-weight:500;margin-left:auto}
+.rv-line .rv-print{
+  flex:1 1 100%;width:auto;margin:2px 0 0;padding:0;border:0;background:none;
+  font:inherit;font-size:13px;font-weight:500;color:var(--ink);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;
+}
 .rv-note{background:#efedeb;border-radius:6px;padding:12px;font-size:12px;line-height:1.45;margin:10px 0 16px;color:var(--ink)}
 .rv-card .btn+.btn{margin-top:10px}
 
@@ -1211,6 +1223,7 @@ body.perso-open .cta-row{display:none!important}
 body.proto-d .mx[data-step="place"] .dock,
 body.proto-d .mx.has-review .rv{display:block}
 body.proto-d .rv-card{max-width:none;width:100%;margin:0}
+body.proto-d .printpg{z-index:200}
 
 /* Desktop-only: suppress mobile tray modes */
 body.proto-d .mx.tray-full .rail,
@@ -1433,9 +1446,9 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="printpg" id="printPg" role="dialog" aria-label="Review personalizations" aria-hidden="true">
+<div class="printpg" id="printPg" role="dialog" aria-label="How it's printed" aria-hidden="true">
   <div class="print-sheet" data-print-sheet>
-    <div class="print-h"><button type="button" class="print-back" data-act="print-close" aria-label="Back">&#8249;</button><span>Review personalizations</span><button type="button" class="xbtn" data-act="print-close" aria-label="Close">&times;</button></div>
+    <div class="print-h"><button type="button" class="print-back" data-act="print-close" aria-label="Back">&#8249;</button><span>How it's printed</span><button type="button" class="xbtn" data-act="print-close" aria-label="Close">&times;</button></div>
     <div class="print-body" id="printBody"></div>
   </div>
 </div>
@@ -6857,13 +6870,30 @@ function textChanged(){
 }
 
 /* ----- review ----- */
+function printInfoHTML(){
+  const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
+  const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of printed personalization">`).join('');
+  return `<div class="print-imgs">${imgHtml}</div>
+    <h4>DUV PRINTING</h4>
+    <p>Like everything we make, our personalization offerings are made to last through the wear and tear of travel. We use permanent techniques to ensure your personalization will stick with you. However, keep in mind that all personalization is subject to normal wear, just like the rest of your luggage.</p>`;
+}
 function renderReview(){
   if(ui.step!=='review') return;
   const bg=suitHex();
-  const line=(thumbHTML,t,sub,acts,price)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}</div>`;
+  const line=(thumbHTML,t,sub,acts,price,extra)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}${extra||''}</div>`;
+  const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open">See how it's printed</button>`;
   let h=`<div class="rv-h"><span>Added personalizations</span><button class="xbtn" data-act="rv-close" aria-label="Close">&times;</button></div>`;
   h+=line(suitIcon(bg,44),'The Bigger Carry-On',`<span>${suitName()}</span>`,'',`<b>${money(BASE_PRICE)}</b>`);
-  S.placements.forEach(p=>{ h+=line(thumb(p).replace('width="56" height="56"','width="44" height="44"'),'Customization: '+POS[p.pos].n,`<span>${subOf(p)}</span>`,`<button data-edit="${p.id}">Edit</button><button data-remove="${p.id}">remove</button>`,`<b>${money(POS[p.pos].p)}</b>`); });
+  S.placements.forEach(p=>{
+    h+=line(
+      thumb(p).replace('width="56" height="56"','width="44" height="44"'),
+      'Customization: '+POS[p.pos].n,
+      `<span>${subOf(p)}</span>`,
+      `<button data-edit="${p.id}">Edit</button><button data-remove="${p.id}">remove</button>`,
+      `<b>${money(POS[p.pos].p)}</b>`,
+      printLink
+    );
+  });
   const dotThumb=c=>`<span class="dotbtn" style="background:${c};pointer-events:none;width:26px;height:26px"></span>`;
   if(S.wheels) h+=line(dotThumb(ink(S.wheels).h),'Custom wheels',`<span>${ink(S.wheels).n}</span>`,`<button data-remove-x="wheels">remove</button>`,`<b>${money(WHEELS_PRICE)}</b>`);
   if(S.handles) h+=line(dotThumb(ink(S.handles).h),'Custom handles',`<span>${ink(S.handles).n}</span>`,`<button data-remove-x="handles">remove</button>`,`<b>${money(HANDLES_PRICE)}</b>`);
@@ -6914,11 +6944,7 @@ function closeReview(){
 }
 function openPrintModal(){
   const body=$('#printBody');
-  if(body){
-    const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
-    body.innerHTML=imgs.map(src=>`<img src="${src}" alt="">`).join('')+
-      `<h4>DUV PRINTING</h4><p>Like everything we make, our personalization offerings are made to last through the wear and tear of travel. We use permanent techniques to ensure your personalization will stick with you. However, keep in mind that all personalization is subject to normal wear, just like the rest of your luggage.</p>`;
-  }
+  if(body) body.innerHTML=printInfoHTML();
   const pg=$('#printPg'); if(pg) pg.setAttribute('aria-hidden','false');
   document.body.classList.add('print-open');
 }
