@@ -882,6 +882,7 @@ body.proto-d{--buy:400px;--fn-w:118px}
 /* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
 .gallery .float-nav{
   position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:6;
+  /* persistent with sticky gallery — JS must not retarget top while scrolling buy box */
   display:flex;flex-direction:column;align-items:center;gap:10px;
   width:var(--fn-w);padding:14px 10px 16px;box-sizing:border-box;
   border-radius:18px;
@@ -1059,6 +1060,35 @@ body.proto-d .insp{pointer-events:auto}
 body.proto-d .insp-scrim{pointer-events:auto;display:none}
 body.proto-d.insp-open .insp-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70}
 body.proto-d .insp{z-index:80}
+
+/* proto-d-icon-tray — match A: compact dropdown under the input, not full buy-box width */
+body.proto-d .field{position:relative;overflow:visible}
+body.proto-d .sh-field{overflow:visible;max-width:100%}
+body.proto-d .dock .sheet,
+body.proto-d .dock .sh-tray,
+body.proto-d .dock #shBody{overflow:visible!important}
+body.proto-d .mx .tray,
+body.proto-d #buyFlyoutHost .tray,
+body.proto-d .dock .tray{
+  position:absolute!important;
+  left:auto!important;right:0!important;top:calc(100% + 10px)!important;bottom:auto!important;
+  width:300px!important;max-width:min(300px,100%)!important;
+  border-radius:12px!important;
+  box-shadow:0 8px 32px rgba(0,0,0,.18)!important;
+  background:#fff!important;
+  padding:16px!important;
+  transform:none!important;transition:none!important;
+  z-index:12!important;
+}
+body.proto-d .mx .tray .th{display:none!important}
+body.proto-d .mx .tray .tray-countbar{display:none!important}
+body.proto-d .mx .tray .tdone{
+  margin-top:16px!important;height:40px!important;
+  background:#fff!important;color:var(--ink)!important;border:1px solid var(--ink)!important;
+}
+body.proto-d .mx .tgrid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
+body.proto-d .mx .ticon,
+body.proto-d .mx .ticon-wrap{width:auto!important;height:auto!important;aspect-ratio:1!important}
 
 /* Tray is additive — keep swatches / CTA / delivery visible */
 body.perso-open .info-bot{min-height:0}
@@ -6166,21 +6196,12 @@ function alignBuyBoxToFloatNav(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
   const box=document.querySelector('.info-bot');
-  const gal=document.querySelector('.gallery');
-  if(!nav||!box||!gal) return;
-  const navTop=nav.getBoundingClientRect().top;
-  const boxTop=box.getBoundingClientRect().top;
-  const delta=boxTop-navTop;
-  if(delta>2){
-    // Buy box is below nav — scroll it up into alignment
+  if(!nav||!box) return;
+  // Nav stays persistent on the sticky 3D column — never move it with the buy box
+  resetFloatNavPos();
+  const delta=box.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+  if(Math.abs(delta)>2){
     window.scrollBy({top:delta, left:0, behavior:'smooth'});
-    nav.style.top=''; nav.style.transform='';
-  } else {
-    // Pin nav top to buy-box top (within the sticky gallery)
-    const galTop=gal.getBoundingClientRect().top;
-    const y=Math.max(12, boxTop-galTop);
-    nav.style.top=y+'px';
-    nav.style.transform='none';
   }
 }
 function resetFloatNavPos(){
@@ -6189,7 +6210,7 @@ function resetFloatNavPos(){
   nav.style.top=''; nav.style.transform='';
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
-window.addEventListener('scroll',()=>{ syncBuyBoxFlyout(); if(ui.open) alignBuyBoxToFloatNav(); }, {passive:true});
+window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
 
 function ensureBuyFlyoutMount(){
   if(!document.body.classList.contains('proto-d')) return;
@@ -6688,7 +6709,10 @@ function setSec(s){
   if(s==='text' || s==='colors') closeInteriorView();
   else if(s==='addons' && (S.cubes || S.panels)) openInteriorView();
   render(); animateTrayIn();
-  if(document.body.classList.contains('proto-d')) requestAnimationFrame(posHL);
+  if(document.body.classList.contains('proto-d')){
+    requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); });
+    setTimeout(alignBuyBoxToFloatNav, 120);
+  }
 }
 function editPlacement(id){
   const ex=S.placements.find(p=>p.id===id); if(!ex) return;
