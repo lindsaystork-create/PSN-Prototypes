@@ -957,6 +957,14 @@ body.proto-d{--buy:100%;--fn-w:96px}
 }
 body:not(.perso-open) .gallery .float-nav .ri.on{background:transparent;box-shadow:none}
 body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:400}
+body:not(.perso-open) .gallery .float-nav .ri.on .ric{
+  background:#fff;border-color:transparent;color:#111;
+  box-shadow:0 2px 8px rgba(0,0,0,.10);
+}
+body:not(.perso-open) .gallery .float-nav .ri.on .ric-t{color:#111}
+body:not(.perso-open) .gallery .float-nav .ri.on .ric svg{stroke:currentColor}
+body:not(.perso-open) .gallery .float-nav .ri.on .pie{box-shadow:none}
+body:not(.perso-open) .gallery .float-nav #floatHL{width:0!important;height:0!important}
 
 /* Rainbow flare border — flashes in, then dissolves */
 .gallery .float-nav::before{
@@ -6343,6 +6351,8 @@ function closeModal(){
   ui.persoSnap=null; ui.confirmedPerso=false;
   resetFloatNavPos();
   document.body.classList.remove('insp-open','perso-open','perso-interior');
+  document.querySelectorAll('#floatNav .ri, .dock .rail .ri').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); });
+  const fhl=$('#floatHL'); if(fhl){ fhl.style.width='0'; fhl.style.height='0'; fhl._placed=false; }
   const vbox=document.getElementById('vbox'); if(vbox) vbox.classList.remove('interior-open');
   $('#ovl').classList.remove('open'); document.body.style.overflow='';
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
