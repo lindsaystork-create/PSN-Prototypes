@@ -5738,7 +5738,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, tagColor:null, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
+const ui = {insp:false, inspKind:'inspire', open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -6920,6 +6920,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.cartRm!==undefined){ S.cartItems.splice(+t.dataset.cartRm,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; return renderCart(); }
   if(t.dataset.act==='cart-close') return closeCart();
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
+  if(t.dataset.act==='inspire') return openInspire();
+  if(t.dataset.act==='insp-close'){ ui.insp=false; return render(); }
+  if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(!ui.open) return;
   const a=t.dataset.act;
   if(!a && ui.step==='edit' && D && t.closest('#sheet,#rail') && !t.closest('#shGrab')) faceDraft();
@@ -6934,18 +6937,15 @@ document.addEventListener('click',e=>{
     return toast(confirmHint());
   }
   if(a==='rv-close') return closeReview();
-  if(a==='insp-close'){ ui.insp=false; return render(); }
   if(a==='college-toggle'){ ui.college=!ui.college; if(ui.college && D.type==='logo' && !D.logo){ /* keep upload empty */ } return renderSheet(); }
   if(a==='print-open') return openPrintModal();
   if(a==='print-close') return closePrintModal();
-  if(a==='inspire') return openInspire();
   if(a==='logo-examples') return openLogoExamples();
   if(t.dataset.logoEx!==undefined){
     const c=LOGO_EXAMPLES[+t.dataset.logoEx];
     if(c){ setLogo(typeof c.src==='function'?c.src():c.src, c.file||'example-logo.svg'); ui.insp=false; render(); return toast('Example logo applied'); }
     return;
   }
-  if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(a==='rail-toggle'){ ui.railOpen=!ui.railOpen; render(); setTimeout(fitSheetToRail,300); return; }
   if(a==='sheet-toggle'){
     if(matchMedia('(max-width:820px)').matches && ui.sheetOpen){
