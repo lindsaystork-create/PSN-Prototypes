@@ -281,7 +281,7 @@ body.print-open .printpg{display:flex}
 .opt{border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:16px;min-width:64px;text-align:center;background:#fff}
 .opt small{display:block;font-size:14px;color:var(--ink-3);letter-spacing:.04em;margin-top:2px;font-family:var(--font);font-weight:400}
 .opt[aria-pressed="true"]{border:1.5px solid var(--ink)}
-.row-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;padding-top:4px;scrollbar-width:thin;margin-left:-28px;padding-left:28px;scroll-padding-left:28px;margin-right:-28px;padding-right:28px;scroll-snap-type:x proximity}
+.row-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;padding-top:4px;scrollbar-width:thin;margin-left:-28px;padding-left:28px;scroll-padding-left:28px;margin-right:-28px;padding-right:28px;scroll-snap-type:x proximity;overflow-anchor:none}
 .row-scroll>*{scroll-snap-align:start}
 .row-scroll::-webkit-scrollbar{height:4px}
 .row-scroll::-webkit-scrollbar-thumb{background:#c4c4c9;border-radius:2px}
@@ -6321,6 +6321,16 @@ function resetFloatNavPos(){
   nav.style.top=''; nav.style.transform=''; nav.style.transition='';
   document.documentElement.style.removeProperty('--perso-scroll-pad');
 }
+/* proto-d-car-scroll-lock: clicking a swatch/tile must not scroll the carousel to the start */
+document.addEventListener('mousedown',e=>{
+  const item=e.target.closest&&e.target.closest('.row-scroll button, .row-scroll [role="radio"], .row-scroll [role="button"]');
+  if(!item) return;
+  const row=item.closest('.row-scroll');
+  if(!row) return;
+  const left=row.scrollLeft;
+  // Restore after browser focus/scroll-into-view
+  requestAnimationFrame(()=>{ row.scrollLeft=left; });
+}, true);
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
 window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
 
@@ -6689,12 +6699,26 @@ function renderSheet(){
   const reveal=ui.scrollReveal; ui.scrollReveal=null;
   const wasTray=!!document.querySelector('.mx .tray');
   ui._trayKeep=!!(ui.tray && wasTray);
-  const carScrolls=top===0?[]:[...b.querySelectorAll('.car .row-scroll')].map(r=>r.scrollLeft);
+  // Always keep carousel horizontal positions across re-renders (selection must not jump to start)
+  const carScrolls=[...b.querySelectorAll('.car .row-scroll')].map(r=>({
+    cls:r.className,
+    left:r.scrollLeft
+  }));
   b.innerHTML=sheetHTML(); b.scrollTop=top;
   if(top===0){ requestAnimationFrame(()=>{ b.scrollTop=0; }); }
   const rows=[...b.querySelectorAll('.car .row-scroll')];
-  carScrolls.forEach((x,i)=>{ if(rows[i]) rows[i].scrollLeft=x; });
-  updateCars(); requestAnimationFrame(updateCars);
+  const restoreCars=()=>{
+    carScrolls.forEach((s,i)=>{
+      let row=rows[i];
+      if(!row || row.className!==s.cls){
+        row=rows.find(r=>r.className===s.cls) || row;
+      }
+      if(row) row.scrollLeft=s.left;
+    });
+  };
+  restoreCars();
+  updateCars();
+  requestAnimationFrame(()=>{ restoreCars(); updateCars(); });
   syncTotals();
   ui._trayKeep=false;
   if(ui.tray && !wasTray) animateIconTray();
