@@ -6098,6 +6098,7 @@ function openModal(editId){
   ensureModalViewer();
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); }));
+  setTimeout(()=>{ posHL(); alignBuyBoxToFloatNav(); }, 120);
 }
 function snapPersoState(){
   return {
@@ -6163,7 +6164,8 @@ function posHL(){
 function alignBuyBoxToFloatNav(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
-  const box=document.querySelector('.info-top');
+  // Align the buy-box column (swatches + tray) with the floating nav top
+  const box=document.querySelector('.info-bot');
   if(!nav||!box) return;
   const navTop=nav.getBoundingClientRect().top;
   const boxTop=box.getBoundingClientRect().top;
