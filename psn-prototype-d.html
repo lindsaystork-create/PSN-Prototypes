@@ -6243,14 +6243,12 @@ function alignBuyBoxToFloatNav(){
     const r=el.getBoundingClientRect();
     return r.top + r.height/2;
   };
-  const run=()=>{
+  const prepareAndScroll=()=>{
     if(!ui.open) return;
-    // Keep nav untouched
     nav.style.top=''; nav.style.transform='';
     let delta=center(tray) - center(nav);
     if(Math.abs(delta)<=1) return;
 
-    // Ensure enough page scroll room so tray can move without unpinning sticky gallery
     const gal=document.querySelector('.gallery');
     const pdp=document.querySelector('.pdp');
     const maxScroll=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -6262,14 +6260,11 @@ function alignBuyBoxToFloatNav(){
       delta=center(tray) - center(nav);
       target=window.scrollY + delta;
     }
-    // Prefer staying within sticky runway when possible
     if(gal&&pdp){
       const galH=gal.getBoundingClientRect().height;
       const pdpBottom=pdp.getBoundingClientRect().bottom + window.scrollY;
-      const stickyEnd=pdpBottom - galH - 56; // approx last scrollY where gallery still sticks
+      const stickyEnd=pdpBottom - galH - 56;
       if(target>stickyEnd && stickyEnd>window.scrollY){
-        // Still scroll as far as sticky allows — better partial center than unpinning nav
-        // but user asked to center; extend runway instead so sticky holds
         const extra=Math.ceil(target - stickyEnd + 160);
         const cur=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--perso-scroll-pad'))||0;
         document.documentElement.style.setProperty('--perso-scroll-pad', Math.max(cur, extra)+'px');
@@ -6278,10 +6273,11 @@ function alignBuyBoxToFloatNav(){
         target=window.scrollY + delta;
       }
     }
-    window.scrollTo({top:Math.max(0, target), left:0, behavior:'auto'});
+    // Single smooth scroll — avoid re-firing which cancels the animation
+    window.scrollTo({top:Math.max(0, target), left:0, behavior:'smooth'});
   };
-  run();
-  requestAnimationFrame(()=>{ run(); requestAnimationFrame(run); });
+  // Wait one frame so tray layout is settled, then animate once
+  requestAnimationFrame(prepareAndScroll);
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
