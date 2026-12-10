@@ -875,8 +875,12 @@ body.proto-d{--buy:100%;--fn-w:118px}
     height:calc(100vh - 56px);max-height:calc(100vh - 56px);min-height:0;
   }
   body.proto-d .gallery #pdpSuit{inset:48px 0 64px}
+  body.proto-d .info-top,
+  body.proto-d .info-bot{
+    max-width:560px;width:100%;box-sizing:border-box;
+  }
   body.proto-d .info-top{padding-top:72px}
-  body.proto-d .info-bot{max-width:560px;width:100%;padding-bottom:80px;box-sizing:border-box}
+  body.proto-d .info-bot{padding-bottom:80px}
 }
 
 /* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
@@ -1011,19 +1015,22 @@ body.proto-d #buyFlyoutHost .mx-top{display:none!important}
 /* Buy-box host — tray sits under swatches as an addition (buy box stays visible) */
 body.proto-d #buyFlyoutHost{
   display:none;position:relative;width:100%;max-width:100%;
-  min-height:0;margin:16px 0 8px;box-sizing:border-box;
+  min-height:0;margin:16px 0 8px;margin-left:0;margin-right:0;
+  padding-left:0;padding-right:0;box-sizing:border-box;overflow:hidden;
 }
 body.perso-open #buyFlyoutHost{
   display:block;min-height:0;padding-top:0;margin-top:0;
   position:relative;z-index:3;
 }
-/* proto-d-tray-width-lock */
+/* proto-d-tray-width-lock — tray = buy-box content width (swatches / ATC) */
 body.proto-d #buyFlyoutHost,
 body.proto-d #buyFlyoutHost .dock,
 body.proto-d #buyFlyoutHost .sheet,
 body.proto-d #buyFlyoutHost .sh-tray,
 body.proto-d #buyFlyoutHost #shBody,
-body.proto-d #buyFlyoutHost .sh-bar{
+body.proto-d #buyFlyoutHost .sh-bar,
+body.proto-d #buyFlyoutHost .sh-sec,
+body.proto-d #buyFlyoutHost .seg{
   min-width:0!important;
   max-width:100%!important;
   width:100%!important;
@@ -1034,6 +1041,7 @@ body.proto-d #buyFlyoutHost .car{
   max-width:100%!important;
   min-width:0!important;
   box-sizing:border-box!important;
+  overflow-x:auto!important;
 }
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
