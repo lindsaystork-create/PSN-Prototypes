@@ -666,6 +666,15 @@ body.print-open .printpg{display:flex}
 .rv-note{background:#efedeb;border-radius:6px;padding:12px;font-size:12px;line-height:1.45;margin:10px 0 16px;color:var(--ink)}
 .rv-card .btn+.btn{margin-top:10px}
 .rv-print{display:block;width:100%;margin:4px 0 16px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.rv-print-h{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin:0 0 16px;position:relative}
+.rv-print-h>span{text-align:center;font-size:16px;font-weight:500}
+.rv-print-h .print-back,.rv-print-h .xbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f0eeec;border:0;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);padding:0}
+.rv-print-h .xbtn{background:transparent;font-size:28px;font-weight:300}
+.rv-print-body{margin:0 0 18px}
+.rv-print-body .print-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.rv-print-body .print-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:#f2f2f2;margin:0}
+.rv-print-body h4{font-size:13px;font-weight:600;letter-spacing:.1em;margin:4px 0 10px}
+.rv-print-body p{font-size:14px;line-height:1.5;color:var(--ink-2);margin:0}
 
 
 /* view chips (step 1) */
@@ -5401,7 +5410,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, tagColor:null, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
+const ui = {printInfo:false, open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -5841,6 +5850,7 @@ function openModal(editId){
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
 }
 function closeModal(){
+  ui.printInfo=false;
   cancelNudge(); ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null;
   document.body.classList.remove('insp-open');
   const vbox=document.getElementById('vbox'); if(vbox) vbox.classList.remove('interior-open');
@@ -6214,8 +6224,24 @@ function textChanged(){
 }
 
 /* ----- review ----- */
+function printInfoHTML(){
+  const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
+  const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of printed personalization">`).join('');
+  return `<div class="print-imgs">${imgHtml}</div>
+    <h4>DUV PRINTING</h4>
+    <p>Like everything we make, our personalization offerings are made to last through the wear and tear of travel. We use permanent techniques to ensure your personalization will stick with you. However, keep in mind that all personalization is subject to normal wear, just like the rest of your luggage.</p>`;
+}
 function renderReview(){
   if(ui.step!=='review') return;
+  // Desktop: show How it's printed inside the review panel
+  if(ui.printInfo && matchMedia('(min-width:821px)').matches){
+    let h=`<div class="rv-h rv-print-h"><button type="button" class="print-back" data-act="print-close" aria-label="Back">&#8249;</button><span>How it's printed</span><button class="xbtn" data-act="print-close" aria-label="Close">&times;</button></div>`;
+    h+=`<div class="rv-print-body">${printInfoHTML()}</div>`;
+    h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
+    h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another placement</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
+    $('#rvCard').innerHTML=h;
+    return;
+  }
   const bg=suitHex();
   const line=(thumbHTML,t,sub,acts,price)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}</div>`;
   let h=`<div class="rv-h"><span>Added personalizations</span><button class="xbtn" data-act="rv-close" aria-label="Close">&times;</button></div>`;
@@ -6269,18 +6295,21 @@ function closeReview(){
   go('edit');
 }
 function openPrintModal(){
-  const body=$('#printBody');
-  if(body){
-    const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
-    const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of printed personalization">`).join('');
-    body.innerHTML=`<div class="print-imgs">${imgHtml}</div>
-      <h4>DUV PRINTING</h4>
-      <p>Like everything we make, our personalization offerings are made to last through the wear and tear of travel. We use permanent techniques to ensure your personalization will stick with you. However, keep in mind that all personalization is subject to normal wear, just like the rest of your luggage.</p>`;
+  // Desktop review: swap panel content in place (matches design)
+  if(ui.open && ui.step==='review' && matchMedia('(min-width:821px)').matches){
+    ui.printInfo=true;
+    return renderReview();
   }
+  const body=$('#printBody');
+  if(body) body.innerHTML=printInfoHTML();
   const pg=$('#printPg'); if(pg) pg.setAttribute('aria-hidden','false');
   document.body.classList.add('print-open');
 }
 function closePrintModal(){
+  if(ui.printInfo){
+    ui.printInfo=false;
+    if(ui.open && ui.step==='review') return renderReview();
+  }
   const pg=$('#printPg'); if(pg) pg.setAttribute('aria-hidden','true');
   document.body.classList.remove('print-open');
 }
