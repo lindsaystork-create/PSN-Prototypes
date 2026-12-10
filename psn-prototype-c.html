@@ -198,8 +198,25 @@ body.print-open .printpg{display:flex}
 .le{font-size:14px;margin-top:4px}
 .info-bot .card{background:#fff;border-color:transparent;margin:0 0 20px}
 .cta-row{display:flex;gap:8px;align-items:flex-start;margin-top:36px}
-.cta-p{flex:none;width:auto;height:52px;padding:0 22px 0 14px;border-radius:26px;gap:12px;font-size:16px}
+.cta-p{flex:none;width:auto;height:52px;padding:0 22px 0 14px;border-radius:26px;gap:12px;font-size:16px;position:relative;isolation:isolate;overflow:visible}
 .cta-p .chip{background:#111;color:#fff;border-radius:4px;padding:5px 9px;font-size:14px;letter-spacing:.2em}
+/* Rainbow flare border — flashes in, then dissolves (ported from Prototype D) */
+.cta-p::before{
+  content:"";position:absolute;inset:-3px;border-radius:29px;padding:2.5px;
+  background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;pointer-events:none;z-index:-1;
+}
+body.cta-flare .cta-p::before{
+  animation:ctaFlare 2.4s ease-out forwards;
+}
+@keyframes ctaFlare{
+  0%{opacity:0;filter:blur(2px) saturate(1.2)}
+  18%{opacity:1;filter:blur(0) saturate(1.35)}
+  55%{opacity:.85;filter:blur(0) saturate(1.2)}
+  100%{opacity:0;filter:blur(1px) saturate(1)}
+}
 .cta-a{flex:1}.cta-a .btn{height:52px;border-radius:26px;font-size:16px}
 .cta-a .btn::after{content:none}
 
@@ -6743,6 +6760,10 @@ window.addEventListener('resize', fitSheetToRail);
 new ResizeObserver(updatePins).observe($('#mV3d'));
 window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
+setTimeout(()=>{
+  document.body.classList.add('cta-flare');
+  setTimeout(()=>document.body.classList.remove('cta-flare'), 2600);
+}, 2000);
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
