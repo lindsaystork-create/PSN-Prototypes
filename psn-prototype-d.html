@@ -882,7 +882,6 @@ body.proto-d{--buy:400px;--fn-w:118px}
 /* Floating nav — matches design (CUSTOMIZE + larger labels, softer radius) */
 .gallery .float-nav{
   position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:6;
-  transition:top .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1);
   display:flex;flex-direction:column;align-items:center;gap:10px;
   width:var(--fn-w);padding:14px 10px 16px;box-sizing:border-box;
   border-radius:18px;
@@ -976,7 +975,7 @@ body.proto-d.fn-flare .gallery .float-nav::before{
 /* When personalizing: enable 3D interaction on PDP suitcase */
 /* While tray is open, keep customize nav pinned to top of sticky 3D column */
 body.perso-open .gallery .float-nav{
-  top:24px;transform:none;
+  top:24px!important;transform:none!important;
 }
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
@@ -6200,8 +6199,11 @@ function alignBuyBoxToFloatNav(){
   const nav=document.getElementById('floatNav');
   const tray=document.getElementById('buyFlyoutHost');
   if(!nav||!tray || getComputedStyle(tray).display==='none') return;
-  resetFloatNavPos();
-  // Instant precise align after layout — tray top == customize nav top
+  // Lock nav to sticky-gallery top immediately (no transition race)
+  nav.style.transition='none';
+  nav.style.top='24px';
+  nav.style.transform='none';
+  void nav.offsetHeight;
   const run=()=>{
     if(!ui.open) return;
     const navTop=nav.getBoundingClientRect().top;
@@ -6211,16 +6213,13 @@ function alignBuyBoxToFloatNav(){
       window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
     }
   };
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    run();
-    // Second pass after sticky/header reflow
-    requestAnimationFrame(run);
-  }));
+  run();
+  requestAnimationFrame(()=>{ run(); requestAnimationFrame(run); });
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
   if(!nav) return;
-  nav.style.top=''; nav.style.transform='';
+  nav.style.top=''; nav.style.transform=''; nav.style.transition='';
 }
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
 window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
