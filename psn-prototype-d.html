@@ -6335,11 +6335,8 @@ function toksHTML(t){
   return a.map(ch=>{ const ic=iconOf(ch); return ic?`<svg class="tk-i" viewBox="0 0 24 24">${iconSVG(ic,'#111')}</svg>`:`<span>${esc(ch)}</span>`; }).join('')+'<i class="caret"></i>';
 }
 function trayHTML(instant){
-  const chars=[...D.text];
-  const used=chars.length;
-  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span class="tray-count" aria-live="polite">${used}/${MAX_CHARS}</span><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
-  <div class="tray-countbar" aria-live="polite">${used}/${MAX_CHARS}</div>
-  <div class="tgrid">${ICONS.map((i,ix)=>{ const ch=ICON_CH[ix]; const count=chars.filter(c=>c===ch).length; const on=count>0; return `<div class="ticon-wrap"><button class="ticon" aria-pressed="${on}" aria-label="Add ${i.n}${count?`, ${count} selected`:''}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg></button>${count?`<span class="ticon-badge"><button type="button" class="cnt-rm" data-tic-rm="${i.k}" aria-label="Remove one ${i.n}">-</button><span class="cnt" aria-hidden="true">${count}</span></span>`:''}</div>`; }).join('')}</div>
+  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
+  <div class="tgrid">${ICONS.map((i,ix)=>{ const on=D.text.includes(ICON_CH[ix]); return `<button class="ticon" aria-pressed="${on}" aria-label="${i.n}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk"></i>':''}</button>`; }).join('')}</div>
   <button class="btn ghost sm tdone" data-tray-close>Done</button></div>`;
 }
 function dots(list,cur,attr,dis){
@@ -6840,9 +6837,10 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-sample-logo')){ setLogo(sampleLogo(),'sample-logo.svg'); return; }
 });
 function toggleTrayIcon(k){
-  const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)];
-  if([...D.text].length>=MAX_CHARS) return toast('Up to '+MAX_CHARS+' characters');
-  D.text+=ch;
+  const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)]; const idx=D.text.lastIndexOf(ch);
+  if(idx>=0) D.text=D.text.slice(0,idx)+D.text.slice(idx+1);
+  else if([...D.text].length<MAX_CHARS) D.text+=ch;
+  else return toast('Up to '+MAX_CHARS+' characters');
   renderSheet(); textChanged(); const b=document.querySelector('[data-tic="'+k+'"]'); if(b) b.focus();
 }
 function removeTrayIcon(k){
