@@ -1209,20 +1209,29 @@ body.proto-d .mx.tray-full .rail,
 body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
 
 
-/* Static below-fold PDP details (desktop) — mirrors Away buy-box continuation beside gallery */
-.pdp-more{display:none;margin-top:40px;padding-top:8px;pointer-events:none;user-select:none;-webkit-user-select:none}
+
+
+
+/* Below-fold PDP band — white section under the gray hero (Figma) */
+.pdp-below{display:none;background:#fff;color:var(--ink);pointer-events:none;user-select:none;-webkit-user-select:none}
 @media (min-width:821px){
-  .pdp-more{display:block}
+  .pdp-below{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(420px,1fr);gap:0;align-items:start;width:100%;box-sizing:border-box}
 }
-.pdp-more-h{font-size:22px;font-weight:600;line-height:1.3;margin:0 0 28px;letter-spacing:-.015em;color:var(--ink)}
-.pdp-benefits{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;margin:0 0 36px;list-style:none;padding:0}
-.pdp-benefit{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--ink)}
-.pdp-benefit svg{width:28px;height:28px;flex:none}
-.pdp-acc{border-top:1px solid var(--line)}
-.pdp-acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;color:var(--ink)}
-.pdp-acc-row .plus{font-size:22px;font-weight:300;line-height:1;color:var(--ink)}
-.pdp-more-links{display:flex;flex-wrap:wrap;gap:16px 28px;margin:28px 0 0;padding:0;list-style:none;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.pdp-more-links span{text-decoration:underline;text-underline-offset:3px}
+.pdp-below-gal{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:28px 28px 56px 28px;box-sizing:border-box}
+.pdp-below-gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eceae8}
+.pdp-below-copy{padding:36px 56px 64px 40px;max-width:560px;box-sizing:border-box}
+.pdp-below-h{font-size:26px;font-weight:600;line-height:1.28;margin:0 0 28px;letter-spacing:-.02em}
+.pdp-new{background:#f3f1ef;border-radius:10px;padding:22px 22px 18px;margin:0 0 32px}
+.pdp-new-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px;color:var(--ink)}
+.pdp-new-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pdp-new-list li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;line-height:1.3}
+.pdp-new-list svg{width:26px;height:26px;flex:none}
+.pdp-below-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin:0 0 36px;padding:0;list-style:none;text-align:center}
+.pdp-below-icons li{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;line-height:1.3;color:var(--ink)}
+.pdp-below-icons svg{width:32px;height:32px}
+.pdp-below-acc{border-top:1px solid var(--line)}
+.pdp-below-acc .pdp-acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+.pdp-below-acc .plus{font-size:22px;font-weight:300;line-height:1}
 
 </style>
 </head>
@@ -1273,30 +1282,45 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
       <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
     <ul class="deliv"><li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13v11H3zM16 12h5l3 3v4h-8"/><circle cx="8" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span>Delivered as soon as <b>Dec 1</b></span></li><li><i class="gdot"></i><span>Get it same-day from <u><b>NYC: Noho</b></u></span></li></ul>
-    
-    <div class="pdp-more" aria-hidden="true">
-      <h2 class="pdp-more-h">The Bigger Carry-On is our best-selling suitcase, designed by travelers for travelers and built for pushing plans a little further.</h2>
-      <ul class="pdp-benefits">
-        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h22"/><path d="M6 14l3-3h4l2-5h2l-1 5h4l3 3"/><path d="M8 14l-2 6h2l2-3h8l2 3h2l-2-6"/></svg><span>Fits overhead on most major US airlines</span></li>
-        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10V8.5A5 5 0 0 1 19 8.5V10"/><path d="M7 10h14l-1.2 12.5a2 2 0 0 1-2 1.8H10.2a2 2 0 0 1-2-1.8L7 10z"/><path d="M11 14v4M17 14v4"/></svg><span>6-9 outfits</span></li>
-        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="16" height="12" rx="2"/><path d="M10 12V9a4 4 0 0 1 8 0v3"/><circle cx="14" cy="18" r="1.6"/></svg><span>TSA combination lock</span></li>
-        <li class="pdp-benefit"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="5" width="12" height="16" rx="1.5"/><path d="M11 21v2M17 21v2"/><rect x="5" y="9" width="12" height="16" rx="1.5" opacity=".55"/></svg><span>Nests in checked luggage</span></li>
-      </ul>
-      <div class="pdp-acc">
-        <div class="pdp-acc-row"><span>Description</span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="pdp-acc-row"><span>Features</span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="pdp-acc-row"><span>Size</span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="pdp-acc-row"><span>Warranty</span><span class="plus" aria-hidden="true">+</span></div>
-      </div>
-      <ul class="pdp-more-links">
-        <li><span>Airline compatibility</span></li>
-        <li><span>What it fits ↓</span></li>
-        <li><span>Features you'll love ↓</span></li>
-      </ul>
-    </div>
-<p class="proto-note">Prototype D — desktop in-PDP buy-box personalization. No mobile layout. Desktop only. Prices, ratings, delivery dates and shipping copy are placeholders.</p>
+    <p class="proto-note">Prototype D — desktop in-PDP buy-box personalization. No mobile layout. Desktop only. Prices, ratings, delivery dates and shipping copy are placeholders.</p>
   </section>
 </main>
+
+<section class="pdp-below" aria-hidden="true">
+  <div class="pdp-below-gal">
+    <img src="pdp-below/1.jpg" alt="">
+    <img src="pdp-below/2.jpg" alt="">
+    <img src="pdp-below/3.jpg" alt="">
+    <img src="pdp-below/4.jpg" alt="">
+    <img src="pdp-below/5.jpg" alt="">
+    <img src="pdp-below/6.jpg" alt="">
+  </div>
+  <div class="pdp-below-copy">
+    <h2 class="pdp-below-h">The Bigger Carry-On is our best-selling suitcase, recently upgraded for pushing plans a little further.</h2>
+    <div class="pdp-new">
+      <p class="pdp-new-label">New features</p>
+      <ul class="pdp-new-list">
+        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19" r="3.2"/><circle cx="19" cy="19" r="3.2"/><path d="M6 19h-2V9h20v10h-2"/><path d="M12 9V6h4v3"/></svg><span>StopLock Wheel Brakes™</span></li>
+        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v16"/><path d="M10 9h8"/><path d="M11 21h6"/><rect x="12.5" y="4" width="3" height="4" rx="1"/></svg><span>Continuous stop trolley</span></li>
+        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="7"/><circle cx="14" cy="14" r="2.5"/><path d="M14 7v2.5M14 18.5V21M7 14h2.5M18.5 14H21"/></svg><span>WhisperGlide Wheels</span></li>
+        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M7 12h14v3.5a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12z"/><path d="M11 17.5V21M17 17.5V21"/></svg><span>Handsfree Hideaway Hooks</span></li>
+      </ul>
+    </div>
+    <ul class="pdp-below-icons">
+      <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h14v12H7z"/><path d="M11 8V6h6v2"/><path d="M9 14h10"/></svg><span>Zipper expansion</span></li>
+      <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12v14H8z"/><path d="M11 20v2M17 20v2"/><path d="M10 11h8M10 15h8"/></svg><span>Durable, lightweight shell</span></li>
+      <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="16" height="14" rx="1.5"/><path d="M10 11h8M10 15h8M10 19h5"/></svg><span>Interior compression</span></li>
+      <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="16" height="13" rx="1.5"/><path d="M10 8V6h8v2"/><path d="M14 12v5M11.5 14.5h5"/></svg><span>4-7 days</span></li>
+    </ul>
+    <div class="pdp-below-acc">
+      <div class="pdp-acc-row"><span>Description</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="pdp-acc-row"><span>Features</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="pdp-acc-row"><span>Size</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="pdp-acc-row"><span>Warranty</span><span class="plus" aria-hidden="true">+</span></div>
+    </div>
+  </div>
+</section>
+
 
 <div class="ovl" id="ovl">
   <div class="scrim" data-act="close"></div>
