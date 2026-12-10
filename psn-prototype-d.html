@@ -981,10 +981,6 @@ body.perso-open .gallery .float-nav{
 body.perso-open .info-bot::after{
   content:"";display:block;height:var(--perso-scroll-pad, 75vh);pointer-events:none;
 }
-/* Tray sticks at same viewport top as customize nav (header 56 + nav 24) */
-body.perso-open #buyFlyoutHost{
-  position:sticky;top:80px;z-index:3;scroll-margin-top:80px;
-}
 body.perso-open #pdpSuit,body.perso-open #pdpSuit canvas{pointer-events:auto!important;cursor:grab!important}
 body.perso-open #pdpSuit:active,body.perso-open #pdpSuit canvas:active{cursor:grabbing!important}
 body.perso-open .gallery .rot-hint{opacity:1}
@@ -1024,7 +1020,10 @@ body.proto-d #buyFlyoutHost{
   display:none;position:relative;width:100%;max-width:100%;
   min-height:0;margin:16px 0 8px;box-sizing:border-box;
 }
-body.perso-open #buyFlyoutHost{display:block;min-height:0;padding-top:0}
+body.perso-open #buyFlyoutHost{
+  display:block;min-height:0;padding-top:0;margin-top:0;
+  position:sticky;top:80px;z-index:3;scroll-margin-top:80px;
+}
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
