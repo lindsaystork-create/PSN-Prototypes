@@ -917,17 +917,23 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 .pdp-below-gal img{width:100%;aspect-ratio:408/342;object-fit:cover;display:block;background:#eceae8}
 .pdp-below-copy{padding:36px 56px 64px 40px;max-width:560px;box-sizing:border-box}
 .pdp-below-h{font-size:26px;font-weight:600;line-height:1.28;margin:0 0 28px;letter-spacing:-.02em}
-.pdp-new{background:#f3f1ef;border-radius:10px;padding:22px 22px 18px;margin:0 0 32px}
-.pdp-new-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px;color:var(--ink)}
-.pdp-new-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.pdp-new-list li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;line-height:1.3}
-.pdp-new-list svg{width:26px;height:26px;flex:none}
 .pdp-below-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin:0 0 36px;padding:0;list-style:none;text-align:center}
 .pdp-below-icons li{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;line-height:1.3;color:var(--ink)}
 .pdp-below-icons svg{width:32px;height:32px}
 .pdp-below-acc{border-top:1px solid var(--line)}
-.pdp-below-acc .pdp-acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+.pdp-below-acc .pdp-acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;font-size:16px;font-weight:500}
+.pdp-below-acc .pdp-acc-item{border-bottom:1px solid var(--line)}
 .pdp-below-acc .plus{font-size:22px;font-weight:300;line-height:1}
+.pdp-acc-body{display:none;padding:0 0 18px;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.pdp-acc-item.open .pdp-acc-body{display:block}
+.pdp-acc-body p{margin:0 0 12px}
+.pdp-acc-body p:last-child{margin-bottom:0}
+.pdp-acc-body ul{margin:0 0 12px;padding:0 0 0 1.15em}
+.pdp-acc-body li{margin:0 0 6px}
+.pdp-acc-body .pdp-size{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.pdp-acc-body .pdp-size li{display:flex;justify-content:space-between;gap:16px;margin:0;font-size:14px;color:var(--ink)}
+.pdp-acc-body .pdp-size span{color:var(--ink-2)}
+.pdp-acc-body .pdp-size b{font-weight:500;text-align:right}
 
 </style>
 </head>
@@ -980,26 +986,60 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
   </div>
   <div class="pdp-below-copy">
     <h2 class="pdp-below-h">The Bigger Carry-On is our best-selling suitcase, recently upgraded for pushing plans a little further.</h2>
-    <div class="pdp-new">
-      <p class="pdp-new-label">New features</p>
-      <ul class="pdp-new-list">
-        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19" r="3.2"/><circle cx="19" cy="19" r="3.2"/><path d="M6 19h-2V9h20v10h-2"/><path d="M12 9V6h4v3"/></svg><span>StopLock Wheel Brakes™</span></li>
-        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v16"/><path d="M10 9h8"/><path d="M11 21h6"/><rect x="12.5" y="4" width="3" height="4" rx="1"/></svg><span>Continuous stop trolley</span></li>
-        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="7"/><circle cx="14" cy="14" r="2.5"/><path d="M14 7v2.5M14 18.5V21M7 14h2.5M18.5 14H21"/></svg><span>WhisperGlide Wheels</span></li>
-        <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M7 12h14v3.5a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12z"/><path d="M11 17.5V21M17 17.5V21"/></svg><span>Handsfree Hideaway Hooks</span></li>
-      </ul>
-    </div>
     <ul class="pdp-below-icons">
       <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h14v12H7z"/><path d="M11 8V6h6v2"/><path d="M9 14h10"/></svg><span>Zipper expansion</span></li>
       <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12v14H8z"/><path d="M11 20v2M17 20v2"/><path d="M10 11h8M10 15h8"/></svg><span>Durable, lightweight shell</span></li>
       <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="16" height="14" rx="1.5"/><path d="M10 11h8M10 15h8M10 19h5"/></svg><span>Interior compression</span></li>
       <li><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="16" height="13" rx="1.5"/><path d="M10 8V6h8v2"/><path d="M14 12v5M11.5 14.5h5"/></svg><span>4-7 days</span></li>
     </ul>
-    <div class="pdp-below-acc">
-      <div class="pdp-acc-row"><span>Description</span><span class="plus" aria-hidden="true">+</span></div>
-      <div class="pdp-acc-row"><span>Features</span><span class="plus" aria-hidden="true">+</span></div>
-      <div class="pdp-acc-row"><span>Size</span><span class="plus" aria-hidden="true">+</span></div>
-      <div class="pdp-acc-row"><span>Warranty</span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="pdp-below-acc">
+      <div class="pdp-acc-item open">
+        <div class="pdp-acc-row"><span>Description</span><span class="plus" aria-hidden="true">−</span></div>
+        <div class="pdp-acc-body">
+          <p>Meet our award-winning Classic suitcases—designed by travelers, for travelers. The Bigger Carry-On is our best-selling, standard size Carry-On, designed to maximize packing space and sized to fit in the overhead bin of most major US airlines. It features a lightweight, durable hard shell that's been rigorously tested and a signature interior compression system that helps you pack, organize and protect more. Details like an easy-grip top handle, additional underside grab handle, and smooth-gliding wheels make it easier than ever to maneuver and lift your suitcase. Better travel starts here.</p>
+          <p>Prefer a smaller size? Try The Carry-On, sized to fit in all overhead bins.</p>
+        </div>
+      </div>
+      <div class="pdp-acc-item open">
+        <div class="pdp-acc-row"><span>Features</span><span class="plus" aria-hidden="true">−</span></div>
+        <div class="pdp-acc-body">
+          <ul>
+            <li>Durable, lightweight 100% polycarbonate shell</li>
+            <li>Premium 360° smooth-gliding wheels for better maneuverability</li>
+            <li>High-grade, quick-release trolley handle with 2 adjustable height settings</li>
+            <li>Ergonomic, reverse coil zippers for easy access and extra security</li>
+            <li>TSA-approved combination lock</li>
+            <li>Double-buckle compression pad to help you pack more in</li>
+            <li>Best-in-class interior organization (three mesh pockets, plus one hanging pocket)</li>
+            <li>Additional underside grab handle for easy lifting</li>
+            <li>Water repellent polyester laundry bag with a drawstring closure</li>
+            <li>Includes a black luggage tag, crafted from 50% recycled leather</li>
+            <li>Meets carry-on requirements for most major US airlines</li>
+            <li>Nests inside The Medium, The Large, and The Trunk</li>
+          </ul>
+          <p>Our Classic suitcases are shipped in exterior packaging that is 100% recyclable.</p>
+        </div>
+      </div>
+      <div class="pdp-acc-item open">
+        <div class="pdp-acc-row"><span>Size</span><span class="plus" aria-hidden="true">−</span></div>
+        <div class="pdp-acc-body">
+          <ul class="pdp-size">
+            <li><span>Exterior measurements</span><b>23" × 15.4" × 9.4"</b></li>
+            <li><span>Interior measurements</span><b>20.9" × 15" × 7.9"</b></li>
+            <li><span>Weight</span><b>7.9 lbs</b></li>
+            <li><span>Capacity</span><b>49 L</b></li>
+          </ul>
+          <p>Measurements include handles and wheels.</p>
+        </div>
+      </div>
+      <div class="pdp-acc-item open">
+        <div class="pdp-acc-row"><span>Warranty</span><span class="plus" aria-hidden="true">−</span></div>
+        <div class="pdp-acc-body">
+          <p>We offer free returns and exchanges on unused items within 100 days.</p>
+          <p>Every suitcase comes with Away LifetimeCare™ Coverage, which includes repair support for the life of your suitcase and covers functional damage from manufacturing defects or unexpected rough travel. For the first five years, repairs are complimentary. If we're unable to repair covered damage, we'll provide up to one replacement within that period. After five years, repair support continues, and round trip shipping stays on us.</p>
+          <p>For extended support, you can add LifetimeCare™ Pro at checkout to receive 10 years of complimentary repairs and up to two replacements within that same period.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
