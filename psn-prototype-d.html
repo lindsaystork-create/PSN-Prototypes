@@ -6198,24 +6198,24 @@ function posHL(){
 function alignBuyBoxToFloatNav(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
-  // Align the customization tray panel itself to the nav top
-  const tray=document.getElementById('buyFlyoutHost') || document.querySelector('#buyFlyoutHost .sheet, .dock .sheet');
-  if(!nav||!tray || tray.offsetParent===null) return;
-  // Clear any leftover inline positioning — CSS handles pinned top while open
+  const tray=document.getElementById('buyFlyoutHost');
+  if(!nav||!tray || getComputedStyle(tray).display==='none') return;
   resetFloatNavPos();
+  // Instant precise align after layout — tray top == customize nav top
   const run=()=>{
     if(!ui.open) return;
     const navTop=nav.getBoundingClientRect().top;
     const trayTop=tray.getBoundingClientRect().top;
     const delta=trayTop-navTop;
     if(Math.abs(delta)>1){
-      window.scrollTo({top:window.scrollY+delta, left:0, behavior:'smooth'});
+      window.scrollTo({top:Math.max(0, window.scrollY+delta), left:0, behavior:'auto'});
     }
   };
-  // Wait for open layout (nav top pin + tray mount) then align
-  requestAnimationFrame(()=>requestAnimationFrame(run));
-  setTimeout(run, 80);
-  setTimeout(run, 220);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    run();
+    // Second pass after sticky/header reflow
+    requestAnimationFrame(run);
+  }));
 }
 function resetFloatNavPos(){
   const nav=document.getElementById('floatNav');
