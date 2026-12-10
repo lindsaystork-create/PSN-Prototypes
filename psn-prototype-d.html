@@ -6122,6 +6122,7 @@ function closeModal(){
   }
   ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null;
   ui.persoSnap=null; ui.confirmedPerso=false;
+  resetFloatNavPos();
   document.body.classList.remove('insp-open','perso-open','perso-interior');
   const vbox=document.getElementById('vbox'); if(vbox) vbox.classList.remove('interior-open');
   $('#ovl').classList.remove('open'); document.body.style.overflow='';
@@ -6164,18 +6165,31 @@ function posHL(){
 function alignBuyBoxToFloatNav(){
   if(!document.body.classList.contains('proto-d') || !ui.open) return;
   const nav=document.getElementById('floatNav');
-  // Align the buy-box column (swatches + tray) with the floating nav top
   const box=document.querySelector('.info-bot');
-  if(!nav||!box) return;
+  const gal=document.querySelector('.gallery');
+  if(!nav||!box||!gal) return;
   const navTop=nav.getBoundingClientRect().top;
   const boxTop=box.getBoundingClientRect().top;
   const delta=boxTop-navTop;
-  if(Math.abs(delta)>1){
+  if(delta>2){
+    // Buy box is below nav — scroll it up into alignment
     window.scrollBy({top:delta, left:0, behavior:'smooth'});
+    nav.style.top=''; nav.style.transform='';
+  } else {
+    // Pin nav top to buy-box top (within the sticky gallery)
+    const galTop=gal.getBoundingClientRect().top;
+    const y=Math.max(12, boxTop-galTop);
+    nav.style.top=y+'px';
+    nav.style.transform='none';
   }
 }
+function resetFloatNavPos(){
+  const nav=document.getElementById('floatNav');
+  if(!nav) return;
+  nav.style.top=''; nav.style.transform='';
+}
 window.addEventListener('resize',()=>{ const h=$('#railHL'); if(h) h._placed=false; posHL(); syncBuyBoxFlyout(); });
-window.addEventListener('scroll',()=>syncBuyBoxFlyout(), {passive:true});
+window.addEventListener('scroll',()=>{ syncBuyBoxFlyout(); if(ui.open) alignBuyBoxToFloatNav(); }, {passive:true});
 
 function ensureBuyFlyoutMount(){
   if(!document.body.classList.contains('proto-d')) return;
