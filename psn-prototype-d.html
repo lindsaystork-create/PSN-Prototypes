@@ -7045,7 +7045,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   if(document.body.classList.contains('print-open')){
     if(e.target.id==='printPg'){ closePrintModal(); return; }
-    if(e.target.closest&&e.target.closest('[data-print-sheet]')){ /* keep open */ }
   }
   const px=e.target.closest&&e.target.closest('[data-pin-x]');
   if(px&&ui.open&&ui.step==='place'){ e.stopPropagation(); S.placements=S.placements.filter(p=>p.pos!==px.dataset.pinX); render(); return toast('Personalization removed'); }
@@ -7073,6 +7072,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
   if(t.dataset.act==='inspire') return openInspire();
   if(t.dataset.act==='insp-close'){ ui.insp=false; return render(); }
+  if(t.dataset.act==='print-open') return openPrintModal();
+  if(t.dataset.act==='print-close') return closePrintModal();
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(!ui.open) return;
   const a=t.dataset.act;
@@ -7089,8 +7090,6 @@ document.addEventListener('click',e=>{
   }
   if(a==='rv-close') return closeReview();
   if(a==='college-toggle'){ ui.college=!ui.college; if(ui.college && D.type==='logo' && !D.logo){ /* keep upload empty */ } return renderSheet(); }
-  if(a==='print-open') return openPrintModal();
-  if(a==='print-close') return closePrintModal();
   if(a==='logo-examples') return openLogoExamples();
   if(t.dataset.logoEx!==undefined){
     const c=LOGO_EXAMPLES[+t.dataset.logoEx];
