@@ -1017,6 +1017,24 @@ body.perso-open #buyFlyoutHost{
   display:block;min-height:0;padding-top:0;margin-top:0;
   position:relative;z-index:3;
 }
+/* proto-d-tray-width-lock */
+body.proto-d #buyFlyoutHost,
+body.proto-d #buyFlyoutHost .dock,
+body.proto-d #buyFlyoutHost .sheet,
+body.proto-d #buyFlyoutHost .sh-tray,
+body.proto-d #buyFlyoutHost #shBody,
+body.proto-d #buyFlyoutHost .sh-bar{
+  min-width:0!important;
+  max-width:100%!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+body.proto-d #buyFlyoutHost .row-scroll,
+body.proto-d #buyFlyoutHost .car{
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
 body.proto-d .dock,
 body.proto-d #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
