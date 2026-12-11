@@ -130,9 +130,9 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .upload-file span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 .upload-file .rm{width:22px;height:22px;border-radius:50%;background:#f0eeec;display:grid;place-items:center;font-size:14px;flex:none}
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.place{border:1px solid var(--line);border-radius:6px;padding:6px 6px 8px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:0}
+.place{border:1px solid var(--line);border-radius:6px;padding:5px 5px 6px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:4px;min-width:0}
 .place[aria-checked="true"]{border-color:var(--ink);border-width:2px;padding:5px 5px 7px}
-.place .thumb{height:44px;aspect-ratio:auto;background:#eceae7;border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.place .thumb{height:32px;aspect-ratio:auto;background:#eceae7;border-radius:4px;display:grid;place-items:center;overflow:hidden}
 .place .thumb svg,.place .thumb img{width:auto;height:78%;max-width:70%;object-fit:contain}
 .place .nm{font-size:12px;line-height:1.25;color:var(--ink)}
 .place .nm b{display:block;font-weight:500;margin-top:2px}
@@ -4688,7 +4688,6 @@ function logoLocalCenter(){
   applyAnchors();
   const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
   const sz=logoWorldSize();
-  // match setMarks: left edge + half width, mid y
   let aspect=1;
   const im=$('#logoImg');
   if(im && im.naturalWidth && im.naturalHeight) aspect=im.naturalWidth/im.naturalHeight;
@@ -4696,9 +4695,46 @@ function logoLocalCenter(){
   if(aspect>w/h) h=w/aspect; else w=h*aspect;
   const x=a.left!=null ? a.left + w/2 : (a.x||0);
   const y=a.y;
-  // Mini Crossbody front face sits near z≈0.078
   const z=a.side===-1 ? -0.078 : 0.078;
   return {x,y,z,w,h,side:a.side||1};
+}
+
+/** Screen-space bounds from the live 3D mark mesh (rotates with the model). */
+function projectMarkHud(v, host, stage){
+  const g=v.root && v.root.children && v.root.children[1];
+  const mark=g && g.children && g.children[0];
+  if(!mark || !mark.geometry) return null;
+  if(!mark.geometry.boundingBox) mark.geometry.computeBoundingBox();
+  const bb=mark.geometry.boundingBox;
+  if(!bb) return null;
+  mark.updateWorldMatrix(true, true);
+  v.root.updateMatrixWorld(true);
+  // Mark verts are authored in root-local (yaw=0) space; project those local corners.
+  // When root yaws, project() applies root.matrixWorld so the HUD tracks the bag.
+  const corners=[
+    [bb.min.x,bb.min.y,bb.min.z],[bb.min.x,bb.min.y,bb.max.z],
+    [bb.min.x,bb.max.y,bb.min.z],[bb.min.x,bb.max.y,bb.max.z],
+    [bb.max.x,bb.min.y,bb.min.z],[bb.max.x,bb.min.y,bb.max.z],
+    [bb.max.x,bb.max.y,bb.min.z],[bb.max.x,bb.max.y,bb.max.z]
+  ];
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,n=0;
+  for(const [x,y,z] of corners){
+    const p=v.project(x,y,z);
+    if(p.z>=1) continue;
+    minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
+    minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
+    n++;
+  }
+  if(!n || !isFinite(minX)) return null;
+  const hr=host.getBoundingClientRect();
+  const sr=stage.getBoundingClientRect();
+  const ox=hr.left-sr.left, oy=hr.top-sr.top;
+  return {
+    left:(minX+maxX)/2 + ox,
+    top:(minY+maxY)/2 + oy,
+    width:Math.max(40, (maxX-minX)*1.2),
+    height:Math.max(28, (maxY-minY)*1.2)
+  };
 }
 
 function syncLogoHud(){
@@ -4724,27 +4760,31 @@ function syncLogoHud(){
   }
   try{
     const c=logoLocalCenter();
-    // project() returns pixel coords in the viewer element, and follows root yaw
-    const p=v.project(c.x, c.y, c.z);
-    const hr=host.getBoundingClientRect();
-    const sr=stage.getBoundingClientRect();
-    const left=p.x + (hr.left - sr.left);
-    const top=p.y + (hr.top - sr.top);
-    // Hide selection chrome when placement face is away from camera
     const frontFacing = typeof v.isFront==='function' ? v.isFront() : true;
     const faceOk = c.side===-1 ? !frontFacing : frontFacing;
-    const onScreen = p.z<1 && left>-80 && top>-80 && left<hr.width+80 && top<hr.height+80;
-    const show = faceOk && onScreen;
-    frame.style.visibility = show ? 'visible' : 'hidden';
-    if(!show) return;
-    const pxW=Math.max(48, Math.min(140, (c.w/0.28) * hr.width * 0.95));
-    const aspect=(item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1);
-    const pxH=Math.max(28, pxW/aspect);
-    frame.style.left=left+'px';
-    frame.style.top=top+'px';
-    frame.style.width=pxW+'px';
-    frame.style.height=pxH+'px';
-    frame.style.transform='translate(-50%,-50%)';
+    const hud=projectMarkHud(v, host, stage);
+    if(!hud || !faceOk){
+      // fallback project of anchor while mark is loading
+      const p=v.project(c.x, c.y, c.z);
+      const hr=host.getBoundingClientRect();
+      const sr=stage.getBoundingClientRect();
+      if(!faceOk || p.z>=1){ frame.style.visibility='hidden'; return; }
+      frame.style.visibility='visible';
+      frame.style.left=(p.x + hr.left - sr.left)+'px';
+      frame.style.top=(p.y + hr.top - sr.top)+'px';
+      const pxW=Math.max(48, Math.min(140, (c.w/0.28) * hr.width * 0.95));
+      const aspect=(item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1);
+      frame.style.width=pxW+'px';
+      frame.style.height=Math.max(28, pxW/aspect)+'px';
+      frame.style.transform='translate(-50%,-50%)';
+    } else {
+      frame.style.visibility='visible';
+      frame.style.left=hud.left+'px';
+      frame.style.top=hud.top+'px';
+      frame.style.width=hud.width+'px';
+      frame.style.height=hud.height+'px';
+      frame.style.transform='translate(-50%,-50%)';
+    }
     item.style.width='100%';
     item.style.left='50%';
     item.style.top='50%';
