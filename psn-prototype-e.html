@@ -145,6 +145,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-form-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 10px}
 .b2b-form-hd h2{font-size:28px;font-weight:500;letter-spacing:-.015em}
 .b2b-x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:var(--ink);flex:none}
+.b2b-x-float{display:none}
 .b2b-lead{font-size:14px;color:var(--ink-2);line-height:1.45;margin:0 0 22px;max-width:46ch}
 .field{margin:0 0 22px}
 .field .lab{display:block;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
@@ -256,9 +257,18 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     width:44px;height:5px;border-radius:3px;background:#cfcfcf;display:block;
   }
   .b2b-form-scroll{padding:8px 18px 20px;overflow-x:hidden}
-  .b2b-form-hd{padding-right:48px}
+  .b2b-form-hd{padding-right:0}
   .b2b-form-hd h2{font-size:22px}
-  .b2b-form-hd .b2b-x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .b2b-form-hd .b2b-x{display:none}
+  .b2b-x-float{
+    display:grid;
+    position:absolute;
+    top:calc(10px + env(safe-area-inset-top));
+    right:12px;
+    z-index:70;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+  }
   .place{width:calc((100% - 16px) / 3);max-width:110px}
   .b2b-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
   .preview-toggle{bottom:calc(var(--tray-h,58vh) + 12px)}
@@ -362,6 +372,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
 
 <div class="b2b-scrim" data-act="close"></div>
 <div class="b2b" id="b2b" aria-hidden="true" role="dialog" aria-label="Add your design">
+  <button class="b2b-x b2b-x-float" type="button" data-act="close" aria-label="Close">×</button>
   <aside class="b2b-prev">
     <div class="b2b-prev-hd">The Mini Crossbody <b id="flyPrice">$45</b></div>
     <div class="b2b-stage">
