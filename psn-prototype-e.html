@@ -116,8 +116,8 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
   .preview-toggle{left:50%;bottom:14px;transform:translateX(-50%);height:38px;padding:0 16px;font-size:13px}
 }
 /* Overall placement bounding guide (soft blue dotted) */
-.bound-guide{position:absolute;z-index:2;border:1.5px dotted rgba(47,107,255,.55);background:transparent;pointer-events:none;visibility:hidden;box-sizing:border-box;transform:translate(-50%,-50%)}
-.bound-guide.on{visibility:visible}
+.bound-guide{position:absolute;z-index:2;border:1.5px dotted rgba(47,107,255,.55);background:transparent;pointer-events:none;visibility:hidden;box-sizing:border-box;transform:translate(-50%,-50%);touch-action:none}
+.bound-guide.on{visibility:visible;pointer-events:auto;cursor:grab}
 /* Transform box flush to uploaded image */
 .logo-frame{position:absolute;z-index:3;border:1px solid rgba(47,107,255,.55);background:transparent;display:block;touch-action:none;overflow:visible;box-sizing:border-box}
 .logo-frame.has-logo{border:1px solid rgba(47,107,255,.7);background:transparent;box-shadow:none}
@@ -132,7 +132,21 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .logo-item{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;transform:none;max-width:none;max-height:none;cursor:grab;user-select:none}
 .logo-item:active{cursor:grabbing}
 .logo-item img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;-webkit-user-drag:none;opacity:0}
-.logo-item .h{position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid rgba(47,107,255,.85);border-radius:1px;z-index:2;box-sizing:border-box}
+.logo-frame.interactive,.logo-item{touch-action:none}
+.logo-item .h{position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid rgba(47,107,255,.85);border-radius:1px;z-index:2;box-sizing:border-box;touch-action:none}
+.logo-item .h::after{content:"";position:absolute;inset:-14px}
+@media (max-width:900px){
+  .logo-item .h{width:12px;height:12px}
+  .logo-item .h.tl{left:-6px;top:-6px}
+  .logo-item .h.tr{right:-6px;top:-6px}
+  .logo-item .h.bl{left:-6px;bottom:-6px}
+  .logo-item .h.br{right:-6px;bottom:-6px}
+  .logo-item .h.tm{left:50%;top:-6px;transform:translateX(-50%)}
+  .logo-item .h.bm{left:50%;bottom:-6px;transform:translateX(-50%)}
+  .logo-item .h.ml{left:-6px;top:50%;transform:translateY(-50%)}
+  .logo-item .h.mr{right:-6px;top:50%;transform:translateY(-50%)}
+  .logo-item .h::after{inset:-16px}
+}
 .logo-item .h.tl{left:-4.5px;top:-4.5px;cursor:nwse-resize}
 .logo-item .h.tr{right:-4.5px;top:-4.5px;cursor:nesw-resize}
 .logo-item .h.bl{left:-4.5px;bottom:-4.5px;cursor:nesw-resize}
@@ -5602,67 +5616,103 @@ function captureBx(v){
   }catch(e){}
 }
 
-/* logo/text HUD drag + scale — constrained to placement bounding zone */
+/* logo HUD drag + scale — zone captures hits so 3D rotate doesn't steal them */
 (function(){
   const item=$('#logoItem');
   const frame=$('#logoFrame');
-  let mode=null, sx=0, sy=0, ox=0, oy=0, oScale=1, startDist=1, cx=0, cy=0, zonePxW=1, zonePxH=1;
+  const bound=$('#boundGuide');
+  let mode=null, sx=0, sy=0, ox=0, oy=0, oScale=1, startDist=1, cx=0, cy=0, zonePxW=1, zonePxH=1, activeEl=null;
+  function logoGuidesOn(){
+    return S.designType==='logo' && !!S.logo && S.showGuides && document.body.classList.contains('b2b-open');
+  }
   function zoneScreenSize(){
     const v=viewers.fly, host=$('#flyBag'), stage=$('.b2b-stage');
     if(v && host && stage){
       const z=projectZoneHud(v, host, stage);
       if(z && z.width>8 && z.height>8) return {w:z.width, h:z.height};
     }
-    const fr=frame.getBoundingClientRect();
-    return {w:Math.max(48, fr.width*1.4), h:Math.max(32, fr.height*1.4)};
+    const fr=(bound&&bound.classList.contains('on')?bound:frame).getBoundingClientRect();
+    return {w:Math.max(48, fr.width), h:Math.max(32, fr.height)};
   }
-  item.addEventListener('pointerdown',e=>{
-    if(!(S.designType==='logo' && S.logo)) return;
+  function pointIn(el,x,y){
+    if(!el) return false;
+    const r=el.getBoundingClientRect();
+    return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom && r.width>0 && r.height>0;
+  }
+  function inLogoZone(x,y){
+    if(!logoGuidesOn()) return false;
+    return pointIn(bound,x,y) || pointIn(frame,x,y);
+  }
+  function startDrag(e, forceMode){
+    if(!logoGuidesOn()) return false;
     clampLogoInZone();
-    const h=e.target.closest('[data-h]');
-    mode=h?h.dataset.h:'move';
-    item.setPointerCapture(e.pointerId);
+    const h=e.target && e.target.closest && e.target.closest('[data-h]');
+    mode=forceMode || (h?h.dataset.h:'move');
+    activeEl = frame || item || bound;
+    try{ (activeEl||frame).setPointerCapture(e.pointerId); }catch(_){}
     sx=e.clientX; sy=e.clientY; ox=S.logoX; oy=S.logoY; oScale=S.logoScale||1;
     const fr=frame.getBoundingClientRect();
     cx=fr.left+fr.width/2; cy=fr.top+fr.height/2;
     startDist=Math.max(12, Math.hypot(e.clientX-cx, e.clientY-cy));
     const zs=zoneScreenSize();
     zonePxW=zs.w; zonePxH=zs.h;
-    e.preventDefault(); e.stopPropagation();
-  });
-  let dragPaint=0;
-  item.addEventListener('pointermove',e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+    return true;
+  }
+  function onMove(e){
     if(!mode) return;
+    e.preventDefault();
+    e.stopPropagation();
     if(mode==='move'){
       const zone=zoneWorldSize();
-      // Map screen pixels → zone meters for 1:1 feel with the guide
       const dxM=((e.clientX-sx)/Math.max(1,zonePxW))*zone.w;
       const dyM=((e.clientY-sy)/Math.max(1,zonePxH))*zone.h;
       S.logoX=ox + dxM/LOGO_UNIT;
       S.logoY=oy + dyM/LOGO_UNIT;
     } else {
-      // Radial scale from artwork center — smooth and predictable
       const dist=Math.max(8, Math.hypot(e.clientX-cx, e.clientY-cy));
       S.logoScale=oScale * (dist/startDist);
     }
     clampLogoInZone();
     syncLogoHud();
-    if(!dragPaint){
-      dragPaint=requestAnimationFrame(()=>{
-        dragPaint=0;
+    if(!onMove._raf){
+      onMove._raf=requestAnimationFrame(()=>{
+        onMove._raf=0;
         paintMarks('fly');
       });
     }
-  });
-  const end=()=>{
+  }
+  const end=e=>{
     if(!mode) return;
-    mode=null;
+    mode=null; activeEl=null;
     clampLogoInZone();
     paintMarks('fly');
     paintMarks('pdp');
+    if(e){ e.preventDefault(); e.stopPropagation(); }
   };
-  item.addEventListener('pointerup',end);
-  item.addEventListener('pointercancel',end);
+  const onDown=e=>{
+    if(!logoGuidesOn()) return;
+    startDrag(e);
+  };
+  [item, frame, bound].forEach(el=>{
+    if(!el) return;
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  });
+  // If a touch lands on the 3D canvas but inside the placement zone, steal it for logo edit
+  const stage=$('.b2b-stage');
+  if(stage){
+    stage.addEventListener('pointerdown', e=>{
+      if(!logoGuidesOn() || mode) return;
+      if(e.target && e.target.closest && e.target.closest('#logoFrame, #logoItem, #boundGuide, .logo-item .h')) return;
+      if(!inLogoZone(e.clientX, e.clientY)) return;
+      startDrag(e, 'move');
+    }, true);
+  }
 })();
 
 document.addEventListener('click',e=>{
