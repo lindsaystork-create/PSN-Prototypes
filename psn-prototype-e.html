@@ -49,6 +49,7 @@ svg{display:block}
 .price{font-size:22px;font-weight:500;margin-bottom:4px}
 .pay{font-size:13px;color:var(--ink-2);margin-bottom:22px}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 20px}
+.b2b-form .swatches{margin:0}
 .sw{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.15);position:relative}
 .sw[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
 .qty-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
@@ -290,6 +291,11 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
         <button class="b2b-x" type="button" data-act="close" aria-label="Close">×</button>
       </div>
       <p class="b2b-lead">Please fill out the personalization details below. We'll send you a proof before the order is finalized.</p>
+
+      <div class="field">
+        <span class="lab">Color:<span id="flyColorName"> Tango Red</span></span>
+        <div class="swatches" id="flySwatches" role="radiogroup" aria-label="Bag color"></div>
+      </div>
 
       <div class="field">
         <span class="lab">Upload image <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3)">(JPG, PNG, SVG)</span></span>
@@ -4914,9 +4920,16 @@ function renderPDP(){
 
 function renderFly(){
   const pl=placeOf(S.place);
+  const c=colorOf(S.color);
   $('#flyPrice').textContent=money(BASE);
   if(document.activeElement!==$('#flyQty')) $('#flyQty').value=String(S.qty);
-  $('#placeLabel').textContent=' '+pl.n;
+    const flyColorName=$('#flyColorName');
+  if(flyColorName) flyColorName.textContent=' '+c.n;
+  const flySwatches=$('#flySwatches');
+  if(flySwatches){
+    flySwatches.innerHTML=COLORS.map(x=>`<button class="sw" role="radio" aria-checked="${x.k===S.color}" aria-label="${x.n}" data-color="${x.k}" style="background:${x.h}"></button>`).join('');
+  }
+$('#placeLabel').textContent=' '+pl.n;
   $('#placeGroup').innerHTML=PLACES.map(p=>`<button type="button" class="place" role="radio" aria-checked="${p.k===S.place}" data-place="${p.k}"><div class="thumb">${placeThumb(p)}</div><div class="nm">${p.n}</div></button>`).join('');
   $('#flyAdd').textContent='Add to cart '+money(lineTotal());
   if(S.logo){
