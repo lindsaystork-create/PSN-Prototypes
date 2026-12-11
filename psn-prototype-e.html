@@ -95,8 +95,12 @@ body.b2b-open .b2b-scrim{opacity:1;visibility:visible;pointer-events:auto;transi
 .b2b{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);background:#fff;transform:translateY(102%);visibility:hidden;transition:transform .36s cubic-bezier(.4,0,.2,1),visibility 0s linear .36s}
 body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s cubic-bezier(.4,0,.2,1),visibility 0s}
 .b2b-prev{background:var(--stage);position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.b2b-prev-hd{flex:none;padding:22px 28px 0;font-size:18px;font-weight:500}
+.b2b-prev-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 28px 0;font-size:18px;font-weight:500}
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
+.b2b-prev-hd .b2b-x{display:none}
+@media (max-width:900px){
+  .b2b-prev-hd .b2b-x{display:grid;background:rgba(255,255,255,.96);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+}
 .b2b-stage{position:relative;flex:1;min-height:0;margin:8px 0 0}
 .b2b-stage #flyBag{position:absolute;inset:0}
 .nudge-hand{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
@@ -145,7 +149,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-form-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 10px}
 .b2b-form-hd h2{font-size:28px;font-weight:500;letter-spacing:-.015em}
 .b2b-x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:var(--ink);flex:none}
-.b2b-x-float{display:none}
+
 .b2b-lead{font-size:14px;color:var(--ink-2);line-height:1.45;margin:0 0 22px;max-width:46ch}
 .field{margin:0 0 22px}
 .field .lab{display:block;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
@@ -211,7 +215,17 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     position:absolute;inset:0;
     z-index:1;
   }
-  .b2b-prev-hd{padding:14px 16px 0;font-size:15px;position:relative;z-index:2}
+  .b2b-prev-hd{
+    padding:calc(10px + env(safe-area-inset-top)) 12px 0 16px;
+    font-size:15px;
+    position:relative;
+    z-index:70;
+  }
+  .b2b-prev-hd .b2b-x{
+    width:40px;height:40px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+  }
   /* Keep the 3D canvas in the visible band above the tray */
   .b2b-stage{
     margin:0;
@@ -269,15 +283,6 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
   .b2b-form-hd{padding-right:0}
   .b2b-form-hd h2{font-size:22px}
   .b2b-form-hd .b2b-x{display:none}
-  .b2b-x-float{
-    display:grid;
-    position:absolute;
-    top:calc(10px + env(safe-area-inset-top));
-    right:12px;
-    z-index:70;
-    background:rgba(255,255,255,.94);
-    box-shadow:0 1px 4px rgba(0,0,0,.12);
-  }
   .place{width:calc((100% - 16px) / 3);max-width:110px}
   .b2b-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
   .preview-toggle{bottom:calc(var(--tray-h) + 12px)}
@@ -381,9 +386,11 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
 
 <div class="b2b-scrim" data-act="close"></div>
 <div class="b2b" id="b2b" aria-hidden="true" role="dialog" aria-label="Add your design">
-  <button class="b2b-x b2b-x-float" type="button" data-act="close" aria-label="Close">×</button>
   <aside class="b2b-prev">
-    <div class="b2b-prev-hd">The Mini Crossbody <b id="flyPrice">$45</b></div>
+    <div class="b2b-prev-hd">
+      <span>The Mini Crossbody <b id="flyPrice">$45</b></span>
+      <button class="b2b-x" type="button" data-act="close" aria-label="Close design">×</button>
+    </div>
     <div class="b2b-stage">
       <div id="flyBag" role="img" aria-label="Design preview"></div>
       <div class="nudge-hand" id="nudgeHand" aria-hidden="true" title="Drag to rotate">
