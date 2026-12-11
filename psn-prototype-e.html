@@ -4833,11 +4833,11 @@ function renderFly(){
   $('#placeGroup').innerHTML=PLACES.map(p=>`<button type="button" class="place" role="radio" aria-checked="${p.k===S.place}" data-place="${p.k}"><div class="thumb">${placeThumb(p)}</div><div class="nm">${p.n}</div></button>`).join('');
   $('#flyAdd').textContent='Add to cart '+money(lineTotal());
   if(S.logo){
-    $('#uploadEmpty').style.display='none';
+    $('#uploadDrop').style.display='none';
     $('#uploadFile').classList.add('on');
     $('#uploadName').textContent=S.logoName || 'logo';
   } else {
-    $('#uploadEmpty').style.display='';
+    $('#uploadDrop').style.display='';
     $('#uploadFile').classList.remove('on');
   }
   paintBag('fly');
