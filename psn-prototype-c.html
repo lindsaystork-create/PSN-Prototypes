@@ -515,8 +515,13 @@ body.cta-flare .cta-p::before{
 .addon-card .viz{height:42px;display:grid;place-items:center;margin-bottom:2px;border-radius:3px;overflow:hidden;background:#f6f5f4}
 .addon-card .viz svg{width:100%;height:100%;display:block}
 .addon-card .lbl{font-size:11px;font-weight:500;line-height:1.1;margin:0;padding:0}
-.addon-cubes{display:flex;gap:10px;align-items:center;padding:2px 0 2px}
+.addon-cubes{display:flex;gap:8px;align-items:stretch;padding:2px 0 2px;overflow-x:auto;scrollbar-width:none}
+.addon-cubes::-webkit-scrollbar{display:none}
 .addon-cubes .bigdot{margin:2px 0}
+.addon-cubes .addon-card{width:92px;padding:4px;border-radius:8px}
+.addon-cubes .addon-card .viz{height:auto;aspect-ratio:1;margin-bottom:4px;border-radius:6px;background:#ebebeb}
+.addon-cubes .addon-card .viz img{width:100%;height:100%;object-fit:cover;display:block}
+.addon-cubes .addon-card .lbl{font-size:11px;font-weight:500;line-height:1.2;padding:0 2px 2px}
 .tm-note{background:#f3f3f3;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:14px}
 .tm-note a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px}
 .corp-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#E5E1DF;border-radius:8px;padding:10px 12px;margin:0 0 14px;text-decoration:none;color:inherit}
