@@ -97,6 +97,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-prev{background:var(--stage);position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .b2b-prev-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 28px 0;font-size:18px;font-weight:500}
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
+.b2b-prev-title{min-width:0}
 .b2b-prev-hd .b2b-x{display:none}
 @media (max-width:900px){
   .b2b-prev-hd .b2b-x{display:grid;background:rgba(255,255,255,.96);box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -111,10 +112,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .preview-toggle{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:5;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.92);font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;white-space:nowrap}
 .preview-toggle:hover{background:#fff}
 .preview-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-@media (max-width:900px){
-  /* Centered under the product in the top preview pane */
-  .preview-toggle{left:50%;bottom:14px;transform:translateX(-50%);height:38px;padding:0 16px;font-size:13px}
-}
+
 /* Overall placement bounding guide (soft blue dotted) */
 .bound-guide{position:absolute;z-index:2;border:1.5px dotted rgba(47,107,255,.55);background:transparent;pointer-events:none;visibility:hidden;box-sizing:border-box;transform:translate(-50%,-50%);touch-action:none}
 .bound-guide.on{visibility:visible;pointer-events:auto;cursor:grab}
@@ -230,15 +228,30 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     z-index:1;
   }
   .b2b-prev-hd{
-    padding:calc(10px + env(safe-area-inset-top)) 12px 0 16px;
-    font-size:15px;
-    position:relative;
+    position:absolute;
+    left:0;right:0;top:0;
     z-index:70;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:calc(12px + env(safe-area-inset-top)) 56px 0;
+    font-size:15px;
+    pointer-events:none;
+  }
+  .b2b-prev-title{
+    text-align:center;
+    width:100%;
+    line-height:1.25;
+    pointer-events:none;
   }
   .b2b-prev-hd .b2b-x{
+    position:absolute;
+    top:calc(10px + env(safe-area-inset-top));
+    right:12px;
     width:40px;height:40px;
     background:rgba(255,255,255,.96);
     box-shadow:0 1px 4px rgba(0,0,0,.12);
+    pointer-events:auto;
   }
   /* Keep the 3D canvas in the visible band above the tray */
   .b2b-stage{
@@ -299,8 +312,17 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
   .b2b-form-hd .b2b-x{display:none}
   .place{width:calc((100% - 16px) / 3);max-width:110px}
   .b2b-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .preview-toggle{bottom:calc(var(--tray-h) + 12px)}
-  .b2b.tray-peek .preview-toggle{bottom:calc(var(--tray-h) + 12px)}
+  /* Title + guides stacked at top center; close stays top-right */
+  .preview-toggle{
+    top:calc(44px + env(safe-area-inset-top));
+    bottom:auto;
+    left:50%;
+    transform:translateX(-50%);
+    height:36px;
+    padding:0 16px;
+    font-size:13px;
+    z-index:71;
+  }
 }
 .proto-e-note{position:fixed;left:12px;bottom:12px;z-index:3;font-size:11px;color:var(--ink-3);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:6px;max-width:280px;pointer-events:none}
 </style>
@@ -402,7 +424,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
 <div class="b2b" id="b2b" aria-hidden="true" role="dialog" aria-label="Add your design">
   <aside class="b2b-prev">
     <div class="b2b-prev-hd">
-      <span>The Mini Crossbody <b id="flyPrice">$45</b></span>
+      <span class="b2b-prev-title">The Mini Crossbody <b id="flyPrice">$45</b></span>
       <button class="b2b-x" type="button" data-act="close" aria-label="Close design">×</button>
     </div>
     <div class="b2b-stage">
