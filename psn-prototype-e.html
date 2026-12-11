@@ -4665,6 +4665,23 @@ function rasterLogo(){
   });
 }
 
+function facePlacement(key){
+  const v=viewers[key]; if(!v) return;
+  try{
+    // Animate to the face that shows the selected placement
+    if(S.place==='bc'){
+      if(v.lookTo) v.lookTo(Math.PI);
+      else v.setView('back');
+    } else {
+      // Slight yaw toward the left panel so tl/bl read clearly
+      if(v.lookTo) v.lookTo(0.22);
+      else v.setView('front');
+    }
+    if(v.setPitch) v.setPitch(Math.PI*0.1);
+  }catch(e){}
+  syncLogoHud();
+}
+
 function paintMarks(key){
   const v=viewers[key]; if(!v || !v.setMarks) return;
   applyAnchors();
@@ -4672,18 +4689,13 @@ function paintMarks(key){
   const tok=++markTok[key];
   if(!S.logo){
     try{ v.setMarks([]); }catch(e){}
-    syncLogoHud();
+    facePlacement(key);
     return;
   }
   rasterLogo().then(m=>{
     if(tok!==markTok[key]) return;
     try{ v.setMarks(m?[m]:[]); }catch(e){ console.warn(e); }
-    // face camera for front/back placements
-    try{
-      if(S.place==='bc'){ v.setView('back'); }
-      else { v.setView('front'); }
-      v.setPitch(Math.PI*0.1);
-    }catch(e){}
+    facePlacement(key);
     requestAnimationFrame(()=>syncLogoHud());
   });
 }
@@ -4990,6 +5002,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.color){ S.color=t.dataset.color; renderPDP(); renderFly(); return; }
   if(t.dataset.place){
     S.place=t.dataset.place; S.logoX=0; S.logoY=0;
+    facePlacement('fly');
+    facePlacement('pdp');
     renderFly(); renderPDP();
     return;
   }
