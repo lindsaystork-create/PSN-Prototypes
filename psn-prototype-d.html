@@ -1021,6 +1021,7 @@ body.proto-d .mx-stage{display:contents!important}
 body.proto-d .mx-stage > :not(.dock){display:none!important}
 body.proto-d .p1-head,.pins,.view-toggle#rotM,.interior-toggle{display:none!important}
 body.proto-d #mV3d{display:none!important}
+body.proto-d .v3d-in{transition:none!important;transform:none!important}
 body.proto-d #mV3dIn{
   display:none!important;position:absolute;z-index:5;pointer-events:none;
   border-radius:0;background:transparent;opacity:0;
@@ -6147,38 +6148,42 @@ function syncInteriorStage(open){
   const vbox=document.getElementById('vbox');
   const host=document.getElementById('mV3dIn');
   const photo=document.getElementById('interiorPhoto');
+  const inov=document.getElementById('mOvl');
+  const gal=document.getElementById('pdpSuit');
+  const wrap=document.querySelector('.gallery');
+  const placeOverGallery=(el, grow)=>{
+    if(!el) return;
+    if(open && gal && wrap){
+      const gr=wrap.getBoundingClientRect();
+      const r=gal.getBoundingClientRect();
+      const padX=72, padY=56;
+      const g=grow||1;
+      const w=Math.max(120,(r.width-padX*2)*g), h=Math.max(120,(r.height-padY*2)*g);
+      // Top-left relative to .gallery — no translate(-50%,-50%) (that caused the slide-in)
+      const left=(r.left-gr.left)+(r.width-w)/2;
+      const top=(r.top-gr.top)+(r.height-h)/2;
+      el.style.transition='none';
+      el.style.position='absolute';
+      el.style.left=left+'px';
+      el.style.top=top+'px';
+      el.style.right='auto'; el.style.bottom='auto';
+      el.style.width=w+'px'; el.style.height=h+'px';
+      el.style.transform='none';
+    } else {
+      el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
+    }
+  };
+  // Position while still hidden, then reveal — avoids bottom-right slide
+  if(document.body.classList.contains('proto-d')){
+    if(INTERIOR_USE_PHOTO) placeOverGallery(photo, 1);
+    else { placeOverGallery(host, 1); placeOverGallery(inov, 1); }
+  }
   if(vbox) vbox.classList.toggle('interior-open', !!open);
   document.body.classList.toggle('perso-interior', !!(open && document.body.classList.contains('proto-d')));
   document.body.classList.toggle('interior-photo-mode', !!(INTERIOR_USE_PHOTO && document.body.classList.contains('proto-d')));
   if(host) host.setAttribute('aria-hidden', (open && !INTERIOR_USE_PHOTO)?'false':'true');
   if(photo) photo.setAttribute('aria-hidden', (open && INTERIOR_USE_PHOTO)?'false':'true');
-  const inov=document.getElementById('mOvl');
   if(inov) inov.setAttribute('aria-hidden', open?'false':'true');
-  const gal=document.getElementById('pdpSuit');
-  const placeOverGallery=(el, grow)=>{
-    if(!el) return;
-    if(open && gal){
-      const r=gal.getBoundingClientRect();
-      const padX=72, padY=56;
-      const g=grow||1;
-      const w=Math.max(120,(r.width-padX*2)*g), h=Math.max(120,(r.height-padY*2)*g);
-      el.style.position='absolute';
-      el.style.left=(r.left+r.width/2)+'px';
-      el.style.top=(r.top+r.height/2)+'px';
-      el.style.right='auto'; el.style.bottom='auto';
-      el.style.width=w+'px'; el.style.height=h+'px';
-      el.style.transform='translate(-50%,-50%)';
-    } else {
-      el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
-    }
-  };
-  if(document.body.classList.contains('proto-d')){
-    if(INTERIOR_USE_PHOTO) placeOverGallery(photo, 1);
-    else {
-      placeOverGallery(host, 1);
-      placeOverGallery(inov, 1);
-    }
-  }
   if(open){
     if(INTERIOR_USE_PHOTO) loadInteriorPhoto();
     else {
