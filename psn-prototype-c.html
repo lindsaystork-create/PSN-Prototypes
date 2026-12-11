@@ -982,7 +982,7 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
     <p class="pay"><span class="zi">Zero interest</span> 4 payments, or from $19.95/mo with Shop Pay</p>
   </section>
   <section class="gallery" aria-label="Product image">
-    <div class="badge">25% OFF</div>
+    
     <div id="pdpSuit" class="v3d"></div>
     <div class="view-toggle rot-hint" id="rotP" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5l3 1.7v3.6l-3 1.7-3-1.7V8.2z"/><path d="M9 8.2l3 1.7 3-1.7M12 9.9v3.6"/><path d="M4 14.5c.6 2.3 4 4 8 4s7.4-1.7 8-4"/><path d="M18.2 15.8l1.9-1.6.3 2.5"/></svg><span>Drag to rotate</span></div>
     <span class="heart" aria-hidden="true">&#9825;</span>
@@ -5379,7 +5379,7 @@ void main() {
    PROTOTYPE 2 CONFIG (placeholder values from Figma; verify)
    ========================================================= */
 document.title="Prototype C";
-const BASE_PRICE = 221, WAS_PRICE = 295;
+const BASE_PRICE = 295;
 const WHEELS_PRICE = 45, HANDLES_PRICE = 10, STICKERS_PRICE = 35, MONOGRAM_PRICE = 50;
 const POUCH_PRICE = STICKERS_PRICE;
 const PANELS_PRICE = 50, CUBES_PRICE = 50;
@@ -6017,7 +6017,7 @@ function subOf(p){
 }
 function renderPDP(){
   try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:S.pdpView}); }catch(e){ console.warn(e); }
-  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total())+' <s>'+money(WAS_PRICE)+'</s>';
+  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total());
   const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
   const colorName=$('#pdpColorName'); if(colorName) colorName.textContent = ' '+suitName();
   const sw=$('#pdpSwatches'); if(sw) sw.innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).filter(Boolean).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
