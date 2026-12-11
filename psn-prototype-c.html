@@ -78,12 +78,9 @@ body.has-perso .cta-p{display:none}
 body.has-perso .cta-row{margin-top:8px}
 body.has-perso .cta-a{flex:1 1 100%}
 body.has-perso .cta-a .btn{width:100%}
-/* proto-c-no-pdp-perso-desktop: review personalizations in-experience only on desktop */
-@media (min-width:821px){
-  #persoMount{display:none!important}
-  body.has-perso .cta-p{display:flex}
-  body.has-perso .cta-a{flex:1}
-}
+.perso-card .perso-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.perso-card .perso-head h3{margin:0}
+.perso-card .perso-head .perso-rm-all{flex:none;font-size:14px;font-weight:400;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 .printpg{display:flex;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
 body.print-open .printpg{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
 .print-sheet{width:100%;max-width:560px;max-height:min(92vh,860px);background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.18);transform:translateY(102%);transition:transform .32s cubic-bezier(.4,0,.2,1)}
@@ -5567,7 +5564,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, tagColor:null, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {printInfo:false, open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
+const ui = {printInfo:false, open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false, reachedReview:false};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -6028,10 +6025,10 @@ function renderPDP(){
 
   const m=$('#persoMount');
   const hasPerso=!!(S.placements.length || S.wheels || S.handles || S.stickers || S.panels || S.cubes || S.monogram);
-  const isDesktop=matchMedia('(min-width:821px)').matches;
-  // Desktop: do not surface "Your customizations" on PDP — review stays in the modal
-  document.body.classList.toggle('has-perso', hasPerso && !isDesktop);
-  if(!hasPerso || isDesktop){ if(m) m.innerHTML=''; return; }
+  // Show Added Personalizations on PDP once the user has reached review; hide Customize then
+  const showPerso=hasPerso && ui.reachedReview;
+  document.body.classList.toggle('has-perso', showPerso);
+  if(!showPerso){ if(m) m.innerHTML=''; return; }
   const line=(thumbHTML,title,sub,price,acts)=>`<div class="line"><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
   const lines=[];
   lines.push(line(suitIcon(suitHex(),56),'The Bigger Carry-On',suitName(),money(BASE_PRICE),''));
@@ -6045,10 +6042,10 @@ function renderPDP(){
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression packing cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`)); }
   if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="monogram">Remove</button>`));
   const canAdd=S.placements.length<POS_ORDER.length;
-  m.innerHTML=`<div class="perso-card"><h3>Your customizations</h3>${lines.join('')}
+  m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Added Personalizations</h3><button type="button" class="perso-rm-all" data-remove-all>Clear all</button></div>${lines.join('')}
     <button type="button" class="perso-print" data-act="print-open">See how it's printed</button>
-    <div class="perso-note">Ships in up to 7 days. <b>Please note, personalized items cannot be exchanged or returned.</b></div>
-    ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another customization</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
+    <div class="perso-note">${NOTICE}</div>
+    ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another placement</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
   </div>`;
 }
 
@@ -6079,7 +6076,7 @@ function closeModal(){
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
 }
 function snapFront(){ const v=viewers.m; if(v){ v.want=null; } }
-function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } else ui.hoverPos=null; ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
+function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } else ui.hoverPos=null; ui.step=step; if(step==='review') ui.reachedReview=true; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
 
 function render(){
   const mx=$('#mx');
@@ -6642,6 +6639,14 @@ document.addEventListener('click',e=>{
     S.placements=S.placements.filter(p=>p.id!==t.dataset.remove);
     if(ui.open){ if(!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } else renderPDP();
     return toast('Personalization removed');
+  }
+  if(t.dataset.removeAll!==undefined){
+    S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
+    ui.reachedReview=false;
+    closeInteriorView();
+    if(ui.open){ D=newDraft('ct'); ui.editId=null; go('edit'); }
+    else renderPDP();
+    return toast('All personalizations removed');
   }
   if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
