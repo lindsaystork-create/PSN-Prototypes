@@ -6646,7 +6646,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
   if(t.id==='cartBtn') return openCart();
-  if(t.id==='addCart'){ addToCart(snapItem()); return toast('Added to cart: '+money(total())); }
+  if(t.id==='addCart'){
+    addToCart(snapItem());
+    S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
+    renderPDP();
+    return openCart();
+  }
   if(t.dataset.cartEdit!==undefined){ return editCartItem(+t.dataset.cartEdit); }
   if(t.dataset.cartRm!==undefined){ S.cartItems.splice(+t.dataset.cartRm,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; return renderCart(); }
   if(t.dataset.act==='cart-close') return closeCart();
