@@ -6661,6 +6661,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.cartRm!==undefined){ S.cartItems.splice(+t.dataset.cartRm,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; return renderCart(); }
   if(t.dataset.act==='cart-close') return closeCart();
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
+  if(t.dataset.act==='print-open') return openPrintModal();
+  if(t.dataset.act==='print-close') return closePrintModal();
   if(!ui.open) return;
   const a=t.dataset.act;
   if(!a && ui.step==='edit' && D && t.closest('#sheet,#rail') && !t.closest('#shGrab')) faceDraft();
@@ -6677,8 +6679,6 @@ document.addEventListener('click',e=>{
   if(a==='rv-close') return closeReview();
   if(a==='insp-close'){ ui.insp=false; return render(); }
   if(a==='college-toggle'){ ui.college=!ui.college; if(ui.college && D.type==='logo' && !D.logo){ /* keep upload empty */ } return renderSheet(); }
-  if(a==='print-open') return openPrintModal();
-  if(a==='print-close') return closePrintModal();
   if(a==='inspire') return openInspire();
   if(a==='logo-examples') return openLogoExamples();
   if(t.dataset.logoEx!==undefined){
