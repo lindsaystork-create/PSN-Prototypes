@@ -1352,7 +1352,7 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <p class="pay"><span class="zi">Zero interest</span> 4 payments, or from $19.95/mo with Shop Pay</p>
   </section>
   <section class="gallery" aria-label="Product image">
-    <div class="badge">25% OFF</div>
+    
     <div id="pdpSuit" class="v3d"></div>
     <div class="v3d v3d-in" id="mV3dIn" aria-hidden="true"></div>
     <img class="interior-photo" id="interiorPhoto" alt="" aria-hidden="true" decoding="async">
@@ -5761,7 +5761,7 @@ void main() {
    PROTOTYPE 2 CONFIG (placeholder values from Figma; verify)
    ========================================================= */
 document.title="Prototype D";
-const BASE_PRICE = 221, WAS_PRICE = 295;
+const BASE_PRICE = 295;
 const WHEELS_PRICE = 45, HANDLES_PRICE = 10, STICKERS_PRICE = 35, MONOGRAM_PRICE = 50;
 const POUCH_PRICE = STICKERS_PRICE;
 const PANELS_PRICE = 50, CUBES_PRICE = 50;
@@ -6431,7 +6431,7 @@ function subOf(p){
 }
 function renderPDP(){
   try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:S.pdpView}); }catch(e){ console.warn(e); }
-  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total())+' <s>'+money(WAS_PRICE)+'</s>';
+  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total());
   const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
   const colorName=$('#pdpColorName'); if(colorName) colorName.textContent = ' '+suitName();
   const sw=$('#pdpSwatches'); if(sw) sw.innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).filter(Boolean).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
