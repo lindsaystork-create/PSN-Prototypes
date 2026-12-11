@@ -4715,15 +4715,16 @@ function facePlacement(key){
   try{
     // Animate to the face that shows the selected placement
     if(S.place==='bc'){
-      // Exact back view so x:0 lands on visual center
       if(v.setView) v.setView('back');
       else if(v.lookTo) v.lookTo(Math.PI);
+      if(v.setPitch) v.setPitch(Math.PI*0.1);
     } else {
-      // Slight yaw toward the left panel so tl/bl read clearly
-      if(v.lookTo) v.lookTo(0.22);
-      else v.setView('front');
+      // Top/bottom left: straight front-on for easier logo scaling
+      if(v.setView) v.setView('front');
+      else if(v.lookTo) v.lookTo(0);
+      if(v.setYaw) v.setYaw(0);
+      if(v.setPitch) v.setPitch(Math.PI*0.06);
     }
-    if(v.setPitch) v.setPitch(Math.PI*0.1);
   }catch(e){}
   syncLogoHud();
 }
