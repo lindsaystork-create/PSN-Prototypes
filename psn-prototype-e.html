@@ -4850,11 +4850,11 @@ function applyAnchors(){
   Bx.bc = Object.assign({}, PLACE_ANCHOR.bc);
   const base = PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
   const zone = zoneWorldSize();
-  const {w} = logoDims(S.logoScale);
+  // Empty guide fills the zone; artwork is centered inside it
+  const w = hasDesign() ? logoDims(S.logoScale).w : zone.w;
   const ox = (S.logoX||0) * LOGO_UNIT;
   const oy = -(S.logoY||0) * LOGO_UNIT;
   const next = Object.assign({}, base);
-  // Keep artwork centered in the fixed placement zone, then apply drag offset
   if(next.left!=null) next.left = base.left + (zone.w - w) / 2 + ox;
   else next.x = (base.x||0) + ox;
   next.y = base.y + oy;
@@ -5056,15 +5056,7 @@ function projectZoneHud(v, host, stage){
 function logoLocalCenter(){
   applyAnchors();
   const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
-  const sz=logoWorldSize();
-  let w=sz.w, h=sz.h;
-  if(S.designType==='logo' && S.logo){
-    const im=$('#logoImg');
-    if(im && im.naturalWidth && im.naturalHeight){
-      const aspect=im.naturalWidth/im.naturalHeight;
-      if(aspect>w/h) h=w/aspect; else w=h*aspect;
-    }
-  }
+  const {w,h}=logoDims(S.logoScale);
   const x=a.left!=null ? a.left + w/2 : (a.x||0);
   const y=a.y;
   const z=a.side===-1 ? -0.078 : 0.078;
