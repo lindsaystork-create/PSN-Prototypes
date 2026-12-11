@@ -4781,6 +4781,66 @@ const PLACE_ANCHOR = {
   bc:{x:.012, y:.066, anchor:'mid', side:-1}
 };
 
+const LOGO_UNIT = 0.00028; // meters per logoX/logoY unit
+
+function zoneWorldSize(){
+  // Fixed placement zone — overall soft-blue bounding guide
+  if(S.place==='bc') return {w:0.072, h:0.034};
+  return {w:0.052, h:0.036};
+}
+
+function designAspect(){
+  if(S.designType==='logo' && S.logo){
+    const im=$('#logoImg');
+    if(im && im.naturalWidth && im.naturalHeight) return im.naturalWidth/im.naturalHeight;
+  }
+  if(S.designType==='text'){
+    const n=Math.max(1, [...(S.text||'A')].length);
+    if(S.textStyle==='dot') return (n*6)/7;
+    return Math.max(0.85, n*0.72);
+  }
+  return 1.2;
+}
+
+function logoWorldSize(sc){
+  // physical size on bag (meters). Back center uses a wider placement rect.
+  const scale = Math.max(0.4, Math.min(1.8, sc!=null?sc:(S.logoScale||1)));
+  if(S.place==='bc'){
+    const baseW = 0.048;
+    return {w: baseW * scale, h: baseW * scale * 0.42};
+  }
+  const baseW = 0.032;
+  return {w: baseW * scale, h: baseW * scale * 0.40};
+}
+
+function logoDims(sc){
+  const sz=logoWorldSize(sc);
+  const aspect=designAspect();
+  let w=sz.w, h=sz.h;
+  if(aspect>w/h) h=w/aspect; else w=h*aspect;
+  return {w,h};
+}
+
+function maxLogoScale(){
+  const zone=zoneWorldSize();
+  const d=logoDims(1);
+  const fit=Math.min(zone.w/Math.max(0.0001,d.w), zone.h/Math.max(0.0001,d.h)) * 0.96;
+  return Math.max(0.45, Math.min(1.6, fit));
+}
+
+function clampLogoInZone(){
+  const zone=zoneWorldSize();
+  const maxS=maxLogoScale();
+  S.logoScale=Math.max(0.45, Math.min(maxS, S.logoScale||1));
+  const {w,h}=logoDims(S.logoScale);
+  const maxOx=Math.max(0, (zone.w - w) / 2);
+  const maxOy=Math.max(0, (zone.h - h) / 2);
+  const maxX=maxOx/LOGO_UNIT;
+  const maxY=maxOy/LOGO_UNIT;
+  S.logoX=Math.max(-maxX, Math.min(maxX, S.logoX||0));
+  S.logoY=Math.max(-maxY, Math.min(maxY, S.logoY||0));
+}
+
 function applyAnchors(){
   const Bx = window.__car3dBx;
   if(!Bx) return;
@@ -4789,28 +4849,20 @@ function applyAnchors(){
   Bx.bl = Object.assign({}, PLACE_ANCHOR.bl);
   Bx.bc = Object.assign({}, PLACE_ANCHOR.bc);
   const base = PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
-  const ox = (S.logoX||0) * 0.00028;
-  const oy = -(S.logoY||0) * 0.00028;
+  const zone = zoneWorldSize();
+  const {w} = logoDims(S.logoScale);
+  const ox = (S.logoX||0) * LOGO_UNIT;
+  const oy = -(S.logoY||0) * LOGO_UNIT;
   const next = Object.assign({}, base);
-  if(next.left!=null) next.left = base.left + ox;
+  // Keep artwork centered in the fixed placement zone, then apply drag offset
+  if(next.left!=null) next.left = base.left + (zone.w - w) / 2 + ox;
   else next.x = (base.x||0) + ox;
   next.y = base.y + oy;
   Bx[S.place] = next;
 }
 
-function logoWorldSize(){
-  // physical size on bag (meters). Back center uses a wider placement rect.
-  const sc = Math.max(0.55, Math.min(1.5, S.logoScale||1));
-  if(S.place==='bc'){
-    const baseW = 0.048;
-    return {w: baseW * sc, h: baseW * sc * 0.42};
-  }
-  const baseW = 0.032;
-  return {w: baseW * sc, h: baseW * sc * 0.40};
-}
-
 function rasterEmptyZone(){
-  const sz=logoWorldSize();
+  const sz=zoneWorldSize();
   const cw=512;
   const ch=Math.max(96, Math.round(cw*(sz.h/Math.max(0.001,sz.w))));
   const cv=document.createElement('canvas');
@@ -4959,12 +5011,6 @@ function paintMarks(key){
   rasterLogo().then(m=>finish(m));
 }
 
-
-function zoneWorldSize(){
-  // Fixed placement zone (larger than default logo) — the overall bounding guide
-  if(S.place==='bc') return {w:0.072, h:0.034};
-  return {w:0.052, h:0.036};
-}
 
 function placeBaseCenter(w, h){
   const a=PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
@@ -5373,8 +5419,15 @@ bindQtyInput($('#flyQty'));
 })();
 renderDesignPanels();
 function setLogo(url, name){
-  S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1; S.showGuides=true;
-  renderFly(); renderPDP();
+  S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1; S.showGuides=true; S.designType='logo';
+  // Defer clamp until image dimensions known
+  const im=$('#logoImg');
+  const run=()=>{ clampLogoInZone(); renderFly(); renderPDP(); };
+  if(im){
+    im.onload=()=>run();
+    im.src=url;
+  }
+  run();
 }
 function clearLogo(){
   S.logo=null; S.logoName=''; S.showGuides=true;
@@ -5420,31 +5473,50 @@ function captureBx(v){
   }catch(e){}
 }
 
-/* logo HUD drag + scale → updates offsets then re-paints 3D mark */
+/* logo/text HUD drag + scale — constrained to placement bounding zone */
 (function(){
   const item=$('#logoItem');
   const frame=$('#logoFrame');
-  let mode=null, sx=0, sy=0, ox=0, oy=0, oScale=1;
+  let mode=null, sx=0, sy=0, ox=0, oy=0, oScale=1, startDist=1, cx=0, cy=0, zonePxW=1, zonePxH=1;
+  function zoneScreenSize(){
+    const v=viewers.fly, host=$('#flyBag'), stage=$('.b2b-stage');
+    if(v && host && stage){
+      const z=projectZoneHud(v, host, stage);
+      if(z && z.width>8 && z.height>8) return {w:z.width, h:z.height};
+    }
+    const fr=frame.getBoundingClientRect();
+    return {w:Math.max(48, fr.width*1.4), h:Math.max(32, fr.height*1.4)};
+  }
   item.addEventListener('pointerdown',e=>{
-    if(!S.logo) return;
+    if(!hasDesign()) return;
+    clampLogoInZone();
     const h=e.target.closest('[data-h]');
     mode=h?h.dataset.h:'move';
     item.setPointerCapture(e.pointerId);
-    sx=e.clientX; sy=e.clientY; ox=S.logoX; oy=S.logoY; oScale=S.logoScale;
+    sx=e.clientX; sy=e.clientY; ox=S.logoX; oy=S.logoY; oScale=S.logoScale||1;
+    const fr=frame.getBoundingClientRect();
+    cx=fr.left+fr.width/2; cy=fr.top+fr.height/2;
+    startDist=Math.max(12, Math.hypot(e.clientX-cx, e.clientY-cy));
+    const zs=zoneScreenSize();
+    zonePxW=zs.w; zonePxH=zs.h;
     e.preventDefault(); e.stopPropagation();
   });
   let dragPaint=0;
   item.addEventListener('pointermove',e=>{
     if(!mode) return;
-    const dx=e.clientX-sx, dy=e.clientY-sy;
     if(mode==='move'){
-      S.logoX=Math.max(-40, Math.min(40, ox+dx));
-      S.logoY=Math.max(-40, Math.min(40, oy+dy));
+      const zone=zoneWorldSize();
+      // Map screen pixels → zone meters for 1:1 feel with the guide
+      const dxM=((e.clientX-sx)/Math.max(1,zonePxW))*zone.w;
+      const dyM=((e.clientY-sy)/Math.max(1,zonePxH))*zone.h;
+      S.logoX=ox + dxM/LOGO_UNIT;
+      S.logoY=oy + dyM/LOGO_UNIT;
     } else {
-      const sign=(mode.includes('l')||mode==='ml')?-1:1;
-      const dist=Math.max(dx*sign, dy*((mode.includes('t')||mode==='tm')?-1:1));
-      S.logoScale=Math.max(0.55, Math.min(1.45, oScale + dist/160));
+      // Radial scale from artwork center — smooth and predictable
+      const dist=Math.max(8, Math.hypot(e.clientX-cx, e.clientY-cy));
+      S.logoScale=oScale * (dist/startDist);
     }
+    clampLogoInZone();
     syncLogoHud();
     if(!dragPaint){
       dragPaint=requestAnimationFrame(()=>{
@@ -5456,6 +5528,7 @@ function captureBx(v){
   const end=()=>{
     if(!mode) return;
     mode=null;
+    clampLogoInZone();
     paintMarks('fly');
     paintMarks('pdp');
   };
@@ -5500,6 +5573,7 @@ document.addEventListener('click',e=>{
   }
   if(t.dataset.place){
     S.place=t.dataset.place; S.logoX=0; S.logoY=0;
+    clampLogoInZone();
     facePlacement('fly');
     facePlacement('pdp');
     renderFly(); renderPDP();
