@@ -5646,7 +5646,7 @@ function placeTilesHTML(){
       : suitSVG({placements:[], draft:{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}, ghost:false, view:viewFor(k), label:''});
     return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
   }).join('');
-  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'')+'</span></div>'+car(tiles,'place');
+  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'Select one')+'</span></div>'+car(tiles,'place');
 }
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -6060,7 +6060,8 @@ function openModal(editId){
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
-  else { D=null; ui.editId=null; ui.step='place'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=false; ui.pendingNudge=true; }
+  else if(S.placements.length){ D=newDraft(null); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false; }
+  else { D=newDraft('ct'); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front';
   $('#ovl').classList.add('open'); document.body.style.overflow='hidden';
   snapFront(); render();
@@ -6135,8 +6136,9 @@ function renderStage(){
   if(!ui.open) return;
   const editing=ui.step==='edit'&&D;
   // Placeholder previews only while on Text/Icon; hide incomplete drafts on Luggage/Add-ons
-  let ghost = editing && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='school'&&!D.school)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
-  let draft = editing && (hasContent(D)||ghost) ? D : null;
+  // Only preview once a placement is chosen; no empty ghost for brand-new drafts (avoids overlap)
+  let ghost = editing && !!D.pos && !!ui.editId && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='school'&&!D.school)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
+  let draft = editing && D.pos && (hasContent(D)||ghost) ? D : null;
   // Icon tray: faint preview of the first icon until the user selects one
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
@@ -6493,7 +6495,7 @@ function syncMonogramPlacement(){
   S.placements=S.placements.filter(p=>p._addon!=='mono');
 }
 function commitDraft(){
-  if(!D||!hasContent(D)) return;
+  if(!D||!D.pos||!hasContent(D)) return;
   const pl={...D,id:ui.editId||('p'+(++S.uid)+Date.now().toString(36))};
   if(ui.editId) S.placements=S.placements.map(p=>p.id===ui.editId?pl:p); else S.placements.push(pl);
   return pl.id;
@@ -6505,7 +6507,7 @@ function goReview(){
   D=null; ui.editId=null; go('review');
 }
 function goBack(){
-  if(ui.step==='review'){ D=null; ui.editId=null; ui.sec='text'; ui.hoverPos=null; go('place'); }
+  if(ui.step==='review'){ D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; go('edit'); }
   else closeModal();
 }
 function closeReview(){
@@ -6706,7 +6708,7 @@ document.addEventListener('click',e=>{
     }
     ui.sheetOpen=false; ui.tray=false; return render();
   }
-  if(a==='add-another'){ ui.nudgeDone=true; D=null; ui.editId=null; ui.sec='text'; ui.hoverPos=null; return go('place'); }
+  if(a==='add-another'){ ui.nudgeDone=true; D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; return go('edit'); }
   if(a==='add-cart'){
     addToCart(snapItem());
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
