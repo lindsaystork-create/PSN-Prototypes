@@ -109,8 +109,12 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 @media (max-width:900px){
   .preview-toggle{left:12px;bottom:12px;height:34px;padding:0 12px;font-size:11px}
 }
-.logo-frame{position:absolute;z-index:3;border:1.5px dotted rgba(47,107,255,.55);background:transparent;display:block;touch-action:none;overflow:visible;box-sizing:border-box}
-.logo-frame.has-logo{border:1.5px dotted rgba(47,107,255,.7);background:transparent;box-shadow:none}
+/* Overall placement bounding guide (soft blue dotted) */
+.bound-guide{position:absolute;z-index:2;border:1.5px dotted rgba(47,107,255,.55);background:transparent;pointer-events:none;visibility:hidden;box-sizing:border-box;transform:translate(-50%,-50%)}
+.bound-guide.on{visibility:visible}
+/* Transform box flush to uploaded image */
+.logo-frame{position:absolute;z-index:3;border:1px solid rgba(47,107,255,.55);background:transparent;display:block;touch-action:none;overflow:visible;box-sizing:border-box}
+.logo-frame.has-logo{border:1px solid rgba(47,107,255,.7);background:transparent;box-shadow:none}
 .logo-frame:not(.has-logo){visibility:hidden!important;pointer-events:none}
 .logo-frame{width:22%;height:16%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .logo-frame.interactive{pointer-events:auto}
@@ -281,6 +285,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V13"/><path d="M5 11.5V13"/></svg>
       </div>
       <button type="button" class="preview-toggle" id="previewToggle" aria-pressed="false">Hide guides</button>
+      <div class="bound-guide" id="boundGuide" aria-hidden="true"></div>
       <div class="logo-frame" id="logoFrame" data-pos="bl">
         <div class="logo-empty">+ Add your logo</div>
         <div class="logo-item" id="logoItem" hidden>
@@ -4772,6 +4777,53 @@ function paintMarks(key){
   });
 }
 
+function zoneWorldSize(){
+  // Fixed placement zone (larger than default logo) — the overall bounding guide
+  if(S.place==='bc') return {w:0.072, h:0.034};
+  return {w:0.052, h:0.036};
+}
+
+function placeBaseCenter(w, h){
+  const a=PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
+  const x=a.left!=null ? a.left + w/2 : (a.x||0);
+  const y=a.y;
+  const z=a.side===-1 ? -0.078 : 0.078;
+  return {x,y,z,w,h,side:a.side||1};
+}
+
+function projectLocalRect(v, host, stage, cx, cy, cz, w, h){
+  const hw=w/2, hh=h/2;
+  const corners=[
+    [cx-hw, cy-hh, cz],[cx+hw, cy-hh, cz],
+    [cx-hw, cy+hh, cz],[cx+hw, cy+hh, cz]
+  ];
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,n=0;
+  for(const [x,y,z] of corners){
+    const p=v.project(x,y,z);
+    if(p.z>=1) continue;
+    minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
+    minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
+    n++;
+  }
+  if(!n || !isFinite(minX)) return null;
+  const hr=host.getBoundingClientRect();
+  const sr=stage.getBoundingClientRect();
+  const ox=hr.left-sr.left, oy=hr.top-sr.top;
+  return {
+    left:(minX+maxX)/2 + ox,
+    top:(minY+maxY)/2 + oy,
+    width:Math.max(28, maxX-minX),
+    height:Math.max(20, maxY-minY)
+  };
+}
+
+/** Fixed placement-zone rect in screen space (independent of logo offset/scale). */
+function projectZoneHud(v, host, stage){
+  const sz=zoneWorldSize();
+  const c=placeBaseCenter(sz.w, sz.h);
+  return projectLocalRect(v, host, stage, c.x, c.y, c.z, c.w, c.h);
+}
+
 function logoLocalCenter(){
   applyAnchors();
   const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
@@ -4840,6 +4892,7 @@ function syncPreviewToggle(){
 function syncLogoHud(){
   const frame=$('#logoFrame');
   const item=$('#logoItem');
+  const bound=$('#boundGuide');
   if(!frame) return;
   syncPreviewToggle();
   frame.dataset.pos=S.place;
@@ -4847,9 +4900,10 @@ function syncLogoHud(){
   frame.classList.toggle('interactive', !!S.logo && S.showGuides);
   item.hidden=!S.logo;
   // Empty state is a 3D decal — hide flat CSS box so it doesn't float off-model
-  // Also hide handles when preview mode is on
+  // Also hide handles + bounding guide when preview mode is on
   if(!S.logo || !S.showGuides){
     frame.style.visibility='hidden';
+    if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); }
     return;
   }
   if($('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
@@ -4859,6 +4913,7 @@ function syncLogoHud(){
   const stage=$('.b2b-stage');
   if(!v || !v.project || !host || !stage || !document.body.classList.contains('b2b-open')){
     frame.style.visibility='hidden';
+    if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); }
     return;
   }
   try{
@@ -4877,7 +4932,7 @@ function syncLogoHud(){
       frame.style.transform='translate(-50%,-50%)';
     } else {
       const p=v.project(c.x, c.y, c.z);
-      if(!faceOk || p.z>=1){ frame.style.visibility='hidden'; return; }
+      if(!faceOk || p.z>=1){ frame.style.visibility='hidden'; if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); } return; }
       frame.style.visibility='visible';
       frame.style.left=(p.x + hr.left - sr.left)+'px';
       frame.style.top=(p.y + hr.top - sr.top)+'px';
@@ -4894,7 +4949,23 @@ function syncLogoHud(){
     item.style.left='0';
     item.style.top='0';
     item.style.transform='none';
-  }catch(e){ frame.style.visibility='hidden'; }
+
+    // Overall soft-blue dotted bounding guide = fixed placement zone (no logo offset)
+    if(bound){
+      const zone=projectZoneHud(v, host, stage);
+      if(zone && faceOk){
+        bound.classList.add('on');
+        bound.setAttribute('aria-hidden','false');
+        bound.style.left=zone.left+'px';
+        bound.style.top=zone.top+'px';
+        bound.style.width=zone.width+'px';
+        bound.style.height=zone.height+'px';
+      } else {
+        bound.classList.remove('on');
+        bound.setAttribute('aria-hidden','true');
+      }
+    }
+  }catch(e){ frame.style.visibility='hidden'; if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); } }
 }
 
 let hudRaf=0;
