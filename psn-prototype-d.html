@@ -5965,7 +5965,7 @@ function total(){
   let t=BASE_PRICE;
   const editing = ui.open && ui.step==='edit';
   S.placements.forEach(p=>{ if(p._addon) return; if(!(editing && p.id===ui.editId)) t+=POS[p.pos].p; });
-  if(editing && D && hasContent(D)) t+=POS[D.pos].p;
+  if(editing && D && D.pos && hasContent(D)) t+=POS[D.pos].p;
   return t+extrasTotal();
 }
 function sanitize(v){ return v.toUpperCase().replace(ALLOWED,'').slice(0,MAX_CHARS); }
@@ -6007,7 +6007,7 @@ function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
 function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'dot',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
 const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
-function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
+function canReview(){ return (ui.step==='edit'&&D&&D.pos&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
 function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
@@ -6024,7 +6024,7 @@ function placeTilesHTML(){
       : suitSVG({placements:[], draft:{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}, ghost:false, view:viewFor(k), label:''});
     return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
   }).join('');
-  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'')+'</span></div>'+car(tiles,'place');
+  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'Select one')+'</span></div>'+car(tiles,'place');
 }
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -6475,7 +6475,8 @@ function openModal(editId){
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
-  else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
+  else if(S.placements.length){ D=newDraft(null); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false; }
+  else { D=newDraft('ct'); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front'; ui.sheetOpen=true; ui.trayMode='default';
   // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
   if(ex){ ui.nudgeDone=true; ui.pendingNudge=false; }
@@ -6678,11 +6679,14 @@ function renderStage(){
   if(!ui.open) return;
   const editing=ui.step==='edit'&&D;
   // Placeholder previews only while on Text/Icon; hide incomplete drafts on Luggage/Add-ons
-  let ghost = editing && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='school'&&!D.school)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
-  let draft = editing && (hasContent(D)||ghost) ? D : null;
+  // Only preview once a placement is chosen; no empty ghost for brand-new drafts
+  let ghost = editing && !!D.pos && !!ui.editId && ui.sec==='text' && ((D.type==='text'&&!D.text)||(D.type==='logo'&&!D.logo)||(D.type==='school'&&!D.school)||(D.type==='mono'&&!D.text)||(D.type==='icon'&&!D.icon));
+  let draft = editing && D.pos && (hasContent(D)||ghost) ? D : null;
   // Icon tray: faint preview of the first icon until the user selects one
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
+  // New placement must never paint over an occupied spot
+  if(draft && !ui.editId && placed.some(p=>p.pos===draft.pos)){ draft=null; if(D) D.pos=null; }
   // Desktop place-step: faint AWY preview while hovering an available placement pin
   if(!editing && ui.step==='place' && ui.hoverPos && matchMedia('(min-width:821px)').matches && !S.placements.some(p=>p.pos===ui.hoverPos)){
     draft={pos:ui.hoverPos,type:'text',text:'AWY',style:'dot',color:defaultInk(),faint:true};
@@ -7060,7 +7064,7 @@ function syncMonogramPlacement(){
   S.placements=S.placements.filter(p=>p._addon!=='mono');
 }
 function commitDraft(){
-  if(!D||!hasContent(D)) return;
+  if(!D||!D.pos||!hasContent(D)) return;
   const pl={...D,id:ui.editId||('p'+(++S.uid)+Date.now().toString(36))};
   if(ui.editId) S.placements=S.placements.map(p=>p.id===ui.editId?pl:p); else S.placements.push(pl);
   return pl.id;
@@ -7081,7 +7085,7 @@ function goReview(){
   D=null; ui.editId=null; go('review');
 }
 function goBack(){
-  if(ui.step==='review'){ D=newDraft('ct'); ui.editId=null; ui.sec='text'; go('edit'); }
+  if(ui.step==='review'){ D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; go('edit'); }
   else closeModal();
 }
 function closeReview(){
@@ -7170,7 +7174,7 @@ function syncSecNav(){
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err=''; ui._sheetScrollTop=true;
-  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; }
+  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; }
   if(s==='text' || s==='colors') closeInteriorView();
   else if(s==='addons' && (S.cubes || S.panels)) openInteriorView();
   render(); animateTrayIn();
@@ -7275,7 +7279,7 @@ document.addEventListener('click',e=>{
     }
     ui.sheetOpen=false; ui.tray=false; return render();
   }
-  if(a==='add-another'){ ui.nudgeDone=true; D=newDraft('ct'); ui.editId=null; ui.sec='text'; return go('edit'); }
+  if(a==='add-another'){ ui.nudgeDone=true; D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; return go('edit'); }
   if(a==='add-cart'){
     addToCart(snapItem());
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
@@ -7303,7 +7307,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
