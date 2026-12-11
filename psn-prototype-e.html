@@ -501,8 +501,8 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
         <div class="field">
           <span class="lab">Enter text</span>
           <div class="text-field">
-            <input type="text" id="designTxt" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AWY" aria-label="Text to print, up to 3 characters">
-            <span class="count" id="txtCount">0/3</span>
+            <input type="text" id="designTxt" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AWAY" aria-label="Text to print, up to 5 characters">
+            <span class="count" id="txtCount">0/5</span>
           </div>
           <div class="chips">
             <button type="button" class="pill" id="stylePill" data-pop="style" aria-expanded="false"><span class="chipimg" id="styleChip"></span>Style</button>
@@ -4839,7 +4839,7 @@ Y:'10001,10001,01010,00100,00100,00100,00100',Z:'11111,00001,00010,00100,01000,1
 '&':'01100,10010,10100,01000,10101,10010,01101','-':'00000,00000,00000,11111,00000,00000,00000',
 '.':'00000,00000,00000,00000,00000,01100,01100'
 };
-const MAX_CHARS = 3;
+const MAX_CHARS = 5;
 const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inkOf = k => TEXT_INKS.find(i=>i.k===k) || TEXT_INKS[0];
 const styleOf = k => STYLES.find(i=>i.k===k) || STYLES[1];
