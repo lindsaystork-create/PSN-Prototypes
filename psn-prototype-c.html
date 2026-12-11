@@ -6060,7 +6060,7 @@ function openModal(editId){
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
-  else { D=newDraft('ct'); ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
+  else { D=null; ui.editId=null; ui.step='place'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front';
   $('#ovl').classList.add('open'); document.body.style.overflow='hidden';
   snapFront(); render();
@@ -6505,7 +6505,7 @@ function goReview(){
   D=null; ui.editId=null; go('review');
 }
 function goBack(){
-  if(ui.step==='review'){ D=newDraft(nextFreePos()); ui.editId=null; ui.sec='text'; go('edit'); }
+  if(ui.step==='review'){ D=null; ui.editId=null; ui.sec='text'; ui.hoverPos=null; go('place'); }
   else closeModal();
 }
 function closeReview(){
@@ -6706,7 +6706,7 @@ document.addEventListener('click',e=>{
     }
     ui.sheetOpen=false; ui.tray=false; return render();
   }
-  if(a==='add-another'){ ui.nudgeDone=true; D=newDraft(nextFreePos()); ui.editId=null; ui.sec='text'; return go('edit'); }
+  if(a==='add-another'){ ui.nudgeDone=true; D=null; ui.editId=null; ui.sec='text'; ui.hoverPos=null; return go('place'); }
   if(a==='add-cart'){
     addToCart(snapItem());
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
