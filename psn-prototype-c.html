@@ -5628,7 +5628,7 @@ function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
 function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'dot',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
 const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
-function canReview(){ return (ui.step==='edit'&&D&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
+function canReview(){ return (ui.step==='edit'&&D&&D.pos&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
 function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
