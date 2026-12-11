@@ -1022,10 +1022,13 @@ body.proto-d .mx-stage > :not(.dock){display:none!important}
 body.proto-d .p1-head,.pins,.view-toggle#rotM,.interior-toggle{display:none!important}
 body.proto-d #mV3d{display:none!important}
 body.proto-d #mV3dIn{
-  display:none!important;position:absolute;z-index:5;pointer-events:auto;
-  border-radius:0;background:transparent;
+  display:none!important;position:absolute;z-index:5;pointer-events:none;
+  border-radius:0;background:transparent;opacity:0;
 }
-body.proto-d.perso-interior #mV3dIn{display:block!important}
+body.proto-d.perso-interior #mV3dIn{
+  display:block!important;opacity:1!important;transform:none;
+  background:transparent;
+}
 body.proto-d.perso-interior #pdpSuit{visibility:hidden}
 body.proto-d.perso-interior .gallery .float-nav{z-index:7}
 body.proto-d .gallery .inov{display:none;position:absolute;inset:48px 0 64px;pointer-events:none;z-index:4}
