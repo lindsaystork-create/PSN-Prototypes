@@ -4986,7 +4986,8 @@ function paintMarks(key){
   if(S.designType==='text'){
     const spec=rasterTextMark();
     if(!spec){
-      try{ v.setMarks([rasterEmptyZone()]); }catch(e){}
+      // No empty placement placeholder in Text mode
+      try{ v.setMarks([]); }catch(e){}
       facePlacement(key);
       requestAnimationFrame(()=>syncLogoHud());
       return;
@@ -5106,10 +5107,13 @@ function projectMarkHud(v, host, stage){
 function syncPreviewToggle(){
   const btn=$('#previewToggle');
   if(!btn) return;
-  const on=hasDesign();
-  btn.disabled=!on;
+  // Only when a logo is uploaded (logo mode)
+  const show = S.designType==='logo' && !!S.logo;
+  btn.hidden = !show;
+  btn.disabled = !show;
+  if(!show) return;
   btn.setAttribute('aria-pressed', S.showGuides ? 'false' : 'true');
-  const showLabel = S.designType==='text' ? 'Scale and position text' : 'Scale and position logo';
+  const showLabel = 'Scale and position logo';
   btn.textContent = S.showGuides ? 'Hide guides' : showLabel;
   btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : showLabel;
 }
