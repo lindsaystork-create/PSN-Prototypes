@@ -97,8 +97,9 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
 .b2b-stage{position:relative;flex:1;min-height:0;margin:8px 0 0}
 .b2b-stage #flyBag{position:absolute;inset:0}
-.logo-frame{position:absolute;z-index:3;border:2px dotted rgba(0,0,0,.55);background:transparent;display:grid;place-items:center;touch-action:none;overflow:visible;box-sizing:border-box}
+.logo-frame{position:absolute;z-index:3;border:2px dotted #9a9a9a;background:transparent;display:grid;place-items:center;touch-action:none;overflow:visible;box-sizing:border-box}
 .logo-frame.has-logo{border:2px dotted #2f6bff;background:transparent}
+.logo-frame:not(.has-logo){visibility:hidden!important;pointer-events:none}
 .logo-frame{width:22%;height:16%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .logo-frame.interactive{pointer-events:auto}
 .logo-frame .logo-item{pointer-events:auto}
@@ -4650,6 +4651,39 @@ function logoWorldSize(){
   return {w: baseW * sc, h: baseW * sc * 0.40};
 }
 
+function rasterEmptyZone(){
+  const sz=logoWorldSize();
+  const cw=512;
+  const ch=Math.max(96, Math.round(cw*(sz.h/Math.max(0.001,sz.w))));
+  const cv=document.createElement('canvas');
+  cv.width=cw; cv.height=ch;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cw,ch);
+  // Gray dotted rect — readable on red and black shells
+  const inset=14;
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+  ctx.strokeStyle='#9a9a9a';
+  ctx.lineWidth=10;
+  ctx.setLineDash([18, 14]);
+  ctx.strokeRect(inset, inset, cw-inset*2, ch-inset*2);
+  // Soft outer pass for contrast on dark colors
+  ctx.strokeStyle='rgba(255,255,255,.35)';
+  ctx.lineWidth=3;
+  ctx.setLineDash([18, 14]);
+  ctx.strokeRect(inset-1, inset-1, cw-inset*2+2, ch-inset*2+2);
+  return {
+    key:'empty|'+S.place+'|'+sz.w.toFixed(4)+'|'+sz.h.toFixed(4),
+    pos:S.place,
+    canvas:cv,
+    w:sz.w,
+    h:sz.h,
+    opacity:1,
+    W:cw,
+    H:ch
+  };
+}
+
 function rasterLogo(){
   return new Promise(res=>{
     if(!S.logo) return res(null);
@@ -4700,8 +4734,10 @@ function paintMarks(key){
   if(!markTok[key]) markTok[key]=0;
   const tok=++markTok[key];
   if(!S.logo){
-    try{ v.setMarks([]); }catch(e){}
+    // Empty placement as a 3D decal (gray dotted rect on the shell)
+    try{ v.setMarks([rasterEmptyZone()]); }catch(e){ console.warn(e); }
     facePlacement(key);
+    requestAnimationFrame(()=>syncLogoHud());
     return;
   }
   rasterLogo().then(m=>{
@@ -4776,7 +4812,12 @@ function syncLogoHud(){
   frame.classList.toggle('has-logo', !!S.logo);
   frame.classList.toggle('interactive', !!S.logo);
   item.hidden=!S.logo;
-  if(S.logo && $('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
+  // Empty state is a 3D decal — hide flat CSS box so it doesn't float off-model
+  if(!S.logo){
+    frame.style.visibility='hidden';
+    return;
+  }
+  if($('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
 
   const v=viewers.fly;
   const host=$('#flyBag');
@@ -4789,7 +4830,7 @@ function syncLogoHud(){
     const c=logoLocalCenter();
     const frontFacing = typeof v.isFront==='function' ? v.isFront() : true;
     const faceOk = c.side===-1 ? !frontFacing : frontFacing;
-    const hud=S.logo ? projectMarkHud(v, host, stage) : null;
+    const hud=projectMarkHud(v, host, stage);
     const hr=host.getBoundingClientRect();
     const sr=stage.getBoundingClientRect();
     if(hud && faceOk){
@@ -4805,21 +4846,16 @@ function syncLogoHud(){
       frame.style.visibility='visible';
       frame.style.left=(p.x + hr.left - sr.left)+'px';
       frame.style.top=(p.y + hr.top - sr.top)+'px';
-      // Empty placement preview size — matches typical logo footprint on the shell
       const pxW=Math.max(52, Math.min(120, (c.w/0.28) * hr.width * 0.9));
-      const aspect=S.logo
-        ? ((item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1))
-        : (c.w/Math.max(0.001,c.h));
+      const aspect=(item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1);
       frame.style.width=pxW+'px';
       frame.style.height=Math.max(32, pxW/aspect)+'px';
       frame.style.transform='translate(-50%,-50%)';
     }
-    if(S.logo){
-      item.style.width='100%';
-      item.style.left='50%';
-      item.style.top='50%';
-      item.style.transform='translate(-50%,-50%)';
-    }
+    item.style.width='100%';
+    item.style.left='50%';
+    item.style.top='50%';
+    item.style.transform='translate(-50%,-50%)';
   }catch(e){ frame.style.visibility='hidden'; }
 }
 
