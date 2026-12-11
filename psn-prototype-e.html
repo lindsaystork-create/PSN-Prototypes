@@ -97,6 +97,12 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
 .b2b-stage{position:relative;flex:1;min-height:0;margin:8px 0 0}
 .b2b-stage #flyBag{position:absolute;inset:0}
+.preview-toggle{position:absolute;left:16px;bottom:16px;z-index:5;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.92);font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
+.preview-toggle:hover{background:#fff}
+.preview-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:900px){
+  .preview-toggle{left:12px;bottom:12px;height:34px;padding:0 12px;font-size:11px}
+}
 .logo-frame{position:absolute;z-index:3;border:2px dotted #9a9a9a;background:transparent;display:grid;place-items:center;touch-action:none;overflow:visible;box-sizing:border-box}
 .logo-frame.has-logo{border:2px dotted #2f6bff;background:transparent}
 .logo-frame:not(.has-logo){visibility:hidden!important;pointer-events:none}
@@ -264,6 +270,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     <div class="b2b-prev-hd">The Mini Crossbody <b id="flyPrice">$45</b></div>
     <div class="b2b-stage">
       <div id="flyBag" role="img" aria-label="Design preview"></div>
+      <button type="button" class="preview-toggle" id="previewToggle" aria-pressed="false">Hide guides</button>
       <div class="logo-frame" id="logoFrame" data-pos="bl">
         <div class="logo-empty">+ Add your logo</div>
         <div class="logo-item" id="logoItem" hidden>
@@ -4584,7 +4591,8 @@ const BASE = 45;
 const S = {
   color:'tango', qty:1, place:'tl', logo:null, logoName:'',
   note:'', delivery:'', shipping:'', cart:0,
-  logoX:0, logoY:0, logoScale:1
+  logoX:0, logoY:0, logoScale:1,
+  showGuides:true
 };
 const viewers = {};
 let NO3D = false;
@@ -4805,16 +4813,27 @@ function projectMarkHud(v, host, stage){
   };
 }
 
+function syncPreviewToggle(){
+  const btn=$('#previewToggle');
+  if(!btn) return;
+  btn.disabled=!S.logo;
+  btn.setAttribute('aria-pressed', S.showGuides ? 'false' : 'true');
+  btn.textContent = S.showGuides ? 'Hide guides' : 'Show guides';
+  btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : 'Show scaling and move handles';
+}
+
 function syncLogoHud(){
   const frame=$('#logoFrame');
   const item=$('#logoItem');
   if(!frame) return;
+  syncPreviewToggle();
   frame.dataset.pos=S.place;
   frame.classList.toggle('has-logo', !!S.logo);
-  frame.classList.toggle('interactive', !!S.logo);
+  frame.classList.toggle('interactive', !!S.logo && S.showGuides);
   item.hidden=!S.logo;
   // Empty state is a 3D decal — hide flat CSS box so it doesn't float off-model
-  if(!S.logo){
+  // Also hide handles when preview mode is on
+  if(!S.logo || !S.showGuides){
     frame.style.visibility='hidden';
     return;
   }
@@ -4964,11 +4983,11 @@ function bindQtyInput(el){
 bindQtyInput($('#pdpQty'));
 bindQtyInput($('#flyQty'));
 function setLogo(url, name){
-  S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1;
+  S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1; S.showGuides=true;
   renderFly(); renderPDP();
 }
 function clearLogo(){
-  S.logo=null; S.logoName='';
+  S.logo=null; S.logoName=''; S.showGuides=true;
   renderFly(); renderPDP();
 }
 
@@ -5052,6 +5071,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='close') return closeDesign();
   if(t.id==='openDesign') return openDesign();
   if(t.dataset.color){ S.color=t.dataset.color; renderPDP(); renderFly(); return; }
+  if(t.id==='previewToggle'){
+    if(!S.logo) return;
+    S.showGuides=!S.showGuides;
+    syncLogoHud();
+    return;
+  }
   if(t.dataset.place){
     S.place=t.dataset.place; S.logoX=0; S.logoY=0;
     facePlacement('fly');
