@@ -6019,9 +6019,11 @@ function placeTilesHTML(){
     const dis=taken.includes(k)||blocked.includes(k);
     const lbl=taken.includes(k)?'Added':'Unavailable';
     const draftType=D.type==='logo'?'text':D.type;
+    const existing=S.placements.find(p=>p.pos===k && p.id!==ui.editId);
+    const tileDraft=(!dis && D)?{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}:null;
     const img = k==='tag'
       ? tagThumb()
-      : suitSVG({placements:[], draft:{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}, ghost:false, view:viewFor(k), label:''});
+      : suitSVG({placements:existing?[existing]:[], draft:tileDraft, ghost:false, view:viewFor(k), label:''});
     return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
   }).join('');
   return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'Select one')+'</span></div>'+car(tiles,'place');
