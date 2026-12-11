@@ -1031,9 +1031,15 @@ body.proto-d.perso-interior #mV3dIn{
 }
 body.proto-d.perso-interior #pdpSuit{visibility:hidden}
 body.proto-d.perso-interior .gallery .float-nav{z-index:7}
-body.proto-d .gallery .inov{display:none;position:absolute;inset:48px 0 64px;pointer-events:none;z-index:4}
-body.proto-d.perso-interior .gallery .inov{display:block}
-body.proto-d .gallery .inov canvas{position:absolute;inset:0;width:100%;height:100%}
+body.proto-d .gallery .inov{display:none;position:absolute;inset:48px 0 64px;pointer-events:none;z-index:6;opacity:0}
+body.proto-d.perso-interior .gallery .inov{display:block;opacity:1!important;inset:auto;right:auto;bottom:auto}
+body.proto-d .gallery .inov canvas{
+  position:absolute;inset:auto;left:0;top:0;right:auto;bottom:auto;
+  width:auto!important;height:auto!important;
+  transform-origin:0 0;opacity:0;transition:opacity .45s ease;
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.38));
+}
+body.proto-d .gallery .inov canvas.on{opacity:1}
 /* Photo interior */
 body.proto-d #interiorPhoto{
   display:none;position:absolute;z-index:5;pointer-events:none;
@@ -6151,17 +6157,22 @@ function syncInteriorStage(open){
       const padX=72, padY=56;
       const g=grow||1;
       const w=Math.max(120,(r.width-padX*2)*g), h=Math.max(120,(r.height-padY*2)*g);
+      el.style.position='absolute';
       el.style.left=(r.left+r.width/2)+'px';
       el.style.top=(r.top+r.height/2)+'px';
+      el.style.right='auto'; el.style.bottom='auto';
       el.style.width=w+'px'; el.style.height=h+'px';
       el.style.transform='translate(-50%,-50%)';
     } else {
-      el.style.left=el.style.top=el.style.width=el.style.height=el.style.transform='';
+      el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
     }
   };
   if(document.body.classList.contains('proto-d')){
     if(INTERIOR_USE_PHOTO) placeOverGallery(photo, 1);
-    else placeOverGallery(host, 1);
+    else {
+      placeOverGallery(host, 1);
+      placeOverGallery(inov, 1);
+    }
   }
   if(open){
     if(INTERIOR_USE_PHOTO) loadInteriorPhoto();
