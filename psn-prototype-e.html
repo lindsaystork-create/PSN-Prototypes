@@ -132,7 +132,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .logo-item img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;-webkit-user-drag:none;opacity:0}
 .logo-frame.interactive,.logo-item{touch-action:none}
 .logo-item .h{position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid rgba(47,107,255,.85);border-radius:1px;z-index:2;box-sizing:border-box;touch-action:none}
-.logo-item .h::after{content:"";position:absolute;inset:-14px}
+.logo-item .h::after{content:"";position:absolute;inset:-8px}
 @media (max-width:900px){
   .logo-item .h{width:12px;height:12px}
   .logo-item .h.tl{left:-6px;top:-6px}
@@ -143,7 +143,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
   .logo-item .h.bm{left:50%;bottom:-6px;transform:translateX(-50%)}
   .logo-item .h.ml{left:-6px;top:50%;transform:translateY(-50%)}
   .logo-item .h.mr{right:-6px;top:50%;transform:translateY(-50%)}
-  .logo-item .h::after{inset:-16px}
+  .logo-item .h::after{inset:-10px}
 }
 .logo-item .h.tl{left:-4.5px;top:-4.5px;cursor:nwse-resize}
 .logo-item .h.tr{right:-4.5px;top:-4.5px;cursor:nesw-resize}
@@ -5665,14 +5665,30 @@ function captureBx(v){
     if(!logoGuidesOn()) return false;
     return pointIn(bound,x,y) || pointIn(frame,x,y);
   }
+  function isScaleHandle(el, x, y){
+    const h=el && el.closest && el.closest('[data-h]');
+    if(!h || !frame) return null;
+    // If the pointer is clearly in the interior of the artwork, prefer move
+    // so oversized handle hit-areas don't steal drags on small logos.
+    const fr=frame.getBoundingClientRect();
+    if(fr.width>2 && fr.height>2){
+      const nx=(x-fr.left)/fr.width;
+      const ny=(y-fr.top)/fr.height;
+      const edge=0.22;
+      const nearEdge = nx<=edge || nx>=1-edge || ny<=edge || ny>=1-edge;
+      if(!nearEdge) return null;
+    }
+    return h.dataset.h || null;
+  }
   function startDrag(e, forceMode){
     if(!logoGuidesOn()) return false;
+    if(mode) return true; // already dragging — ignore duplicate listeners
     clampLogoInZone();
-    const h=e.target && e.target.closest && e.target.closest('[data-h]');
-    mode=forceMode || (h?h.dataset.h:'move');
+    const handle = forceMode ? null : isScaleHandle(e.target, e.clientX, e.clientY);
+    mode = forceMode || handle || 'move';
     activeEl = frame || item || bound;
     try{ (activeEl||frame).setPointerCapture(e.pointerId); }catch(_){}
-    sx=e.clientX; sy=e.clientY; ox=S.logoX; oy=S.logoY; oScale=S.logoScale||1;
+    sx=e.clientX; sy=e.clientY; ox=S.logoX||0; oy=S.logoY||0; oScale=S.logoScale||1;
     const fr=frame.getBoundingClientRect();
     cx=fr.left+fr.width/2; cy=fr.top+fr.height/2;
     startDist=Math.max(12, Math.hypot(e.clientX-cx, e.clientY-cy));
@@ -5694,6 +5710,7 @@ function captureBx(v){
       S.logoX=ox + dxM/LOGO_UNIT;
       S.logoY=oy + dyM/LOGO_UNIT;
     } else {
+      // Any non-move mode is scale (handle ids: tl/tr/…)
       const dist=Math.max(8, Math.hypot(e.clientX-cx, e.clientY-cy));
       S.logoScale=oScale * (dist/startDist);
     }
