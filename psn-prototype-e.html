@@ -4818,8 +4818,8 @@ function syncPreviewToggle(){
   if(!btn) return;
   btn.disabled=!S.logo;
   btn.setAttribute('aria-pressed', S.showGuides ? 'false' : 'true');
-  btn.textContent = S.showGuides ? 'Hide guides' : 'Show guides';
-  btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : 'Show scaling and move handles';
+  btn.textContent = S.showGuides ? 'Hide guides' : 'Scale and position logo';
+  btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : 'Scale and position logo';
 }
 
 function syncLogoHud(){
