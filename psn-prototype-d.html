@@ -6870,7 +6870,7 @@ function sheetHTML(){
     // Flat "Add custom colors" tray (matches design): banner + always-open sections
     if(document.body.classList.contains('proto-d') || matchMedia('(min-width:821px)').matches){
       h+=`<div class="cc-tray">
-        <p class="cc-banner">Assembly required. Wheels and handles ship separately.</p>
+        <p class="cc-banner">Assembly required. Wheels and handles ship separately. ${TAG_NOTE()}</p>
         ${colorsBlock('Wheels',S.wheels,WHEELS_PRICE,'wheel','wheels')}
         ${colorsBlock('Handles',S.handles,HANDLES_PRICE,'handle','handles')}
         ${colorsBlock('Luggage Tag',S.monogram?S.tagColor:null,MONOGRAM_PRICE,'tagc','monogram')}
