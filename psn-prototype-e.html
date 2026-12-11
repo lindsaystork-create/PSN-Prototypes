@@ -5107,7 +5107,7 @@ function rasterTextMark(){
   const {w,h}=textWorldSize();
   const aspect=vbW/Math.max(1,vbH);
   const cw=512, ch=Math.max(64, Math.round(cw/aspect));
-  return {svg, w, h, cw, ch, key:'txt|'+raw+'|'+st+'|'+S.textInk+'|'+S.place+'|fixed.toFixed(3)};
+  return {svg, w, h, cw, ch, key:'txt|'+raw+'|'+st+'|'+S.textInk+'|'+S.place+'|fixed'};
 }
 function paintMarks(key){
   const v=viewers[key]; if(!v || !v.setMarks) return;
