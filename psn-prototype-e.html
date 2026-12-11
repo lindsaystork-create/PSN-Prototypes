@@ -91,13 +91,13 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
 .b2b-stage{position:relative;flex:1;min-height:0;margin:8px 0 0}
 .b2b-stage #flyBag{position:absolute;inset:0}
-.logo-frame{position:absolute;z-index:3;border:1.5px dashed rgba(0,0,0,.45);background:rgba(255,255,255,.12);display:grid;place-items:center;touch-action:none;overflow:visible}
+.logo-frame{position:absolute;z-index:3;border:2px dotted rgba(0,0,0,.55);background:transparent;display:grid;place-items:center;touch-action:none;overflow:visible;box-sizing:border-box}
 .logo-frame.has-logo{border:2px dotted #2f6bff;background:transparent}
 .logo-frame{width:22%;height:16%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .logo-frame.interactive{pointer-events:auto}
 .logo-frame .logo-item{pointer-events:auto}
 .logo-frame[data-pos="tl"],.logo-frame[data-pos="bl"],.logo-frame[data-pos="bc"]{/* position set via JS project() */}
-.logo-empty{font-size:13px;font-weight:500;color:rgba(0,0,0,.55);pointer-events:none;user-select:none;text-align:center;padding:8px}
+.logo-empty{display:none;font-size:13px;font-weight:500;color:rgba(0,0,0,.55);pointer-events:none;user-select:none;text-align:center;padding:8px}
 .logo-frame.has-logo .logo-empty{display:none}
 .logo-item{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72%;height:auto;max-width:100%;max-height:100%;cursor:grab;user-select:none}
 .logo-item:active{cursor:grabbing}
@@ -4746,13 +4746,9 @@ function syncLogoHud(){
   frame.dataset.pos=S.place;
   frame.classList.toggle('has-logo', !!S.logo);
   frame.classList.toggle('interactive', !!S.logo);
-  if(!S.logo){
-    item.hidden=true;
-    frame.style.visibility='hidden';
-    return;
-  }
-  item.hidden=false;
-  if($('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
+  item.hidden=!S.logo;
+  if(S.logo && $('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
+
   const v=viewers.fly;
   const host=$('#flyBag');
   const stage=$('.b2b-stage');
@@ -4764,33 +4760,37 @@ function syncLogoHud(){
     const c=logoLocalCenter();
     const frontFacing = typeof v.isFront==='function' ? v.isFront() : true;
     const faceOk = c.side===-1 ? !frontFacing : frontFacing;
-    const hud=projectMarkHud(v, host, stage);
-    if(!hud || !faceOk){
-      // fallback project of anchor while mark is loading
-      const p=v.project(c.x, c.y, c.z);
-      const hr=host.getBoundingClientRect();
-      const sr=stage.getBoundingClientRect();
-      if(!faceOk || p.z>=1){ frame.style.visibility='hidden'; return; }
-      frame.style.visibility='visible';
-      frame.style.left=(p.x + hr.left - sr.left)+'px';
-      frame.style.top=(p.y + hr.top - sr.top)+'px';
-      const pxW=Math.max(48, Math.min(140, (c.w/0.28) * hr.width * 0.95));
-      const aspect=(item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1);
-      frame.style.width=pxW+'px';
-      frame.style.height=Math.max(28, pxW/aspect)+'px';
-      frame.style.transform='translate(-50%,-50%)';
-    } else {
+    const hud=S.logo ? projectMarkHud(v, host, stage) : null;
+    const hr=host.getBoundingClientRect();
+    const sr=stage.getBoundingClientRect();
+    if(hud && faceOk){
       frame.style.visibility='visible';
       frame.style.left=hud.left+'px';
       frame.style.top=hud.top+'px';
       frame.style.width=hud.width+'px';
       frame.style.height=hud.height+'px';
       frame.style.transform='translate(-50%,-50%)';
+    } else {
+      const p=v.project(c.x, c.y, c.z);
+      if(!faceOk || p.z>=1){ frame.style.visibility='hidden'; return; }
+      frame.style.visibility='visible';
+      frame.style.left=(p.x + hr.left - sr.left)+'px';
+      frame.style.top=(p.y + hr.top - sr.top)+'px';
+      // Empty placement preview size — matches typical logo footprint on the shell
+      const pxW=Math.max(52, Math.min(120, (c.w/0.28) * hr.width * 0.9));
+      const aspect=S.logo
+        ? ((item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1))
+        : (c.w/Math.max(0.001,c.h));
+      frame.style.width=pxW+'px';
+      frame.style.height=Math.max(32, pxW/aspect)+'px';
+      frame.style.transform='translate(-50%,-50%)';
     }
-    item.style.width='100%';
-    item.style.left='50%';
-    item.style.top='50%';
-    item.style.transform='translate(-50%,-50%)';
+    if(S.logo){
+      item.style.width='100%';
+      item.style.left='50%';
+      item.style.top='50%';
+      item.style.transform='translate(-50%,-50%)';
+    }
   }catch(e){ frame.style.visibility='hidden'; }
 }
 
