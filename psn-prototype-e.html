@@ -103,11 +103,12 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .nudge-hand svg{width:20px;height:20px;color:#111;animation:hand-nudge 1.05s ease-in-out infinite}
 @keyframes hand-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.nudge-hand svg{animation:none}}
-.preview-toggle{position:absolute;left:16px;bottom:16px;z-index:5;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.92);font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
+.preview-toggle{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:5;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.92);font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;white-space:nowrap}
 .preview-toggle:hover{background:#fff}
 .preview-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (max-width:900px){
-  .preview-toggle{left:12px;bottom:12px;height:34px;padding:0 12px;font-size:11px}
+  /* Centered under the product in the top preview pane */
+  .preview-toggle{left:50%;bottom:14px;transform:translateX(-50%);height:38px;padding:0 16px;font-size:13px}
 }
 /* Overall placement bounding guide (soft blue dotted) */
 .bound-guide{position:absolute;z-index:2;border:1.5px dotted rgba(47,107,255,.55);background:transparent;pointer-events:none;visibility:hidden;box-sizing:border-box;transform:translate(-50%,-50%)}
