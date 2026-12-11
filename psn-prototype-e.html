@@ -129,11 +129,11 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .upload-file.on{display:inline-flex}
 .upload-file span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 .upload-file .rm{width:22px;height:22px;border-radius:50%;background:#f0eeec;display:grid;place-items:center;font-size:14px;flex:none}
-.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.place{border:1px solid var(--line);border-radius:6px;padding:8px 8px 10px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
-.place[aria-checked="true"]{border-color:var(--ink);border-width:2px;padding:7px 7px 9px}
-.place .thumb{aspect-ratio:1;background:#eceae7;border-radius:4px;display:grid;place-items:center;overflow:hidden}
-.place .thumb svg,.place .thumb img{width:70%;height:70%;object-fit:contain}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.place{border:1px solid var(--line);border-radius:6px;padding:6px 6px 8px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:0}
+.place[aria-checked="true"]{border-color:var(--ink);border-width:2px;padding:5px 5px 7px}
+.place .thumb{height:44px;aspect-ratio:auto;background:#eceae7;border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.place .thumb svg,.place .thumb img{width:auto;height:78%;max-width:70%;object-fit:contain}
 .place .nm{font-size:12px;line-height:1.25;color:var(--ink)}
 .place .nm b{display:block;font-weight:500;margin-top:2px}
 .note{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#fff}
@@ -4684,6 +4684,23 @@ function paintMarks(key){
   });
 }
 
+function logoLocalCenter(){
+  applyAnchors();
+  const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
+  const sz=logoWorldSize();
+  // match setMarks: left edge + half width, mid y
+  let aspect=1;
+  const im=$('#logoImg');
+  if(im && im.naturalWidth && im.naturalHeight) aspect=im.naturalWidth/im.naturalHeight;
+  let w=sz.w, h=sz.h;
+  if(aspect>w/h) h=w/aspect; else w=h*aspect;
+  const x=a.left!=null ? a.left + w/2 : (a.x||0);
+  const y=a.y;
+  // Mini Crossbody front face sits near z≈0.078
+  const z=a.side===-1 ? -0.078 : 0.078;
+  return {x,y,z,w,h,side:a.side||1};
+}
+
 function syncLogoHud(){
   const frame=$('#logoFrame');
   const item=$('#logoItem');
@@ -4693,35 +4710,36 @@ function syncLogoHud(){
   frame.classList.toggle('interactive', !!S.logo);
   if(!S.logo){
     item.hidden=true;
-    // default empty cue near bag face using CSS percent fallbacks
-    frame.style.left='38%'; frame.style.top=S.place==='bl'?'58%':'34%';
-    frame.style.width='22%'; frame.style.height='16%';
-    frame.style.transform='translate(-50%,-50%)';
+    frame.style.visibility='hidden';
     return;
   }
   item.hidden=false;
-  $('#logoImg').src=S.logo;
-  // Project anchor to screen for HUD handles
-  const v=viewers.fly || viewers.pdp;
-  const host=$('#flyBag') || $('#pdpBag');
-  if(!v || !v.project || !host) return;
-  const a=PLACE_ANCHOR[S.place]||PLACE_ANCHOR.tl;
-  const x=a.left!=null?a.left:a.x;
-  const y=a.y;
-  const z=a.side===-1?-0.04:0.04;
+  if($('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
+  const v=viewers.fly;
+  const host=$('#flyBag');
+  const stage=$('.b2b-stage');
+  if(!v || !v.project || !host || !stage || !document.body.classList.contains('b2b-open')){
+    frame.style.visibility='hidden';
+    return;
+  }
   try{
-    const p=v.project(x + (S.logoX||0)*0.00035, y - (S.logoY||0)*0.00035, z);
-    const rect=host.getBoundingClientRect();
-    const stage=$('.b2b-stage');
+    const c=logoLocalCenter();
+    // project() returns pixel coords in the viewer element, and follows root yaw
+    const p=v.project(c.x, c.y, c.z);
+    const hr=host.getBoundingClientRect();
     const sr=stage.getBoundingClientRect();
-    const px=p.x; // 0..1 in viewer
-    const py=p.y;
-    const left=px*rect.width + (rect.left-sr.left);
-    const top=py*rect.height + (rect.top-sr.top);
-    const sz=logoWorldSize();
-    // rough px size from world size vs bag fit
-    const pxW=Math.max(56, Math.min(160, sz.w/0.13*rect.width*0.55));
-    const pxH=Math.max(36, pxW*(item.querySelector('img')?.naturalHeight||1)/(item.querySelector('img')?.naturalWidth||1));
+    const left=p.x + (hr.left - sr.left);
+    const top=p.y + (hr.top - sr.top);
+    // Hide selection chrome when placement face is away from camera
+    const frontFacing = typeof v.isFront==='function' ? v.isFront() : true;
+    const faceOk = c.side===-1 ? !frontFacing : frontFacing;
+    const onScreen = p.z<1 && left>-80 && top>-80 && left<hr.width+80 && top<hr.height+80;
+    const show = faceOk && onScreen;
+    frame.style.visibility = show ? 'visible' : 'hidden';
+    if(!show) return;
+    const pxW=Math.max(48, Math.min(140, (c.w/0.28) * hr.width * 0.95));
+    const aspect=(item.querySelector('img')?.naturalWidth||1)/(item.querySelector('img')?.naturalHeight||1);
+    const pxH=Math.max(28, pxW/aspect);
     frame.style.left=left+'px';
     frame.style.top=top+'px';
     frame.style.width=pxW+'px';
@@ -4731,7 +4749,22 @@ function syncLogoHud(){
     item.style.left='50%';
     item.style.top='50%';
     item.style.transform='translate(-50%,-50%)';
-  }catch(e){}
+  }catch(e){ frame.style.visibility='hidden'; }
+}
+
+let hudRaf=0;
+function startHudTrack(){
+  if(hudRaf) return;
+  const tick=()=>{
+    hudRaf=0;
+    if(!document.body.classList.contains('b2b-open')) return;
+    syncLogoHud();
+    hudRaf=requestAnimationFrame(tick);
+  };
+  hudRaf=requestAnimationFrame(tick);
+}
+function stopHudTrack(){
+  if(hudRaf){ cancelAnimationFrame(hudRaf); hudRaf=0; }
 }
 
 function placeThumb(p){
@@ -4776,15 +4809,18 @@ function openDesign(){
   document.body.style.overflow='hidden';
   $('#b2b').setAttribute('aria-hidden','false');
   renderFly();
+  startHudTrack();
   requestAnimationFrame(()=>{
     initViewer('fly','#flyBag');
     if(viewers.fly){ try{ viewers.fly.resize(); paintBag('fly'); paintMarks('fly'); }catch(e){} }
+    syncLogoHud();
   });
 }
 function closeDesign(){
   document.body.classList.remove('b2b-open');
   document.body.style.overflow='';
   $('#b2b').setAttribute('aria-hidden','true');
+  stopHudTrack();
 }
 
 function setQty(d){
@@ -4806,12 +4842,13 @@ function initViewer(key, sel){
   if(!window.Car3D){ NO3D=true; return; }
   Car3D.create(el,{glb:glbBuf(), fitW:0.42}).then(v=>{
     viewers[key]=v;
-    // Capture Bx from closure by probing setMarks behavior — patch via rewriting global if exposed
     captureBx(v);
     try{ v.setView('front'); v.setPitch(Math.PI*0.1); }catch(e){}
+    if(key==='fly' && v.onYaw){ try{ v.onYaw(()=>syncLogoHud()); }catch(e){} }
     paintBag(key);
     paintMarks(key);
     try{ v.resize(); }catch(e){}
+    syncLogoHud();
   }).catch(e=>{ console.warn(e); NO3D=true; });
 }
 
@@ -4843,6 +4880,7 @@ function captureBx(v){
     sx=e.clientX; sy=e.clientY; ox=S.logoX; oy=S.logoY; oScale=S.logoScale;
     e.preventDefault(); e.stopPropagation();
   });
+  let dragPaint=0;
   item.addEventListener('pointermove',e=>{
     if(!mode) return;
     const dx=e.clientX-sx, dy=e.clientY-sy;
@@ -4855,6 +4893,12 @@ function captureBx(v){
       S.logoScale=Math.max(0.55, Math.min(1.45, oScale + dist/160));
     }
     syncLogoHud();
+    if(!dragPaint){
+      dragPaint=requestAnimationFrame(()=>{
+        dragPaint=0;
+        paintMarks('fly');
+      });
+    }
   });
   const end=()=>{
     if(!mode) return;
