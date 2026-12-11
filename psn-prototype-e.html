@@ -4822,7 +4822,8 @@ function hasDesign(){
   return S.designType==='logo' ? !!S.logo : !!(S.text && S.text.length);
 }
 const S = {
-  color:'blush', qty:1, place:'tl', logo:null, logoName:'',
+  color:'blush', qty:1, place:'tl', logoPlace:'tl', textPlace:'tl',
+  logo:null, logoName:'',
   note:'', delivery:'', shipping:'', cart:0,
   logoX:0, logoY:0, logoScale:1,
   showGuides:true,
@@ -4910,6 +4911,19 @@ function logoDims(sc){
   return {w,h};
 }
 
+/** Fixed text size — independent from logo scale/offset */
+function textWorldSize(){
+  const raw=(S.text||'A');
+  const n=Math.max(1, [...raw].length);
+  const st=S.textStyle||'sans';
+  const aspect = st==='dot' ? (n*6)/7 : Math.max(0.85, n*0.72);
+  const baseW = S.place==='bc' ? 0.048 : 0.034;
+  let w=baseW, h=w/aspect;
+  const zone=zoneWorldSize();
+  const fit=Math.min(1, (zone.w*0.88)/w, (zone.h*0.88)/h);
+  return {w:w*fit, h:h*fit};
+}
+
 function maxLogoScale(){
   const zone=zoneWorldSize();
   const d=logoDims(1);
@@ -4918,6 +4932,7 @@ function maxLogoScale(){
 }
 
 function clampLogoInZone(){
+  if(S.designType!=='logo') return;
   const zone=zoneWorldSize();
   const maxS=maxLogoScale();
   S.logoScale=Math.max(0.45, Math.min(maxS, S.logoScale||1));
@@ -4939,10 +4954,16 @@ function applyAnchors(){
   Bx.bc = Object.assign({}, PLACE_ANCHOR.bc);
   const base = PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
   const zone = zoneWorldSize();
-  // Empty guide fills the zone; artwork is centered inside it
-  const w = hasDesign() ? logoDims(S.logoScale).w : zone.w;
-  const ox = (S.logoX||0) * LOGO_UNIT;
-  const oy = -(S.logoY||0) * LOGO_UNIT;
+  let w = zone.w, ox = 0, oy = 0;
+  if(S.designType==='logo' && S.logo){
+    // Logo can be moved/scaled inside the zone
+    w = logoDims(S.logoScale).w;
+    ox = (S.logoX||0) * LOGO_UNIT;
+    oy = -(S.logoY||0) * LOGO_UNIT;
+  } else if(S.designType==='text' && S.text){
+    // Text is static: centered in zone, fixed size (ignores logo offsets/scale)
+    w = textWorldSize().w;
+  }
   const next = Object.assign({}, base);
   if(next.left!=null) next.left = base.left + (zone.w - w) / 2 + ox;
   else next.x = (base.x||0) + ox;
@@ -5033,8 +5054,6 @@ function rasterTextMark(){
   if(!raw) return null;
   const st=S.textStyle||'sans';
   const col=inkOf(S.textInk).h;
-  const sc=Math.max(0.55, Math.min(1.5, S.logoScale||1));
-  const baseW = S.place==='bc' ? 0.052 : 0.036;
   let svgBody='', vbW=130, vbH=50;
   if(st==='dot'){
     const p=5; const gap=p;
@@ -5049,10 +5068,10 @@ function rasterTextMark(){
     svgBody='<text x="'+(vbW/2)+'" y="42" text-anchor="middle" font-size="44" fill="'+col+'" '+fontAttr(st)+'>'+esc(raw)+'</text>';
   }
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+vbW+' '+vbH+'" width="512" height="'+Math.round(512*vbH/vbW)+'">'+svgBody+'</svg>';
-  const aspect=vbW/vbH;
-  let w=baseW*sc, h=w/aspect;
+  const {w,h}=textWorldSize();
+  const aspect=vbW/Math.max(1,vbH);
   const cw=512, ch=Math.max(64, Math.round(cw/aspect));
-  return {svg, w, h, cw, ch, key:'txt|'+raw+'|'+st+'|'+S.textInk+'|'+S.place+'|'+sc.toFixed(3)};
+  return {svg, w, h, cw, ch, key:'txt|'+raw+'|'+st+'|'+S.textInk+'|'+S.place+'|fixed.toFixed(3)};
 }
 function paintMarks(key){
   const v=viewers[key]; if(!v || !v.setMarks) return;
@@ -5146,7 +5165,8 @@ function projectZoneHud(v, host, stage){
 function logoLocalCenter(){
   applyAnchors();
   const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
-  const {w,h}=logoDims(S.logoScale);
+  const dims = (S.designType==='text') ? textWorldSize() : logoDims(S.logoScale);
+  const {w,h}=dims;
   const x=a.left!=null ? a.left + w/2 : (a.x||0);
   const y=a.y;
   const z=a.side===-1 ? -0.078 : 0.078;
@@ -5660,7 +5680,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.dtype){
     S.designType=t.dataset.dtype;
     S.textPop=null;
-    S.showGuides=true;
+    S.showGuides = S.designType==='logo';
+    S.place = S.designType==='text' ? (S.textPlace||'tl') : (S.logoPlace||'tl');
     renderFly();
     return;
   }
@@ -5671,7 +5692,6 @@ document.addEventListener('click',e=>{
   }
   if(t.dataset.style){
     S.textStyle=t.dataset.style;
-    S.logoX=0; S.logoY=0;
     renderFly();
     return;
   }
@@ -5681,8 +5701,14 @@ document.addEventListener('click',e=>{
     return;
   }
   if(t.dataset.place){
-    S.place=t.dataset.place; S.logoX=0; S.logoY=0;
-    clampLogoInZone();
+    S.place=t.dataset.place;
+    if(S.designType==='text'){
+      S.textPlace=S.place;
+    } else {
+      S.logoPlace=S.place;
+      S.logoX=0; S.logoY=0;
+      clampLogoInZone();
+    }
     facePlacement('fly');
     facePlacement('pdp');
     renderFly(); renderPDP();
