@@ -50,7 +50,9 @@ svg{display:block}
 .qty-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;height:48px;background:#fff}
 .qty button{width:44px;height:100%;font-size:18px;line-height:1;color:var(--ink)}
-.qty span{min-width:36px;text-align:center;font-size:15px;font-weight:500}
+.qty input{width:48px;min-width:36px;height:100%;border:0;background:transparent;text-align:center;font-size:15px;font-weight:500;font-family:inherit;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.qty input:focus{outline:none}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;width:100%}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
@@ -188,7 +190,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     <div class="qty-row">
       <div class="qty" aria-label="Quantity">
         <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
-        <span id="pdpQty">1</span>
+        <input id="pdpQty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" aria-label="Quantity">
         <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
       </div>
     </div>
@@ -318,7 +320,7 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     <div class="b2b-foot">
       <div class="qty" aria-label="Quantity">
         <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
-        <span id="flyQty">1</span>
+        <input id="flyQty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" aria-label="Quantity">
         <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
       </div>
       <button class="btn" type="button" id="flyAdd">Add to cart $45</button>
@@ -4820,7 +4822,7 @@ function renderPDP(){
   $('#pdpInColor').textContent='in '+c.n;
   $('#pdpColorName').textContent=' '+c.n;
   $('#pdpPrice').textContent=money(BASE);
-  $('#pdpQty').textContent=String(S.qty);
+  if(document.activeElement!==$('#pdpQty')) $('#pdpQty').value=String(S.qty);
   $('#pdpSwatches').innerHTML=COLORS.map(x=>`<button class="sw" role="radio" aria-checked="${x.k===S.color}" aria-label="${x.n}" data-color="${x.k}" style="background:${x.h}"></button>`).join('');
   $('#addCart').textContent='Add to cart '+money(lineTotal());
   paintBag('pdp');
@@ -4830,7 +4832,7 @@ function renderPDP(){
 function renderFly(){
   const pl=placeOf(S.place);
   $('#flyPrice').textContent=money(BASE);
-  $('#flyQty').textContent=String(S.qty);
+  if(document.activeElement!==$('#flyQty')) $('#flyQty').value=String(S.qty);
   $('#placeLabel').textContent=' '+pl.n;
   $('#placeGroup').innerHTML=PLACES.map(p=>`<button type="button" class="place" role="radio" aria-checked="${p.k===S.place}" data-place="${p.k}"><div class="thumb">${placeThumb(p)}</div><div class="nm">${p.n}</div></button>`).join('');
   $('#flyAdd').textContent='Add to cart '+money(lineTotal());
@@ -4869,6 +4871,34 @@ function setQty(d){
   S.qty=Math.max(1, Math.min(99, S.qty+d));
   renderPDP(); renderFly();
 }
+function commitQtyFromInput(el){
+  const digits=String(el.value||'').replace(/\D/g,'');
+  let n=parseInt(digits,10);
+  if(!Number.isFinite(n) || n<1) n=1;
+  if(n>99) n=99;
+  S.qty=n;
+  el.value=String(n);
+  renderPDP(); renderFly();
+}
+function bindQtyInput(el){
+  if(!el || el.dataset.qtyBound) return;
+  el.dataset.qtyBound='1';
+  el.addEventListener('beforeinput',e=>{
+    if(e.inputType && e.inputType.startsWith('delete')) return;
+    if(e.data!=null && /\D/.test(e.data)) e.preventDefault();
+  });
+  el.addEventListener('input',()=>{
+    const cleaned=el.value.replace(/\D/g,'');
+    if(el.value!==cleaned) el.value=cleaned;
+  });
+  el.addEventListener('change',()=>commitQtyFromInput(el));
+  el.addEventListener('blur',()=>commitQtyFromInput(el));
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){ e.preventDefault(); el.blur(); }
+  });
+}
+bindQtyInput($('#pdpQty'));
+bindQtyInput($('#flyQty'));
 function setLogo(url, name){
   S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1;
   renderFly(); renderPDP();
