@@ -19,6 +19,8 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.35;-webkit-font-smoothing:antialiased}
 b,strong{font-weight:500}
 button,input,select,textarea{font:inherit;color:inherit}
+/* 16px prevents iOS Safari focus zoom on form fields */
+input,select,textarea{font-size:16px}
 button{background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 svg{display:block}
@@ -55,7 +57,7 @@ svg{display:block}
 .qty-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;height:48px;background:#fff}
 .qty button{width:44px;height:100%;font-size:18px;line-height:1;color:var(--ink)}
-.qty input{width:48px;min-width:36px;height:100%;border:0;background:transparent;text-align:center;font-size:15px;font-weight:500;font-family:inherit;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.qty input{width:48px;min-width:36px;height:100%;border:0;background:transparent;text-align:center;font-size:16px;font-weight:500;font-family:inherit;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
 .qty input:focus{outline:none}
 .qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;width:100%}
@@ -171,7 +173,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .seg button:hover{border-color:#999}
 .seg button[aria-pressed="true"]{border:1.5px solid var(--ink);box-shadow:0 0 0 1px var(--ink) inset;font-weight:500}
 .text-field{position:relative;display:flex;align-items:center;width:50%;max-width:50%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 14px;height:48px}
-.text-field input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:18px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);height:100%}
+.text-field input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);height:100%}
 .text-field input::placeholder{color:#b5b5b5;font-weight:400;letter-spacing:.08em}
 .text-field .count{flex:none;font-size:14px;color:var(--ink-3);margin-left:10px}
 .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -208,9 +210,9 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .place .thumb svg,.place .thumb img{width:auto;height:78%;max-width:72%;object-fit:contain}
 .place .nm{font-size:14px;line-height:1.25;color:var(--ink)}
 .place .nm b{display:block;font-weight:500;margin-top:2px}
-.note{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#fff}
+.note{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#fff;font-size:16px}
 .note::placeholder{color:#9a9a9a}
-.inp,.sel{width:100%;max-width:100%;min-width:0;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 14px;background:#fff}
+.inp,.sel{width:100%;max-width:100%;min-width:0;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 14px;background:#fff;font-size:16px}
 input[type="date"].inp{color-scheme:light;font:inherit;cursor:pointer;width:100%;max-width:100%;min-width:0;display:block}
 input[type="date"].inp::-webkit-datetime-edit{min-width:0;padding:0}
 input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7;padding:4px;margin:0}
