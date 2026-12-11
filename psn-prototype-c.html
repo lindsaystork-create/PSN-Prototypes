@@ -5586,7 +5586,7 @@ function total(){
   let t=BASE_PRICE;
   const editing = ui.open && ui.step==='edit';
   S.placements.forEach(p=>{ if(p._addon) return; if(!(editing && p.id===ui.editId)) t+=POS[p.pos].p; });
-  if(editing && D && hasContent(D)) t+=POS[D.pos].p;
+  if(editing && D && D.pos && hasContent(D)) t+=POS[D.pos].p;
   return t+extrasTotal();
 }
 function sanitize(v){ return v.toUpperCase().replace(ALLOWED,'').slice(0,MAX_CHARS); }
