@@ -5126,12 +5126,12 @@ function syncLogoHud(){
   syncPreviewToggle();
   frame.dataset.pos=S.place;
   const designed=hasDesign();
-  frame.classList.toggle('has-logo', designed);
-  frame.classList.toggle('interactive', designed && S.showGuides);
+  const logoGuides = S.designType==='logo' && !!S.logo && S.showGuides;
+  frame.classList.toggle('has-logo', logoGuides);
+  frame.classList.toggle('interactive', logoGuides);
   item.hidden = !(S.designType==='logo' && S.logo);
-  // Empty state is a 3D decal — hide flat CSS box so it doesn't float off-model
-  // Also hide handles + bounding guide when preview mode is on
-  if(!designed || !S.showGuides){
+  // Text placement: no guides. Logo: hide when empty or preview mode.
+  if(!logoGuides){
     frame.style.visibility='hidden';
     if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); }
     return;
@@ -5486,7 +5486,7 @@ function captureBx(v){
     return {w:Math.max(48, fr.width*1.4), h:Math.max(32, fr.height*1.4)};
   }
   item.addEventListener('pointerdown',e=>{
-    if(!hasDesign()) return;
+    if(!(S.designType==='logo' && S.logo)) return;
     clampLogoInZone();
     const h=e.target.closest('[data-h]');
     mode=h?h.dataset.h:'move';
