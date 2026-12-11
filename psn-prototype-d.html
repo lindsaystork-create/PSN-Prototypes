@@ -194,7 +194,6 @@ body.print-open .printpg{display:flex}
 .zi{background:#eceafb;color:#4a28d8;border-radius:12px;padding:3px 10px;font-size:14px}
 .info-bot .swatches{margin:12px 0 28px}
 .sw{width:32px;height:32px}
-.le{font-size:14px;margin-top:4px}
 .info-bot .card{background:#fff;border-color:transparent;margin:0 0 20px}
 .cta-row{display:flex;gap:8px;align-items:flex-start;margin-top:36px}
 .cta-p{flex:none;width:auto;height:52px;padding:0 22px 0 14px;border-radius:26px;gap:12px;font-size:16px}
@@ -1374,8 +1373,6 @@ body.proto-d .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   <section class="info-bot">
     <div class="eyebrow">Color:<span id="pdpColorName"></span></div>
     <div class="swatches" id="pdpSwatches" role="radiogroup" aria-label="Suitcase color"></div>
-    <p class="le">Limited edition</p>
-    <div class="swatches" aria-label="Limited edition colors"><button class="sw" aria-label="Green (limited edition)" data-ltd style="background:#6cb33f"></button><button class="sw" aria-label="Red (limited edition)" data-ltd style="background:#b8212f"></button></div>
     <div id="buyFlyoutHost" aria-live="polite"></div>
     <div id="persoMount"></div>
     <div class="cta-row">
@@ -7222,7 +7219,6 @@ document.addEventListener('click',e=>{
   }
   if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
-  if(t.dataset.ltd) return toast('Limited edition colors are not part of this prototype');
   if(t.id==='cartBtn') return openCart();
   if(t.id==='addCart'){ addToCart(snapItem()); return toast('Added to cart: '+money(total())); }
   if(t.dataset.cartEdit!==undefined){ return editCartItem(+t.dataset.cartEdit); }
