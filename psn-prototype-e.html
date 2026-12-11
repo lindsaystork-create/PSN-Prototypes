@@ -144,6 +144,30 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-lead{font-size:14px;color:var(--ink-2);line-height:1.45;margin:0 0 22px;max-width:46ch}
 .field{margin:0 0 22px}
 .field .lab{display:block;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.seg{display:grid;gap:8px;margin:0 0 4px}
+.seg.seg-2{grid-template-columns:repeat(2,1fr)}
+.seg button{height:40px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.seg button:hover{border-color:#999}
+.seg button[aria-pressed="true"]{border:1.5px solid var(--ink);box-shadow:0 0 0 1px var(--ink) inset;font-weight:500}
+.text-field{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 14px;height:48px}
+.text-field input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:18px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);height:100%}
+.text-field input::placeholder{color:#b5b5b5;font-weight:400;letter-spacing:.08em}
+.text-field .count{flex:none;font-size:13px;color:var(--ink-3);margin-left:10px}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);font-size:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;color:var(--ink)}
+.pill[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.pill .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.12);flex:none}
+.pill .chipimg{display:grid;place-items:center;height:22px}
+.pill .chipimg svg{height:18px;width:auto;max-width:72px}
+.sh-reveal{margin-top:16px}
+.styletile{flex:none;width:120px;height:64px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.styletile svg{height:28px;width:auto;max-width:100px}
+.styletile[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.style-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.bigdot{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0}
+.bigdot[aria-checked="true"]{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--ink)}
+.ink-row{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0}
+#textPanel[hidden],#logoPanel[hidden]{display:none!important}
 .upload{border:1.5px dashed #bdbdbd;border-radius:4px;min-height:88px;display:grid;place-items:center;cursor:pointer;background:#fafafa;transition:border-color .15s ease,background .15s ease}
 .upload:hover{border-color:#888;background:#f5f5f5}
 .upload input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
@@ -312,17 +336,48 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
       </div>
 
       <div class="field">
-        <span class="lab">Upload image <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3)">(JPG, PNG, SVG)</span></span>
+        <div class="seg seg-2" id="designSeg" role="group" aria-label="Design type">
+          <button type="button" aria-pressed="true" data-dtype="logo">Upload logo</button>
+          <button type="button" aria-pressed="false" data-dtype="text">Text</button>
+        </div>
+      </div>
+
+      <div id="logoPanel">
+      <div class="field">
+        <span class="lab">Upload logo <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3)">(JPG, PNG, SVG)</span></span>
         <label class="upload" id="uploadDrop">
           <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,.svg">
           <div class="up-inner" id="uploadEmpty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V5M8 9l4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            UPLOAD IMAGE (JPG, PNG, SVG)
+            + UPLOAD IMAGE
           </div>
         </label>
         <div class="upload-file" id="uploadFile">
           <span id="uploadName"></span>
           <button type="button" class="rm" id="clearLogo" aria-label="Remove logo">×</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="textPanel" hidden>
+        <div class="field">
+          <span class="lab">Enter text</span>
+          <div class="text-field">
+            <input type="text" id="designTxt" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AWY" aria-label="Text to print, up to 3 characters">
+            <span class="count" id="txtCount">0/3</span>
+          </div>
+          <div class="chips">
+            <button type="button" class="pill" id="stylePill" data-pop="style" aria-expanded="false"><span class="chipimg" id="styleChip"></span>Style</button>
+            <button type="button" class="pill" id="inkPill" data-pop="color" aria-expanded="false"><i class="dot" id="inkDot"></i>Color</button>
+          </div>
+          <div class="sh-reveal" id="styleReveal" hidden>
+            <span class="lab">Font:<span id="styleLabel"></span></span>
+            <div class="style-row" id="styleRow"></div>
+          </div>
+          <div class="sh-reveal" id="inkReveal" hidden>
+            <span class="lab">Color:<span id="inkLabel"></span></span>
+            <div class="ink-row" id="inkRow" role="radiogroup" aria-label="Text color"></div>
+          </div>
         </div>
       </div>
 
@@ -4607,11 +4662,82 @@ const PLACES = [
   {k:'bc', n:'Back center', icon:'bc'}
 ];
 const BASE = 45;
+const STYLES = [
+  {k:'dot', n:'Dot matrix'},
+  {k:'sans', n:'Sans'},
+  {k:'serif', n:'Serif'},
+  {k:'mono', n:'Mono'}
+];
+const TEXT_INKS = [
+  {k:'black', n:'Black', h:'#111111'},
+  {k:'slate', n:'Slate', h:'#44546A'},
+  {k:'cobalt', n:'Cobalt', h:'#0B1F8F'},
+  {k:'sky', n:'Sky', h:'#4F9DB5'},
+  {k:'olive', n:'Olive', h:'#424229'},
+  {k:'copper', n:'Copper', h:'#C97D3F'},
+  {k:'lime', n:'Lime', h:'#E4E39A'},
+  {k:'mauve', n:'Mauve', h:'#C98BB0'},
+  {k:'pink', n:'Pink', h:'#F4B6D3'},
+  {k:'red', n:'Red', h:'#B3001B'},
+  {k:'navy', n:'Navy', h:'#20284C'},
+  {k:'white', n:'White', h:'#FFFFFF'}
+];
+const FONT = {
+A:'01110,10001,10001,11111,10001,10001,10001',B:'11110,10001,10001,11110,10001,10001,11110',
+C:'01110,10001,10000,10000,10000,10001,01110',D:'11110,10001,10001,10001,10001,10001,11110',
+E:'11111,10000,10000,11110,10000,10000,11111',F:'11111,10000,10000,11110,10000,10000,10000',
+G:'01110,10001,10000,10111,10001,10001,01110',H:'10001,10001,10001,11111,10001,10001,10001',
+I:'11111,00100,00100,00100,00100,00100,11111',J:'00111,00010,00010,00010,00010,10010,01100',
+K:'10001,10010,10100,11000,10100,10010,10001',L:'10000,10000,10000,10000,10000,10000,11111',
+M:'10001,11011,10101,10001,10001,10001,10001',N:'10001,10001,11001,10101,10011,10001,10001',
+O:'01110,10001,10001,10001,10001,10001,01110',P:'11110,10001,10001,11110,10000,10000,10000',
+Q:'01110,10001,10001,10001,10101,10010,01101',R:'11110,10001,10001,11110,10100,10010,10001',
+S:'01111,10000,10000,01110,00001,00001,11110',T:'11111,00100,00100,00100,00100,00100,00100',
+U:'10001,10001,10001,10001,10001,10001,01110',V:'10001,10001,10001,10001,10001,01010,00100',
+W:'10001,10001,10001,10001,10101,10101,01010',X:'10001,10001,01010,00100,01010,10001,10001',
+Y:'10001,10001,01010,00100,00100,00100,00100',Z:'11111,00001,00010,00100,01000,10000,11111',
+'0':'01110,10001,10011,10101,11001,10001,01110','1':'00100,01100,00100,00100,00100,00100,01110',
+'2':'01110,10001,00001,00010,00100,01000,11111','3':'01110,10001,00001,00110,00001,10001,01110',
+'&':'01100,10010,10100,01000,10101,10010,01101','-':'00000,00000,00000,11111,00000,00000,00000',
+'.':'00000,00000,00000,00000,00000,01100,01100'
+};
+const MAX_CHARS = 3;
+const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inkOf = k => TEXT_INKS.find(i=>i.k===k) || TEXT_INKS[0];
+const styleOf = k => STYLES.find(i=>i.k===k) || STYLES[1];
+function fontAttr(st){
+  return st==='serif' ? 'font-family="Georgia,\'Times New Roman\',serif" font-weight="400"'
+       : st==='mono' ? 'font-family="\'Courier New\',monospace" font-weight="700"'
+       : 'font-family="\'Graphik\',\'Helvetica Neue\',Arial,sans-serif" font-weight="700"';
+}
+function glyph(ch,x,y,p,c){
+  const g=FONT[ch]; if(!g) return '';
+  let o='';
+  g.split(',').forEach((row,r)=>{
+    [...row].forEach((bit,i)=>{
+      if(bit==='1') o+='<rect x="'+(x+i*p+p*.1).toFixed(2)+'" y="'+(y+r*p+p*.1).toFixed(2)+'" width="'+(p*.8).toFixed(2)+'" height="'+(p*.8).toFixed(2)+'" fill="'+c+'"/>';
+    });
+  });
+  return o;
+}
+function sampleSVG(st,c){
+  const txt='AWY';
+  if(st==='dot'){
+    const p=4; const w=txt.length*5*p+(txt.length-1)*p; let o='';
+    [...txt].forEach((ch,i)=>o+=glyph(ch,i*6*p,0,p,c));
+    return '<svg viewBox="0 0 '+w+' '+(7*p)+'" aria-hidden="true">'+o+'</svg>';
+  }
+  return '<svg viewBox="0 0 130 50" aria-hidden="true"><text x="65" y="40" text-anchor="middle" font-size="46" fill="'+c+'" '+fontAttr(st)+'>'+txt+'</text></svg>';
+}
+function hasDesign(){
+  return S.designType==='logo' ? !!S.logo : !!(S.text && S.text.length);
+}
 const S = {
   color:'blush', qty:1, place:'tl', logo:null, logoName:'',
   note:'', delivery:'', shipping:'', cart:0,
   logoX:0, logoY:0, logoScale:1,
-  showGuides:true
+  showGuides:true,
+  designType:'logo', text:'', textStyle:'sans', textInk:'black', textPop:null
 };
 const viewers = {};
 let NO3D = false;
@@ -4761,6 +4887,32 @@ function facePlacement(key){
   syncLogoHud();
 }
 
+function rasterTextMark(){
+  const raw=(S.text||'').toUpperCase().replace(/[^A-Z0-9&.\-]/g,'').slice(0,MAX_CHARS);
+  if(!raw) return null;
+  const st=S.textStyle||'sans';
+  const col=inkOf(S.textInk).h;
+  const sc=Math.max(0.55, Math.min(1.5, S.logoScale||1));
+  const baseW = S.place==='bc' ? 0.052 : 0.036;
+  let svgBody='', vbW=130, vbH=50;
+  if(st==='dot'){
+    const p=5; const gap=p;
+    vbW = raw.length*5*p + Math.max(0,raw.length-1)*gap;
+    vbH = 7*p;
+    let o='';
+    [...raw].forEach((ch,i)=>o+=glyph(ch,i*(5*p+gap),0,p,col));
+    svgBody=o;
+  } else {
+    vbW = Math.max(80, raw.length*42);
+    vbH = 56;
+    svgBody='<text x="'+(vbW/2)+'" y="42" text-anchor="middle" font-size="44" fill="'+col+'" '+fontAttr(st)+'>'+esc(raw)+'</text>';
+  }
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+vbW+' '+vbH+'" width="512" height="'+Math.round(512*vbH/vbW)+'">'+svgBody+'</svg>';
+  const aspect=vbW/vbH;
+  let w=baseW*sc, h=w/aspect;
+  const cw=512, ch=Math.max(64, Math.round(cw/aspect));
+  return {svg, w, h, cw, ch, key:'txt|'+raw+'|'+st+'|'+S.textInk+'|'+S.place+'|'+sc.toFixed(3)};
+}
 function paintMarks(key){
   const v=viewers[key]; if(!v || !v.setMarks) return;
   // PDP stays clean product preview — logos/empty guides only in the flyout
@@ -4771,20 +4923,42 @@ function paintMarks(key){
   applyAnchors();
   if(!markTok[key]) markTok[key]=0;
   const tok=++markTok[key];
+  const finish = m => {
+    if(tok!==markTok[key]) return;
+    try{ v.setMarks(m?[m]:[]); }catch(e){ console.warn(e); }
+    facePlacement(key);
+    requestAnimationFrame(()=>syncLogoHud());
+  };
+  if(S.designType==='text'){
+    const spec=rasterTextMark();
+    if(!spec){
+      try{ v.setMarks([rasterEmptyZone()]); }catch(e){}
+      facePlacement(key);
+      requestAnimationFrame(()=>syncLogoHud());
+      return;
+    }
+    const im=new Image();
+    im.onload=()=>{
+      const cv=document.createElement('canvas');
+      cv.width=spec.cw; cv.height=spec.ch;
+      const ctx=cv.getContext('2d');
+      ctx.clearRect(0,0,spec.cw,spec.ch);
+      ctx.drawImage(im,0,0,spec.cw,spec.ch);
+      finish({key:spec.key, pos:S.place, canvas:cv, w:spec.w, h:spec.h, opacity:1, W:spec.cw, H:spec.ch});
+    };
+    im.onerror=()=>finish(null);
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(spec.svg);
+    return;
+  }
   if(!S.logo){
-    // Empty placement as a 3D decal (gray dotted rect on the shell)
     try{ v.setMarks([rasterEmptyZone()]); }catch(e){ console.warn(e); }
     facePlacement(key);
     requestAnimationFrame(()=>syncLogoHud());
     return;
   }
-  rasterLogo().then(m=>{
-    if(tok!==markTok[key]) return;
-    try{ v.setMarks(m?[m]:[]); }catch(e){ console.warn(e); }
-    facePlacement(key);
-    requestAnimationFrame(()=>syncLogoHud());
-  });
+  rasterLogo().then(m=>finish(m));
 }
+
 
 function zoneWorldSize(){
   // Fixed placement zone (larger than default logo) — the overall bounding guide
@@ -4838,7 +5012,7 @@ function logoLocalCenter(){
   const a=(window.__car3dBx && window.__car3dBx[S.place]) || PLACE_ANCHOR[S.place] || PLACE_ANCHOR.tl;
   const sz=logoWorldSize();
   let w=sz.w, h=sz.h;
-  if(S.logo){
+  if(S.designType==='logo' && S.logo){
     const im=$('#logoImg');
     if(im && im.naturalWidth && im.naturalHeight){
       const aspect=im.naturalWidth/im.naturalHeight;
@@ -4892,10 +5066,12 @@ function projectMarkHud(v, host, stage){
 function syncPreviewToggle(){
   const btn=$('#previewToggle');
   if(!btn) return;
-  btn.disabled=!S.logo;
+  const on=hasDesign();
+  btn.disabled=!on;
   btn.setAttribute('aria-pressed', S.showGuides ? 'false' : 'true');
-  btn.textContent = S.showGuides ? 'Hide guides' : 'Scale and position logo';
-  btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : 'Scale and position logo';
+  const showLabel = S.designType==='text' ? 'Scale and position text' : 'Scale and position logo';
+  btn.textContent = S.showGuides ? 'Hide guides' : showLabel;
+  btn.title = S.showGuides ? 'Hide scaling handles for a clean preview' : showLabel;
 }
 
 function syncLogoHud(){
@@ -4905,17 +5081,18 @@ function syncLogoHud(){
   if(!frame) return;
   syncPreviewToggle();
   frame.dataset.pos=S.place;
-  frame.classList.toggle('has-logo', !!S.logo);
-  frame.classList.toggle('interactive', !!S.logo && S.showGuides);
-  item.hidden=!S.logo;
+  const designed=hasDesign();
+  frame.classList.toggle('has-logo', designed);
+  frame.classList.toggle('interactive', designed && S.showGuides);
+  item.hidden = !(S.designType==='logo' && S.logo);
   // Empty state is a 3D decal — hide flat CSS box so it doesn't float off-model
   // Also hide handles + bounding guide when preview mode is on
-  if(!S.logo || !S.showGuides){
+  if(!designed || !S.showGuides){
     frame.style.visibility='hidden';
     if(bound){ bound.classList.remove('on'); bound.setAttribute('aria-hidden','true'); }
     return;
   }
-  if($('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
+  if(S.designType==='logo' && S.logo && $('#logoImg').src!==S.logo) $('#logoImg').src=S.logo;
 
   const v=viewers.fly;
   const host=$('#flyBag');
@@ -5010,7 +5187,48 @@ function renderPDP(){
   paintMarks('pdp');
 }
 
+function renderDesignPanels(){
+  const logoPanel=$('#logoPanel'), textPanel=$('#textPanel');
+  const isLogo=S.designType==='logo';
+  if(logoPanel) logoPanel.hidden=!isLogo;
+  if(textPanel) textPanel.hidden=isLogo;
+  document.querySelectorAll('#designSeg [data-dtype]').forEach(b=>{
+    b.setAttribute('aria-pressed', b.dataset.dtype===S.designType ? 'true' : 'false');
+  });
+  if(!isLogo){
+    const txt=$('#designTxt');
+    if(txt && document.activeElement!==txt) txt.value=S.text;
+    const count=$('#txtCount');
+    if(count) count.textContent=[...S.text].length+'/'+MAX_CHARS;
+    const st=styleOf(S.textStyle);
+    const ink=inkOf(S.textInk);
+    const chip=$('#styleChip');
+    if(chip) chip.innerHTML=sampleSVG(st.k, '#111');
+    const styleLabel=$('#styleLabel');
+    if(styleLabel) styleLabel.textContent=' '+st.n;
+    const inkDot=$('#inkDot');
+    if(inkDot) inkDot.style.background=ink.h;
+    const inkLabel=$('#inkLabel');
+    if(inkLabel) inkLabel.textContent=' '+ink.n;
+    const stylePill=$('#stylePill'), inkPill=$('#inkPill');
+    if(stylePill) stylePill.setAttribute('aria-expanded', S.textPop==='style'?'true':'false');
+    if(inkPill) inkPill.setAttribute('aria-expanded', S.textPop==='color'?'true':'false');
+    const styleReveal=$('#styleReveal'), inkReveal=$('#inkReveal');
+    if(styleReveal) styleReveal.hidden = S.textPop!=='style';
+    if(inkReveal) inkReveal.hidden = S.textPop!=='color';
+    const styleRow=$('#styleRow');
+    if(styleRow){
+      styleRow.innerHTML=STYLES.map(x=>'<button type="button" class="styletile" aria-pressed="'+(S.textStyle===x.k)+'" aria-label="'+x.n+'" data-style="'+x.k+'">'+sampleSVG(x.k,'#111')+'</button>').join('');
+    }
+    const inkRow=$('#inkRow');
+    if(inkRow){
+      inkRow.innerHTML=TEXT_INKS.map(i=>'<button type="button" class="bigdot" role="radio" aria-checked="'+(S.textInk===i.k)+'" aria-label="'+i.n+'" data-ink="'+i.k+'" style="background:'+i.h+'"></button>').join('');
+    }
+  }
+}
+
 function renderFly(){
+  renderDesignPanels();
   const pl=placeOf(S.place);
   const c=colorOf(S.color);
   $('#flyPrice').textContent=money(BASE);
@@ -5140,6 +5358,20 @@ function bindQtyInput(el){
 }
 bindQtyInput($('#pdpQty'));
 bindQtyInput($('#flyQty'));
+(function bindDesignTxt(){
+  const el=$('#designTxt'); if(!el || el.dataset.bound) return;
+  el.dataset.bound='1';
+  el.addEventListener('input',()=>{
+    const cleaned=el.value.toUpperCase().replace(/[^A-Z0-9&.\-]/g,'').slice(0,MAX_CHARS);
+    if(el.value!==cleaned) el.value=cleaned;
+    S.text=cleaned;
+    const count=$('#txtCount');
+    if(count) count.textContent=[...S.text].length+'/'+MAX_CHARS;
+    paintMarks('fly');
+    syncLogoHud();
+  });
+})();
+renderDesignPanels();
 function setLogo(url, name){
   S.logo=url; S.logoName=name; S.logoX=0; S.logoY=0; S.logoScale=1; S.showGuides=true;
   renderFly(); renderPDP();
@@ -5238,9 +5470,32 @@ document.addEventListener('click',e=>{
   if(t.id==='openDesign') return openDesign();
   if(t.dataset.color){ S.color=t.dataset.color; renderPDP(); renderFly(); return; }
   if(t.id==='previewToggle'){
-    if(!S.logo) return;
+    if(!hasDesign()) return;
     S.showGuides=!S.showGuides;
     syncLogoHud();
+    return;
+  }
+  if(t.dataset.dtype){
+    S.designType=t.dataset.dtype;
+    S.textPop=null;
+    S.showGuides=true;
+    renderFly();
+    return;
+  }
+  if(t.dataset.pop){
+    S.textPop = S.textPop===t.dataset.pop ? null : t.dataset.pop;
+    renderDesignPanels();
+    return;
+  }
+  if(t.dataset.style){
+    S.textStyle=t.dataset.style;
+    S.logoX=0; S.logoY=0;
+    renderFly();
+    return;
+  }
+  if(t.dataset.ink){
+    S.textInk=t.dataset.ink;
+    renderFly();
     return;
   }
   if(t.dataset.place){
