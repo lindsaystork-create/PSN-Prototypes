@@ -5607,7 +5607,7 @@ function initViewer(key, sel){
     return;
   }
   if(!window.Car3D){ NO3D=true; return; }
-  Car3D.create(el,{glb:glbBuf(), fitW: key==='pdp' ? 0.42 : 0.50, fitY: key==='pdp' ? 1.02 : 1.16, zoom: key==='pdp' ? 1.35 : 1, shadow: key!=='pdp', interactive: key!=='pdp'}).then(v=>{
+  Car3D.create(el,{glb:glbBuf(), fitW: key==='pdp' ? 0.42 : 0.38, fitY: key==='pdp' ? 1.02 : 1.05, zoom: key==='pdp' ? 1.35 : 1.22, shadow: key!=='pdp', interactive: key!=='pdp'}).then(v=>{
     viewers[key]=v;
     captureBx(v);
     try{ v.setView('front'); v.setPitch(Math.PI*0.06); }catch(e){}
