@@ -5738,7 +5738,7 @@ renderPDP();
   const applyY=(dy, animate)=>{
     const f=form(); if(!f) return;
     f.style.transition=animate?'transform .28s cubic-bezier(.4,0,.2,1)':'none';
-    f.style.transform=dy?('translateY('+Math.max(0,dy)+'px)'):'';
+    f.style.transform=dy?('translateY('+dy+'px)'):'';
   };
   const clearY=()=>{
     const f=form(); if(!f) return;
@@ -5779,8 +5779,8 @@ renderPDP();
     if(!drag.moved) return;
     if(drag.fromScroll&&scroll()) scroll().style.overflow='hidden';
     if(drag.startPeek){
-      // Dragging up from peek → negative dy reduces translate of a full-height sheet illusion
-      applyY(Math.max(0, -drag.dy), false);
+      // Swipe up from peek (negative dy) lifts the tray; block swipe-down bounce
+      applyY(Math.min(0, drag.dy), false);
     } else {
       applyY(Math.max(0, drag.dy), false);
     }
@@ -5801,9 +5801,9 @@ renderPDP();
     if(d.startPeek){
       // Swipe up to expand
       if(d.dy<-40 || (d.dy<-18&&vel<-0.35)){
-        applyY(0,true);
-        b2b().classList.remove('tray-peek');
-        setTimeout(()=>{ afterSnap(); setTrayPeek(false); }, 280);
+        clearY();
+        b2b().classList.remove('dragging-tray');
+        setTrayPeek(false);
       } else {
         applyY(0,true);
         setTimeout(afterSnap, 280);
