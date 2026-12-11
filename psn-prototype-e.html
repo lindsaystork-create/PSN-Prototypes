@@ -213,9 +213,14 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .note{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#fff;font-size:16px}
 .note::placeholder{color:#9a9a9a}
 .inp,.sel{width:100%;max-width:100%;min-width:0;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 14px;background:#fff;font-size:16px}
-input[type="date"].inp{color-scheme:light;font:inherit;cursor:pointer;width:100%;max-width:100%;min-width:0;display:block}
-input[type="date"].inp::-webkit-datetime-edit{min-width:0;padding:0}
-input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7;padding:4px;margin:0}
+.date-field{position:relative;width:100%;max-width:100%;min-width:0}
+.date-field .date-display{display:block;width:100%;text-align:left;line-height:48px;padding:0 14px;cursor:pointer}
+.date-field .date-display:placeholder-shown{color:#9a9a9a}
+.date-field .date-native{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;
+  cursor:pointer;color-scheme:light;-webkit-appearance:none;appearance:none;font-size:16px;
+}
+.date-field .date-native::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .b2b-foot{flex:none;display:flex;align-items:center;gap:14px;padding:16px 24px 20px;border-top:1px solid var(--line);background:#fff}
 .b2b-foot .qty{height:48px}
@@ -535,7 +540,10 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
 
       <div class="field">
         <label class="lab" for="delivery">Desired delivery date</label>
-        <input class="inp" id="delivery" type="date" autocomplete="off">
+        <div class="date-field">
+          <input class="inp date-display" id="deliveryDisplay" type="text" placeholder="mm/dd/yyyy" readonly inputmode="none" autocomplete="off" tabindex="-1" aria-hidden="true">
+          <input class="date-native" id="delivery" type="date" autocomplete="off" aria-label="Desired delivery date">
+        </div>
       </div>
 
       <div class="field" style="margin-bottom:8px">
@@ -5948,14 +5956,27 @@ $('#uploadDrop').addEventListener('drop',e=>{
 $('#note').addEventListener('input',e=>{ S.note=e.target.value; });
 (() => {
   const el=$('#delivery');
-  if(!el) return;
+  const display=$('#deliveryDisplay');
+  if(!el || !display) return;
+  const isoToMdY=(iso)=>{
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    const [y,m,d]=iso.split('-');
+    return m+'/'+d+'/'+y;
+  };
+  const syncDisplay=()=>{ display.value=isoToMdY(el.value || S.delivery || ''); };
   // Disallow past dates
   const t=new Date();
   const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   el.min=iso;
   if(S.delivery) el.value=S.delivery;
-  el.addEventListener('change',e=>{ S.delivery=e.target.value; });
-  el.addEventListener('input',e=>{ S.delivery=e.target.value; });
+  syncDisplay();
+  const onPick=()=>{ S.delivery=el.value; syncDisplay(); };
+  el.addEventListener('change',onPick);
+  el.addEventListener('input',onPick);
+  display.addEventListener('click',()=>{
+    try{ if(typeof el.showPicker==='function') el.showPicker(); else el.focus(); }
+    catch(err){ el.focus(); }
+  });
 })();
 $('#shipping').addEventListener('change',e=>{ S.shipping=e.target.value; });
 
