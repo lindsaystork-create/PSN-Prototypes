@@ -98,6 +98,11 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .b2b-prev-hd b{font-weight:500;margin-left:6px}
 .b2b-stage{position:relative;flex:1;min-height:0;margin:8px 0 0}
 .b2b-stage #flyBag{position:absolute;inset:0}
+.nudge-hand{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.nudge-hand.on{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+.nudge-hand svg{width:20px;height:20px;color:#111;animation:hand-nudge 1.05s ease-in-out infinite}
+@keyframes hand-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.nudge-hand svg{animation:none}}
 .preview-toggle{position:absolute;left:16px;bottom:16px;z-index:5;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.92);font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
 .preview-toggle:hover{background:#fff}
 .preview-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -272,6 +277,9 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
     <div class="b2b-prev-hd">The Mini Crossbody <b id="flyPrice">$45</b></div>
     <div class="b2b-stage">
       <div id="flyBag" role="img" aria-label="Design preview"></div>
+      <div class="nudge-hand" id="nudgeHand" aria-hidden="true" title="Drag to rotate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V13"/><path d="M5 11.5V13"/></svg>
+      </div>
       <button type="button" class="preview-toggle" id="previewToggle" aria-pressed="false">Hide guides</button>
       <div class="logo-frame" id="logoFrame" data-pos="bl">
         <div class="logo-empty">+ Add your logo</div>
@@ -4948,15 +4956,67 @@ $('#placeLabel').textContent=' '+pl.n;
   paintMarks('fly');
 }
 
+let nudgeRaf=0, nudgeDone=false, nudgePending=false;
+function setNudgeHand(on){
+  const h=$('#nudgeHand'); if(!h) return;
+  h.classList.toggle('on', !!on);
+  h.setAttribute('aria-hidden', on?'false':'true');
+}
+function cancelNudge(){
+  if(nudgeRaf){ cancelAnimationFrame(nudgeRaf); nudgeRaf=0; }
+  setNudgeHand(false);
+}
+function startNudge(){
+  cancelNudge();
+  const v=viewers.fly;
+  if(!v){ nudgePending=true; return; }
+  nudgePending=false;
+  if(!v.setYaw || matchMedia('(prefers-reduced-motion:reduce)').matches){
+    nudgeDone=true;
+    facePlacement('fly');
+    return;
+  }
+  nudgeDone=false;
+  setNudgeHand(true);
+  // Start from a neutral front sway, then settle into the active placement face
+  try{ if(v.setYaw) v.setYaw(0); }catch(e){}
+  const t0=performance.now()+280, dur=1400, AMP=.55;
+  const tick=now=>{
+    if(!document.body.classList.contains('b2b-open') || nudgeDone){
+      nudgeRaf=0; setNudgeHand(false); return;
+    }
+    const t=Math.min(1, Math.max(0, (now-t0)/dur));
+    try{ v.setYaw(AMP*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t)*1.35); }catch(e){}
+    if(t<1) nudgeRaf=requestAnimationFrame(tick);
+    else {
+      nudgeRaf=0;
+      nudgeDone=true;
+      setNudgeHand(false);
+      facePlacement('fly');
+      syncLogoHud();
+    }
+  };
+  nudgeRaf=requestAnimationFrame(tick);
+}
+function userTouchedFly(){
+  if(!nudgeDone){ cancelNudge(); nudgeDone=true; setNudgeHand(false); }
+}
+
 function openDesign(){
   document.body.classList.add('b2b-open');
   document.body.style.overflow='hidden';
   $('#b2b').setAttribute('aria-hidden','false');
+  nudgeDone=false;
   renderFly();
   startHudTrack();
   requestAnimationFrame(()=>{
     initViewer('fly','#flyBag');
-    if(viewers.fly){ try{ viewers.fly.resize(); paintBag('fly'); paintMarks('fly'); }catch(e){} }
+    if(viewers.fly){
+      try{ viewers.fly.resize(); paintBag('fly'); paintMarks('fly'); }catch(e){}
+      startNudge();
+    } else {
+      nudgePending=true;
+    }
     syncLogoHud();
   });
 }
@@ -4965,6 +5025,7 @@ function closeDesign(){
   document.body.style.overflow='';
   $('#b2b').setAttribute('aria-hidden','true');
   stopHudTrack();
+  cancelNudge();
 }
 
 function setQty(d){
@@ -5010,17 +5071,25 @@ function clearLogo(){
 
 function initViewer(key, sel){
   const el=$(sel); if(!el || NO3D) return;
-  if(viewers[key]){ try{ viewers[key].resize(); paintBag(key); paintMarks(key); }catch(e){} return; }
+  if(viewers[key]){
+    try{ viewers[key].resize(); paintBag(key); paintMarks(key); }catch(e){}
+    if(key==='fly' && document.body.classList.contains('b2b-open') && !nudgeDone) startNudge();
+    return;
+  }
   if(!window.Car3D){ NO3D=true; return; }
   Car3D.create(el,{glb:glbBuf(), fitW:0.42}).then(v=>{
     viewers[key]=v;
     captureBx(v);
-    try{ v.setView('front'); v.setPitch(Math.PI*0.1); }catch(e){}
-    if(key==='fly' && v.onYaw){ try{ v.onYaw(()=>syncLogoHud()); }catch(e){} }
+    try{ v.setView('front'); v.setPitch(Math.PI*0.06); }catch(e){}
+    if(key==='fly'){
+      if(v.onYaw){ try{ v.onYaw(()=>syncLogoHud()); }catch(e){} }
+      try{ el.addEventListener('pointerdown', userTouchedFly, {passive:true}); }catch(e){}
+    }
     paintBag(key);
     paintMarks(key);
     try{ v.resize(); }catch(e){}
     syncLogoHud();
+    if(key==='fly' && document.body.classList.contains('b2b-open') && (nudgePending || !nudgeDone)) startNudge();
   }).catch(e=>{ console.warn(e); NO3D=true; });
 }
 
