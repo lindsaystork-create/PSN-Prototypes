@@ -6142,6 +6142,8 @@ function renderStage(){
   // Icon tray: faint preview of the first icon until the user selects one
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
+  // New placement must never paint over an occupied spot
+  if(draft && !ui.editId && placed.some(p=>p.pos===draft.pos)){ draft=null; if(D) D.pos=null; }
   // Desktop place-step: faint AWY preview while hovering an available placement pin
   if(!editing && ui.step==='place' && ui.hoverPos && matchMedia('(min-width:821px)').matches && !S.placements.some(p=>p.pos===ui.hoverPos)){
     draft={pos:ui.hoverPos,type:'text',text:'AWY',style:'dot',color:defaultInk(),faint:true};
@@ -6608,7 +6610,7 @@ function syncSecNav(){
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err=''; ui._sheetScrollTop=true;
-  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; D.pos=D.pos||'ct'; }
+  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; }
   if(s==='text' || s==='colors') closeInteriorView();
   else if(s==='addons' && (S.cubes || S.panels)) openInteriorView();
   render(); animateTrayIn();
@@ -6733,7 +6735,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; D.pos=D.pos||'ct'; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
