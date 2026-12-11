@@ -138,6 +138,7 @@ body.b2b-open .b2b{transform:none;visibility:visible;transition:transform .36s c
 .logo-item .h.ml{left:-4.5px;top:50%;transform:translateY(-50%);cursor:ew-resize}
 .logo-item .h.mr{right:-4.5px;top:50%;transform:translateY(-50%);cursor:ew-resize}
 
+.b2b-grab{display:none}
 .b2b-form{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;border-left:1px solid var(--line);overflow-x:hidden}
 .b2b-form-scroll{flex:1;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;padding:28px 32px 24px;-webkit-overflow-scrolling:touch}
 .b2b-form-scroll .field{max-width:100%;min-width:0}
@@ -198,14 +199,70 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
 .b2b-foot .qty{height:48px}
 .b2b-foot .btn{flex:1;width:auto;min-width:0}
 @media (max-width:900px){
-  .b2b{grid-template-columns:1fr;grid-template-rows:min(42vh,360px) 1fr;overflow-x:hidden;max-width:100vw}
-  .b2b-form{border-left:0;border-top:1px solid var(--line);min-width:0;max-width:100%}
-  .b2b-form-scroll{padding:20px 18px;overflow-x:hidden}
+  .b2b{
+    display:block;
+    overflow:hidden;
+    max-width:100vw;
+    background:var(--stage);
+  }
+  .b2b-prev{
+    position:absolute;inset:0;
+    z-index:1;
+  }
+  .b2b-prev-hd{padding:14px 16px 0;font-size:15px}
+  .b2b-stage{margin:0}
+  .b2b-form{
+    position:absolute;left:0;right:0;bottom:0;
+    z-index:12;
+    height:var(--tray-h,58vh);
+    max-height:min(78vh,720px);
+    border-left:0;
+    border-top:0;
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 28px rgba(0,0,0,.12);
+    min-width:0;max-width:100%;
+    transition:height .3s cubic-bezier(.4,0,.2,1), transform .3s cubic-bezier(.4,0,.2,1);
+    will-change:transform;
+  }
+  .b2b.tray-peek{
+    --tray-h: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .b2b.tray-peek .b2b-form{
+    max-height:none;
+  }
+  .b2b.tray-peek .b2b-form-scroll{
+    visibility:hidden;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .b2b.dragging-tray .b2b-form{
+    transition:none;
+  }
+  .b2b-grab{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex:none;
+    width:100%;
+    height:28px;
+    padding-top:6px;
+    touch-action:none;
+    cursor:grab;
+    background:#fff;
+    border:0;
+    border-radius:20px 20px 0 0;
+  }
+  .b2b-grab span{
+    width:44px;height:5px;border-radius:3px;background:#cfcfcf;display:block;
+  }
+  .b2b-form-scroll{padding:8px 18px 20px;overflow-x:hidden}
   .b2b-form-hd{padding-right:48px}
   .b2b-form-hd h2{font-size:22px}
   .b2b-form-hd .b2b-x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .place{width:calc((100% - 16px) / 3);max-width:110px}
   .b2b-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .preview-toggle{bottom:calc(var(--tray-h,58vh) + 12px)}
+  .b2b.tray-peek .preview-toggle{bottom:calc(var(--tray-h) + 12px)}
 }
 .proto-e-note{position:fixed;left:12px;bottom:12px;z-index:3;font-size:11px;color:var(--ink-3);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:6px;max-width:280px;pointer-events:none}
 </style>
@@ -326,8 +383,9 @@ input[type="date"].inp::-webkit-calendar-picker-indicator{cursor:pointer;opacity
       </div>
     </div>
   </aside>
-  <section class="b2b-form">
-    <div class="b2b-form-scroll">
+  <section class="b2b-form" id="b2bForm">
+    <button type="button" class="b2b-grab" id="b2bGrab" aria-label="Swipe down for a larger preview" aria-expanded="true"><span></span></button>
+    <div class="b2b-form-scroll" id="b2bFormScroll">
       <div class="b2b-form-hd">
         <h2>Add your design</h2>
         <button class="b2b-x" type="button" data-act="close" aria-label="Close">×</button>
@@ -5346,10 +5404,27 @@ function userTouchedFly(){
   if(!nudgeDone){ cancelNudge(); nudgeDone=true; setNudgeHand(false); }
 }
 
+function setTrayPeek(on){
+  const b=$('#b2b'); if(!b) return;
+  b.classList.toggle('tray-peek', !!on);
+  const g=$('#b2bGrab');
+  if(g) g.setAttribute('aria-expanded', on ? 'false' : 'true');
+  requestAnimationFrame(()=>{
+    try{ if(viewers.fly){ viewers.fly.resize(); syncLogoHud(); } }catch(e){}
+  });
+  setTimeout(()=>{
+    try{ if(viewers.fly){ viewers.fly.resize(); syncLogoHud(); } }catch(e){}
+  }, 320);
+}
 function openDesign(){
   document.body.classList.add('b2b-open');
   document.body.style.overflow='hidden';
-  $('#b2b').setAttribute('aria-hidden','false');
+  const b2b=$('#b2b');
+  b2b.setAttribute('aria-hidden','false');
+  b2b.classList.remove('tray-peek','dragging-tray');
+  const form=$('#b2bForm');
+  if(form){ form.style.transform=''; form.style.transition=''; }
+  const g=$('#b2bGrab'); if(g) g.setAttribute('aria-expanded','true');
   nudgeDone=false;
   renderFly();
   startHudTrack();
@@ -5367,6 +5442,8 @@ function openDesign(){
 function closeDesign(){
   document.body.classList.remove('b2b-open');
   document.body.style.overflow='';
+  const _b=$('#b2b'); if(_b){ _b.classList.remove('tray-peek','dragging-tray'); }
+  const _f=$('#b2bForm'); if(_f){ _f.style.transform=''; _f.style.transition=''; }
   $('#b2b').setAttribute('aria-hidden','true');
   stopHudTrack();
   cancelNudge();
@@ -5645,6 +5722,136 @@ window.addEventListener('resize',()=>{
 })();
 
 renderPDP();
+
+/* mobile form tray — swipe down for a larger 3D preview */
+(function(){
+  const mq=window.matchMedia('(max-width:900px)');
+  const isMobile=()=>mq.matches;
+  const b2b=()=>$('#b2b');
+  const form=()=>$('.b2b-form')||$('#b2bForm');
+  const scroll=()=>$('.b2b-form-scroll')||$('#b2bFormScroll');
+  const grab=$('#b2bGrab');
+  if(!grab) return;
+  let drag=null, justDragged=false;
+
+  const peeking=()=>!!(b2b()&&b2b().classList.contains('tray-peek'));
+  const applyY=(dy, animate)=>{
+    const f=form(); if(!f) return;
+    f.style.transition=animate?'transform .28s cubic-bezier(.4,0,.2,1)':'none';
+    f.style.transform=dy?('translateY('+Math.max(0,dy)+'px)'):'';
+  };
+  const clearY=()=>{
+    const f=form(); if(!f) return;
+    f.style.transition='';
+    f.style.transform='';
+  };
+  const afterSnap=()=>{
+    clearY();
+    const root=b2b(); if(root) root.classList.remove('dragging-tray');
+    setTrayPeek(peeking());
+  };
+  const canStart=(target)=>{
+    if(!target||!isMobile()||!document.body.classList.contains('b2b-open')) return false;
+    if(target.closest('#b2bGrab')||target===grab) return true;
+    if(target.closest('button,input,textarea,select,label,a,[role="radio"],[role="button"],.pill,.seg,.sw,.place,.upload,.styletile,.bigdot')) return false;
+    const f=form(); if(!f||!f.contains(target)) return false;
+    const sc=scroll();
+    if(sc&&sc.contains(target)) return sc.scrollTop<=1 && !peeking();
+    return true;
+  };
+  const onDown=(e)=>{
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    if(!canStart(e.target)) return;
+    const fromScroll=!!(scroll()&&scroll().contains(e.target));
+    drag={y:e.clientY, t0:performance.now(), moved:false, dy:0, fromScroll, startPeek:peeking()};
+    try{ form().setPointerCapture(e.pointerId); }catch(_){}
+    b2b().classList.add('dragging-tray');
+    applyY(0,false);
+  };
+  const onMove=(e)=>{
+    if(!drag) return;
+    drag.dy=e.clientY-drag.y;
+    // From expanded form body: only allow swipe-down
+    if(!drag.startPeek&&drag.fromScroll&&drag.dy<0){
+      drag=null; clearY(); b2b().classList.remove('dragging-tray'); return;
+    }
+    if(Math.abs(drag.dy)>6) drag.moved=true;
+    if(!drag.moved) return;
+    if(drag.fromScroll&&scroll()) scroll().style.overflow='hidden';
+    if(drag.startPeek){
+      // Dragging up from peek → negative dy reduces translate of a full-height sheet illusion
+      applyY(Math.max(0, -drag.dy), false);
+    } else {
+      applyY(Math.max(0, drag.dy), false);
+    }
+  };
+  const onEnd=()=>{
+    if(!drag) return;
+    const sc=scroll(); if(sc) sc.style.overflow='';
+    const d=drag; drag=null;
+    if(!d.moved){
+      clearY(); b2b().classList.remove('dragging-tray'); return;
+    }
+    justDragged=true; setTimeout(()=>justDragged=false,280);
+    const dt=Math.max(16, performance.now()-d.t0);
+    const vel=d.dy/dt;
+    const f=form();
+    const h=f?f.offsetHeight:320;
+
+    if(d.startPeek){
+      // Swipe up to expand
+      if(d.dy<-40 || (d.dy<-18&&vel<-0.35)){
+        applyY(0,true);
+        b2b().classList.remove('tray-peek');
+        setTimeout(()=>{ afterSnap(); setTrayPeek(false); }, 280);
+      } else {
+        applyY(0,true);
+        setTimeout(afterSnap, 280);
+      }
+      return;
+    }
+
+    // Expanded → peek on swipe down
+    if(d.dy>56 || (d.dy>28&&vel>0.4) || d.dy>h*0.2){
+      const peekH = Math.round(96 + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)'))||0));
+      const dyToPeek = Math.max(0, h - peekH);
+      applyY(Math.max(dyToPeek, d.dy), true);
+      let done=false;
+      const finish=()=>{
+        if(done) return; done=true;
+        b2b().classList.add('tray-peek');
+        afterSnap();
+        setTrayPeek(true);
+      };
+      if(f) f.addEventListener('transitionend',finish,{once:true});
+      setTimeout(finish, 340);
+    } else {
+      applyY(0,true);
+      setTimeout(afterSnap, 280);
+    }
+  };
+
+  grab.addEventListener('click',e=>{
+    if(justDragged){ e.preventDefault(); return; }
+    if(!isMobile()) return;
+    setTrayPeek(!peeking());
+  });
+
+  const root=form();
+  if(root){
+    root.addEventListener('pointerdown',onDown);
+    root.addEventListener('pointermove',onMove);
+    root.addEventListener('pointerup',onEnd);
+    root.addEventListener('pointercancel',onEnd);
+  }
+  mq.addEventListener('change',()=>{
+    if(!mq.matches){
+      const b=b2b(); if(b) b.classList.remove('tray-peek','dragging-tray');
+      clearY();
+    }
+  });
+})();
+
 initViewer('pdp','#pdpBag');
 </script>
 </body>
