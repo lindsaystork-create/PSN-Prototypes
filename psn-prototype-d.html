@@ -1024,10 +1024,15 @@ body.proto-d #mV3d{display:none!important}
 body.proto-d #mV3dIn{
   display:none!important;position:absolute;z-index:5;pointer-events:none;
   border-radius:0;background:transparent;opacity:0;
+  transition:none!important;transform-origin:center center;
 }
 body.proto-d.perso-interior #mV3dIn{
-  display:block!important;opacity:1!important;transform:none;
-  background:transparent;
+  display:block!important;opacity:1!important;
+  background:transparent;transition:none!important;
+}
+body.proto-d.perso-interior .gallery .inov,
+body.proto-d .gallery .inov canvas{
+  transition:none!important;
 }
 body.proto-d.perso-interior #pdpSuit{visibility:hidden}
 body.proto-d.perso-interior .gallery .float-nav{z-index:7}
