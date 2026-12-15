@@ -1357,7 +1357,10 @@ body.proto-f.addon-details-open .addon-details-pg{display:flex}
 body.proto-f .addon-details-sheet{
   position:relative;width:min(540px,100%);max-height:min(92vh,820px);background:#fff;border-radius:16px;
   box-shadow:0 16px 48px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;
+  color:#111;font-size:14px;
 }
+body.proto-f .addon-details-sheet :is(p,li,span,button,h3,label,div){color:inherit}
+body.proto-f .addon-details-sheet .adm-add{color:#fff}
 body.proto-f .addon-details-sheet > .adm-close{
   position:absolute;top:10px;right:10px;z-index:4;
   width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
@@ -1366,7 +1369,7 @@ body.proto-f .addon-details-sheet > .adm-close{
 }
 body.proto-f .addon-details-body{
   padding:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  font-size:14px;line-height:1.45;color:var(--ink-2);
+  font-size:14px;line-height:1.45;color:#111;
   display:block;min-height:0;flex:1 1 auto;
 }
 body.proto-f .adm{display:flex;flex-direction:column;min-height:0}
@@ -1408,9 +1411,9 @@ body.proto-f .adm-title-row{
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;
 }
 body.proto-f .adm-title-row h3{
-  margin:0;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.2;
+  margin:0;font-size:20px;font-weight:600;color:#111;letter-spacing:-.01em;line-height:1.2;
 }
-body.proto-f .adm-price{font-size:18px;font-weight:600;color:var(--ink);flex:none}
+body.proto-f .adm-price{font-size:18px;font-weight:600;color:#111;flex:none}
 body.proto-f .adm-buy-row{
   display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
 }
@@ -1426,12 +1429,12 @@ body.proto-f .adm-swatch[aria-checked="true"]{
 }
 body.proto-f .adm-rating{
   display:inline-flex;align-items:center;gap:4px;flex:none;
-  font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;
+  font-size:14px;font-weight:500;color:#111;white-space:nowrap;
 }
-body.proto-f .adm-rating svg{width:13px;height:13px}
+body.proto-f .adm-rating svg{width:14px;height:14px}
 body.proto-f .adm-add{
   flex:none;height:36px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;
-  background:#111;color:#fff;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;
+  background:#111;color:#fff;font:inherit;font-size:14px;font-weight:600;letter-spacing:.04em;
 }
 body.proto-f .adm-badges{
   display:flex;gap:18px;align-items:center;padding:2px 0 4px;
@@ -1439,7 +1442,7 @@ body.proto-f .adm-badges{
 }
 body.proto-f .adm-badge{
   display:inline-flex;align-items:center;gap:8px;
-  font-size:12px;font-weight:500;color:var(--ink);
+  font-size:14px;font-weight:500;color:#111;
 }
 body.proto-f .adm-badge svg{width:18px;height:18px;flex:none;opacity:.85}
 body.proto-f .adm-accs{display:flex;flex-direction:column;min-height:0}
@@ -1448,13 +1451,13 @@ body.proto-f .adm-acc:last-child{border-bottom:0}
 body.proto-f .adm-acc-h{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 0;border:0;background:none;cursor:pointer;font:inherit;
-  font-size:14px;font-weight:600;color:var(--ink);text-align:left;
+  font-size:14px;font-weight:600;color:#111;text-align:left;
 }
-body.proto-f .adm-acc-h .pm{font-size:18px;font-weight:400;line-height:1;color:var(--ink)}
+body.proto-f .adm-acc-h .pm{font-size:18px;font-weight:400;line-height:1;color:#111}
 body.proto-f .adm-acc-b{
   display:grid;grid-template-rows:0fr;visibility:hidden;
   transition:grid-template-rows .3s ease,visibility 0s linear .3s;
-  font-size:13px;line-height:1.5;color:var(--ink-2);
+  font-size:14px;line-height:1.5;color:#111;
 }
 body.proto-f .adm-acc.open .adm-acc-b{
   grid-template-rows:1fr;visibility:visible;
@@ -1468,8 +1471,8 @@ body.proto-f .adm-acc-b li{margin:0 0 6px}
 body.proto-f .adm-acc-b li:last-child{margin-bottom:0}
 body.proto-f .adm-pack-opt{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:56px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;
-  border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;font-weight:500;color:var(--ink);
+  min-width:56px;height:30px;padding:0 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:500;color:#111;
 }
 body.proto-f .adm-pack-opt[aria-checked="true"]{
   border-color:#111;box-shadow:0 0 0 1px #111 inset;
