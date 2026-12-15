@@ -6675,6 +6675,14 @@ function closeModal(){
   const vbox=document.getElementById('vbox'); if(vbox) vbox.classList.remove('interior-open');
   $('#ovl').classList.remove('open'); document.body.style.overflow='';
   renderPDP(); if(lastFocus&&lastFocus.focus) try{lastFocus.focus()}catch(e){}
+  if(document.body.classList.contains('proto-f')){
+    requestAnimationFrame(()=>{
+      const el=document.querySelector('.info-top') || $('#buyFlyoutHost');
+      if(!el) return;
+      try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+      catch(e){ try{ el.scrollIntoView(true); }catch(_){} }
+    });
+  }
 }
 function snapFront(){ const v=viewers.m; if(v){ v.want=null; } }
 function go(step){ if(step==='place'){ ui.pview='front'; ui.forceView=null; } else ui.hoverPos=null; ui.step=step; ui.tray=false; ui.railOpen=false; ui.pop=null; snapFront(); render(); }
