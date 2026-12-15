@@ -6444,7 +6444,6 @@ function renderPDP(){
   if(!hasPerso){ m.innerHTML=''; return; }
   const line=(thumbHTML,title,sub,price,acts)=>`<div class="line"><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
   const lines=[];
-  lines.push(line(suitIcon(suitHex(),56),'The Bigger Carry-On',suitName(),money(BASE_PRICE),''));
   if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="wheels">Remove</button>`));
   if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="handles">Remove</button>`));
   S.placements.forEach(p=>{
