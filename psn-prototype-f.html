@@ -1363,14 +1363,16 @@ body.proto-f .addon-details-body{
 body.proto-f .adm{display:flex;flex-direction:column;min-height:0}
 body.proto-f .adm-hero{
   position:relative;flex:none;background:#eceae8;
-  height:232px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  height:240px;overflow:hidden;
 }
 body.proto-f .adm-track{
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  width:100%;height:100%;padding:18px 48px;box-sizing:border-box;pointer-events:none;
+  display:flex;align-items:stretch;justify-content:center;gap:0;
+  width:100%;height:100%;padding:0;margin:0;box-sizing:border-box;pointer-events:none;
 }
 body.proto-f .adm-slide{
-  flex:none;border:0;padding:0;border-radius:10px;overflow:hidden;background:#e4e2df;
+  /* Same size for current + peeks; track overflow clips side peeks */
+  flex:none;width:78%;height:100%;
+  border:0;padding:0;border-radius:0;overflow:hidden;background:#e4e2df;
   display:grid;place-items:center;pointer-events:auto;cursor:pointer;
 }
 body.proto-f .adm-slide img,
@@ -1378,17 +1380,11 @@ body.proto-f .adm-slide .adm-hero-svg,
 body.proto-f .adm-slide .adm-hero-svg svg{
   width:100%;height:100%;object-fit:cover;display:block;
 }
-body.proto-f .adm-slide .adm-hero-svg{padding:10%;box-sizing:border-box;background:#eceae8}
+body.proto-f .adm-slide .adm-hero-svg{padding:12%;box-sizing:border-box;background:#eceae8}
 body.proto-f .adm-slide .adm-hero-svg svg{object-fit:contain}
-body.proto-f .adm-slide.current{
-  width:min(52%,248px);height:196px;cursor:default;
-  box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:1;
-}
-body.proto-f .adm-slide.peek{
-  width:min(28%,132px);height:156px;opacity:.78;
-  filter:saturate(.92);
-}
-body.proto-f .adm-slide.peek:hover{opacity:.92}
+body.proto-f .adm-slide.current{cursor:default;z-index:1}
+body.proto-f .adm-slide.peek{opacity:.92}
+body.proto-f .adm-slide.peek:hover{opacity:1}
 body.proto-f .adm-nav{
   position:absolute;top:50%;transform:translateY(-50%);
   width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
