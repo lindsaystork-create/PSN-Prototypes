@@ -142,7 +142,7 @@ body.print-open .printpg{display:flex}
 .toks .caret{width:1.5px;height:24px;background:var(--ink);display:none;margin-left:2px;flex:none}
 .field:focus-within .caret{display:block;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-.field input#txt{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 150px);opacity:0;font-size:16px;flex:none}
+.field input#txt{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 210px);opacity:0;font-size:16px;flex:none}
 .field input#txt:focus-visible{outline:none}
 .field .count,.field .pill-ic{position:relative;z-index:1}
 .pill-ic{height:32px;padding:0 12px}
@@ -269,8 +269,6 @@ body.print-open .printpg{display:flex}
 .field .count{font-size:14px;color:var(--ink-3);margin-right:10px}
 .field .txt-clear{flex:none;position:relative;z-index:1;margin:0 10px 0 4px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:400;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;line-height:1}
 .field .txt-clear[hidden]{display:none!important}
-.field input#txt{width:calc(100% - 210px)}
-.mx .field input#txt{width:calc(100% - 180px)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);font-size:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .pill[aria-expanded="true"]{border:2px solid var(--ink);padding:0 15px}
 .pill .chipimg{display:grid;place-items:center}
@@ -610,7 +608,7 @@ body.print-open .printpg{display:flex}
 .sh-sec .eyebrow{margin:20px 0 10px}
 .sh-sec > .eyebrow:first-child{margin-top:0}
 .sh-field{max-width:none;width:100%;margin:0}
-.mx .field input#txt{width:calc(100% - 100px)}
+.mx .field input#txt{width:calc(100% - 180px)}
 .mx .field input.plain{font-size:20px}
 .mx .chips{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
 .chips .pill{height:38px;padding:0 14px 0 10px}
