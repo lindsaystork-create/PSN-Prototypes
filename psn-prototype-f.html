@@ -6328,7 +6328,7 @@ function ovlPlacePhoto(cv, frameKey){
   return true;
 }
 
-/* ---- interior overlays: packing cubes + packaway panels (PNG, tinted, pinned to the 3D floor) ---- */
+/* ---- interior overlays: packing cubes + Packaway Panels (PNG, tinted, pinned to the 3D floor) ---- */
 const OVL={data:null,imgs:{},raf:0,key:{}};
 function ovlData(){
   if(OVL.data===null){ try{ OVL.data=JSON.parse(document.getElementById('ovlData').textContent); }catch(e){ OVL.data=false; } }
@@ -6534,8 +6534,8 @@ function renderPDP(){
     lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos)));
   });
   if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
-  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
-  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression packing cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
+  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression Packing Cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
   if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
   const canAdd=S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
@@ -7035,8 +7035,8 @@ function addonSecHTML(){
     };
     return `<div class="cc-tray ao-tray">
       ${block('Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,'stickers',`<div class="addon-opts">${stickerCards}</div>`)}
-      ${block('Packaway panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',`<div class="addon-opts">${panelCards}</div>`)}
-      ${block('Compression packing cubes',cube?cube.n:'',CUBES_PRICE,'cubes',car(cubeDots,'addon-cubes'))}
+      ${block('Packaway Panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',`<div class="addon-opts">${panelCards}</div>`)}
+      ${block('Compression Packing Cubes',cube?cube.n:'',CUBES_PRICE,'cubes',car(cubeDots,'addon-cubes'))}
     </div>`;
   }
   return `
@@ -7045,11 +7045,11 @@ function addonSecHTML(){
       ${stickerOn?`<div class="addon-opts">${stickerCards}</div>`:''}
     </div>
     <div class="addon-sec${panelsOn?' open':''}">
-      <div class="addon-head" role="switch" tabindex="0" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"><div class="nm">Packaway panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${panelsOn}" aria-label="Packaway Panels" data-tog-x="panels"><div class="nm">Packaway Panels <span class="price-tag ${panelsOn?'on':''}">+${money(PANELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
       ${panelsOn?`<div class="addon-opts">${panelCards}</div>`:''}
     </div>
     <div class="addon-sec${cubesOn?' open':''}">
-      <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression packing cubes" data-tog-x="cubes"><div class="nm">Compression packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression Packing Cubes" data-tog-x="cubes"><div class="nm">Compression Packing Cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
       ${cubesOn?car(cubeDots,'addon-cubes'):''}
     </div>`;
 }
@@ -7161,8 +7161,8 @@ function renderReview(){
   if(S.wheels) h+=line(dotThumb(ink(S.wheels).h),'Custom wheels',`<span>${ink(S.wheels).n}</span>`,`<button data-remove-x="wheels">remove</button>`,`<b>${money(WHEELS_PRICE)}</b>`);
   if(S.handles) h+=line(dotThumb(ink(S.handles).h),'Custom handles',`<span>${ink(S.handles).n}</span>`,`<button data-remove-x="handles">remove</button>`,`<b>${money(HANDLES_PRICE)}</b>`);
   if(S.stickers) h+=line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',`<span>${(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||''}</span>`,`<button data-remove-x="stickers">remove</button>`,`<b>${money(STICKERS_PRICE)}</b>`);
-  if(S.panels) h+=line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway panels',`<span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span>`,`<button data-remove-x="panels">remove</button>`,`<b>${money(PANELS_PRICE)}</b>`);
-  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); h+=line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:26px;height:26px"></span>`,'Compression packing cubes',`<span>${cc?cc.n:''}</span>`,`<button data-remove-x="cubes">remove</button>`,`<b>${money(CUBES_PRICE)}</b>`); }
+  if(S.panels) h+=line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',`<span>${(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||''}</span>`,`<button data-remove-x="panels">remove</button>`,`<b>${money(PANELS_PRICE)}</b>`);
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); h+=line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:26px;height:26px"></span>`,'Compression Packing Cubes',`<span>${cc?cc.n:''}</span>`,`<button data-remove-x="cubes">remove</button>`,`<b>${money(CUBES_PRICE)}</b>`); }
   if(S.monogram) h+=line(tagThumb(),'Tag color',(S.tagColor?ink(S.tagColor).n:'Colored tag'),`<button data-remove-x="monogram">remove</button>`,`<b>${money(MONOGRAM_PRICE)}</b>`);
   h+=`<p class="rv-note">${NOTICE}</p>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
@@ -7725,8 +7725,8 @@ function renderCart(){
         if(it.wheels) subs+=sub_('Custom wheels',ink(it.wheels).n,WHEELS_PRICE);
         if(it.handles) subs+=sub_('Custom handles',ink(it.handles).n,HANDLES_PRICE);
         if(it.stickers) subs+=sub_('Stickers',(STICKER_PACKS.find(p=>p.k===it.stickers)||{}).n||'',STICKERS_PRICE);
-        if(it.panels) subs+=sub_('Packaway panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
-        if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Compression packing cubes',cc?cc.n:'',CUBES_PRICE); }
+        if(it.panels) subs+=sub_('Packaway Panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
+        if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Compression Packing Cubes',cc?cc.n:'',CUBES_PRICE); }
     if(it.monogram) subs+=sub_('Tag color','Colored tag',MONOGRAM_PRICE);
         h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><span class="cp-acts"><button class="cp-rm" data-cart-edit="${i}">Edit</button><button class="cp-rm" data-cart-rm="${i}">Remove</button></span>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
       }
