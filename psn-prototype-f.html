@@ -7660,7 +7660,7 @@ window.addEventListener('resize', fitSheetToRail);
 new ResizeObserver(updatePins).observe($('#mV3d'));
 window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
-  let fnFlareT=0;
+  let fnFlareT=0, fnFlareLoop=0;
   function playFnFlare(){
     if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     document.body.classList.remove('fn-flare');
@@ -7669,14 +7669,14 @@ initViewer('pdp','#pdpSuit'); renderPDP();
     clearTimeout(fnFlareT);
     fnFlareT=setTimeout(()=>document.body.classList.remove('fn-flare'), 2600);
   }
-  setTimeout(playFnFlare, 2000);
-  const floatNav=$('#floatNav');
-  if(floatNav){
-    floatNav.addEventListener('mouseenter',()=>{
-      if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  function scheduleFnFlareLoop(){
+    clearInterval(fnFlareLoop);
+    fnFlareLoop=setInterval(()=>{
+      if(ui.open) return; // skip while customize panel is in use
       playFnFlare();
-    });
+    }, 50000);
   }
+  setTimeout(()=>{ playFnFlare(); scheduleFnFlareLoop(); }, 2000);
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
