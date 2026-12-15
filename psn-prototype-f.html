@@ -7606,10 +7606,23 @@ window.addEventListener('resize', fitSheetToRail);
 new ResizeObserver(updatePins).observe($('#mV3d'));
 window.addEventListener('resize',updatePins);
 initViewer('pdp','#pdpSuit'); renderPDP();
-  setTimeout(()=>{
+  let fnFlareT=0;
+  function playFnFlare(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    document.body.classList.remove('fn-flare');
+    void document.body.offsetWidth;
     document.body.classList.add('fn-flare');
-    setTimeout(()=>document.body.classList.remove('fn-flare'), 2600);
-  }, 2000);
+    clearTimeout(fnFlareT);
+    fnFlareT=setTimeout(()=>document.body.classList.remove('fn-flare'), 2600);
+  }
+  setTimeout(playFnFlare, 2000);
+  const floatNav=$('#floatNav');
+  if(floatNav){
+    floatNav.addEventListener('mouseenter',()=>{
+      if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+      playFnFlare();
+    });
+  }
 
 matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
 
