@@ -1138,12 +1138,18 @@ body.proto-f #buyFlyoutHost .row-scroll{
   overflow-x:auto!important;
   margin-left:0!important;
   margin-right:0!important;
-  padding-left:2px!important;
-  padding-right:2px!important;
-  scroll-padding-left:2px;
+  padding-left:0!important;
+  padding-right:8px!important;
+  scroll-padding-left:0;
 }
-body.proto-f #buyFlyoutHost .car-btn.prev{left:0}
-body.proto-f #buyFlyoutHost .car-btn.next{right:0}
+body.proto-f #buyFlyoutHost .car{margin-left:0;margin-right:0}
+body.proto-f #buyFlyoutHost .car-btn.prev{left:-2px}
+body.proto-f #buyFlyoutHost .car-btn.next{right:-2px}
+/* Keep section titles flush with first carousel card */
+body.proto-f #buyFlyoutHost .sh-sec > .eyebrow,
+body.proto-f #buyFlyoutHost .cc-tray .cc-head{
+  padding-left:0;margin-left:0;
+}
 body.proto-f .dock,
 body.proto-f #buyFlyoutHost .dock{
   pointer-events:auto;display:none;
@@ -1289,10 +1295,10 @@ body.proto-f .ao-tray .addon-card{
 }
 body.proto-f .ao-tray .addon-card .viz{height:68px;margin-bottom:6px;border-radius:5px}
 body.proto-f .ao-tray .addon-card .lbl{font-size:12px;line-height:1.2;padding:0 2px}
-body.proto-f .ao-tray .car{margin:0 2px}
+body.proto-f .ao-tray .car{margin:0}
 body.proto-f .ao-tray .row-scroll.addon-cubes{
   display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;
-  overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x proximity;
+  overflow-x:auto;padding:2px 8px 10px 0;scroll-snap-type:x proximity;
 }
 body.proto-f .ao-tray .row-scroll.addon-cubes > .addon-card{scroll-snap-align:start}
 body.proto-f .ao-tray .addon-cubes .addon-card{width:96px;padding:6px 6px 8px;flex:none}
