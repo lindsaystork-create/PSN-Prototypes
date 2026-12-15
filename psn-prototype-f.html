@@ -1117,8 +1117,7 @@ body.proto-f #buyFlyoutHost .sheet,
 body.proto-f #buyFlyoutHost .sh-tray,
 body.proto-f #buyFlyoutHost #shBody,
 body.proto-f #buyFlyoutHost .sh-bar,
-body.proto-f #buyFlyoutHost .sh-sec,
-body.proto-f #buyFlyoutHost .seg{
+body.proto-f #buyFlyoutHost .sh-sec{
   min-width:0!important;
   max-width:100%!important;
   width:100%!important;
@@ -1289,13 +1288,13 @@ body.proto-f .dock .sheet .sh-body,
 body.proto-f #buyFlyoutHost #shBody{
   padding-top:10px!important;
 }
-body.proto-f .sh-close{top:4px;right:4px}
-/* Keep Text/Icon/Upload clear of the absolute close control.
-   Must beat #buyFlyoutHost .seg { width:100%!important } width lock. */
-body.proto-f #buyFlyoutHost .dock #shBody > .sh-sec:first-child > .seg:first-child,
+body.proto-f .sh-close{top:6px;right:6px;z-index:6}
+/* Keep Text/Icon/Upload clear of the absolute close control */
+body.proto-f #buyFlyoutHost #shBody > .sh-sec:first-child > .seg:first-child,
 body.proto-f .dock #shBody > .sh-sec:first-child > .seg:first-child{
-  width:calc(100% - 48px)!important;
-  max-width:calc(100% - 48px)!important;
+  width:calc(100% - 44px)!important;
+  max-width:calc(100% - 44px)!important;
+  margin-right:44px!important;
   box-sizing:border-box!important;
 }
 /* Font style swatches: ~3 visible like placement tiles */
