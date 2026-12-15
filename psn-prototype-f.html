@@ -5801,6 +5801,11 @@ const STICKER_LAYOUTS = {
     {id:'butter', pos:'st8', w:64, h:52, s:.62}
   ]
 };
+const STICKER_CONFLICTS = {
+  st0:[], st1:[],
+  st2:['ct'], st3:[],
+  st4:['bl'], st5:['ct'], st6:['ct'], st7:['ct','bl'], st8:['bl']
+};
 const PANEL_PACKS = [
   {k:'gear', n:'Gear'},
   {k:'care', n:'Care'}
@@ -6108,8 +6113,10 @@ function suitSVG(o){
   if(o.draft && onView(o.draft)) marks+=markFrag(o.draft, o.ghost);
   if(!back && o.stickers){
     const layout=STICKER_LAYOUTS[o.stickers]||[];
+    const occupied=new Set((o.placements||[]).map(p=>p&&p.pos).filter(Boolean));
+    if(o.draft && o.draft.pos) occupied.add(o.draft.pos);
     const xy={st0:[118,120],st1:[236,150],st2:[168,240],st3:[230,310],st4:[150,400],st5:[118,230],st6:[240,250],st7:[168,330],st8:[200,420]};
-    layout.forEach(it=>{ const p=xy[it.pos]||[168,240]; marks+=`<g transform="translate(${p[0]},${p[1]}) scale(.72)">${stickerBody(it.id)}</g>`; });
+    layout.forEach(it=>{ if(stickerSlotBlocked(it.pos, occupied)) return; const p=xy[it.pos]||[168,240]; marks+=`<g transform="translate(${p[0]},${p[1]}) scale(.72)">${stickerBody(it.id)}</g>`; });
   }
   const tagPl = back?null:((o.placements||[]).find(p=>p.pos==='tag') || (o.draft&&o.draft.pos==='tag'?o.draft:null));
   const tagFill = o.tagColor ? ink(o.tagColor).h : '#0b0b0b';
@@ -6931,9 +6938,22 @@ function sheetHTML(){
   return h+'</div>';
 }
 function stickerBody(id){ return STICKER_SVG[id]||''; }
+function occupiedShellPositions(){
+  const set=new Set();
+  (S.placements||[]).forEach(p=>{ if(p && p.pos && !p._addon) set.add(p.pos); });
+  if(ui.open && D && D.pos && hasContent(D)) set.add(D.pos);
+  else if(ui.open && D && D.pos && ui.step==='edit') set.add(D.pos);
+  return set;
+}
+function stickerSlotBlocked(stPos, occupied){
+  const hits=STICKER_CONFLICTS[stPos]||[];
+  return hits.some(p=>occupied && occupied.has(p));
+}
 function stickerMarkSpecs(pack){
   const layout=STICKER_LAYOUTS[pack]; if(!layout) return [];
+  const occupied=occupiedShellPositions();
   return layout.map(it=>{
+    if(stickerSlotBlocked(it.pos, occupied)) return null;
     const body=stickerBody(it.id); if(!body) return null;
     const W=it.w, H=it.h, sc=it.s||.5;
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="__PW__" height="__PH__"><g filter="drop-shadow(0 1px 1px rgba(0,0,0,.18))">${body}</g></svg>`;
