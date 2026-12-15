@@ -1325,22 +1325,104 @@ body.proto-f .addon-details-pg{
 }
 body.proto-f.addon-details-open .addon-details-pg{display:flex}
 body.proto-f .addon-details-sheet{
-  width:min(480px,100%);max-height:min(86vh,720px);background:#fff;border-radius:16px;
-  box-shadow:0 16px 48px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden;
+  position:relative;width:min(400px,100%);max-height:min(92vh,820px);background:#fff;border-radius:16px;
+  box-shadow:0 16px 48px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;
 }
-body.proto-f .addon-details-h{
-  position:relative;flex:none;display:flex;align-items:center;justify-content:center;
-  padding:18px 48px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;
-}
-body.proto-f .addon-details-h .xbtn{
-  position:absolute;right:12px;top:50%;transform:translateY(-50%);
-  width:36px;height:36px;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--ink);
+body.proto-f .addon-details-sheet > .adm-close{
+  position:absolute;top:10px;right:10px;z-index:4;
+  width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
+  background:transparent;color:#111;font-size:28px;line-height:1;padding:0;
+  display:grid;place-items:center;
 }
 body.proto-f .addon-details-body{
-  padding:24px;overflow-y:auto;font-size:14px;line-height:1.5;color:var(--ink-2);
+  padding:0;overflow:hidden;font-size:14px;line-height:1.45;color:var(--ink-2);
+  display:flex;flex-direction:column;min-height:0;
 }
-body.proto-f .addon-details-body h4{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--ink)}
-body.proto-f .addon-details-body p{margin:0 0 12px}
+body.proto-f .adm{display:flex;flex-direction:column;min-height:0}
+body.proto-f .adm-hero{
+  position:relative;flex:none;background:#eceae8;aspect-ratio:1.15/1;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+body.proto-f .adm-hero img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+body.proto-f .adm-hero-svg{display:grid;place-items:center}
+body.proto-f .adm-hero-svg svg{width:100%;height:auto;display:block;border-radius:8px;overflow:hidden}
+body.proto-f .adm-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#111;box-shadow:0 2px 10px rgba(0,0,0,.12);
+  display:grid;place-items:center;padding:0;z-index:2;
+}
+body.proto-f .adm-nav svg{width:16px;height:16px}
+body.proto-f .adm-nav.prev{left:10px}
+body.proto-f .adm-nav.next{right:10px}
+body.proto-f .adm-main{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
+body.proto-f .adm-title-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+}
+body.proto-f .adm-title-row h3{
+  margin:0;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.2;
+}
+body.proto-f .adm-price{font-size:18px;font-weight:600;color:var(--ink);flex:none}
+body.proto-f .adm-buy-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
+}
+body.proto-f .adm-swatches{
+  display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0;align-items:center;
+}
+body.proto-f .adm-swatch{
+  width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12);
+  padding:0;cursor:pointer;box-sizing:border-box;background-clip:padding-box;
+}
+body.proto-f .adm-swatch[aria-checked="true"]{
+  box-shadow:0 0 0 2px #fff,0 0 0 3.5px #111;
+}
+body.proto-f .adm-rating{
+  display:inline-flex;align-items:center;gap:4px;flex:none;
+  font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;
+}
+body.proto-f .adm-rating svg{width:13px;height:13px}
+body.proto-f .adm-add{
+  flex:none;height:36px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;
+  background:#111;color:#fff;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;
+}
+body.proto-f .adm-badges{
+  display:flex;gap:18px;align-items:center;padding:2px 0 4px;
+  border-bottom:1px solid var(--line);
+}
+body.proto-f .adm-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:500;color:var(--ink);
+}
+body.proto-f .adm-badge svg{width:18px;height:18px;flex:none;opacity:.85}
+body.proto-f .adm-accs{display:flex;flex-direction:column;min-height:0}
+body.proto-f .adm-acc{border-bottom:1px solid var(--line)}
+body.proto-f .adm-acc:last-child{border-bottom:0}
+body.proto-f .adm-acc-h{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0;border:0;background:none;cursor:pointer;font:inherit;
+  font-size:14px;font-weight:600;color:var(--ink);text-align:left;
+}
+body.proto-f .adm-acc-h .pm{font-size:18px;font-weight:400;line-height:1;color:var(--ink)}
+body.proto-f .adm-acc-b{
+  display:none;padding:0 0 14px;font-size:13px;line-height:1.5;color:var(--ink-2);
+}
+body.proto-f .adm-acc.open .adm-acc-b{display:block}
+body.proto-f .adm-acc.open .adm-acc-h .pm{content:'−'}
+body.proto-f .adm-acc-b p{margin:0 0 8px}
+body.proto-f .adm-acc-b p:last-child{margin-bottom:0}
+body.proto-f .adm-acc-b ul{margin:0;padding:0 0 0 1.1em}
+body.proto-f .adm-acc-b li{margin:0 0 6px}
+body.proto-f .adm-acc-b li:last-child{margin-bottom:0}
+body.proto-f .adm-pack-opt{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:56px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;font-weight:500;color:var(--ink);
+}
+body.proto-f .adm-pack-opt[aria-checked="true"]{
+  border-color:#111;box-shadow:0 0 0 1px #111 inset;
+}
 
 body.proto-f .ao-tray .car{
   margin:0 -20px!important;padding:0!important;width:calc(100% + 40px)!important;max-width:none!important;
@@ -1620,10 +1702,7 @@ body.proto-f .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
 
 <div class="addon-details-pg" id="addonDetailsPg" role="dialog" aria-modal="true" aria-labelledby="addonDetailsTitle" aria-hidden="true">
   <div class="addon-details-sheet" data-addon-details-sheet>
-    <div class="addon-details-h">
-      <span id="addonDetailsTitle">Add-on details</span>
-      <button type="button" class="xbtn" data-act="addon-details-close" aria-label="Close">&times;</button>
-    </div>
+    <button type="button" class="adm-close" data-act="addon-details-close" aria-label="Close">&times;</button>
     <div class="addon-details-body" id="addonDetailsBody"></div>
   </div>
 </div>
@@ -7295,21 +7374,154 @@ function closeReview(){
   go('edit');
 }
 const ADDON_DETAILS={
-  stickers:{title:'Stickers', blurb:'Explore sticker packs designed to personalize your suitcase. Full product details coming soon.'},
-  panels:{title:'Packaway Panels', blurb:'Modular packaway panels help you organize what you pack. Full product details coming soon.'},
-  cubes:{title:'Compression Packing Cubes', blurb:'Compression packing cubes maximize space and keep items tidy. Full product details coming soon.'}
+  cubes:{
+    title:'Compression Packing Cubes',
+    price:()=>CUBES_PRICE,
+    rating:'4.3',
+    badges:[['wash','Machine Washable'],['water','Water Repellent']],
+    desc:'Maximize space, minimize mess—our Compression Packing Cubes expand when you need the space and flatten when you don’t. A set of four cubes in complementary sizes keeps outfits sorted and easy to grab.',
+    size:[
+      'Materials: Nylon, polyester twill.',
+      'Small wide cube: 8.7\" x 10\" x 1.7\" (+4.2\" expanded)',
+      'Medium slim cube: 14.6\" x 10\" x 1.7\" (+4.2\" expanded)',
+      'Large wide cube: 14.6\" x 10\" x 3.5\" (+4.2\" expanded)',
+      'Large slim cube: 17.7\" x 14.2\" x 1.7\" (+4.2\" expanded)',
+      'Weight: 1.16 lbs.'
+    ],
+    features:[
+      'Includes four packing cubes, each a different size.',
+      'Compressible design unzips to expand and flattens to save space.',
+      'Webbing handle for quick grab-and-go access.',
+      'Designed to work with your Away suitcase’s compression system.',
+      'Water-repellent nylon and polyester body with a mesh top for visibility.'
+    ]
+  },
+  panels:{
+    title:'Packaway Panels',
+    price:()=>PANELS_PRICE,
+    rating:'4.6',
+    badges:[['wash','Wipe Clean'],['water','Structured']],
+    desc:'Modular Packaway Panels help you organize what you pack—create tidy layers inside your suitcase and keep outfits from shifting mid-trip.',
+    size:['Fits The Bigger Carry-On interior compression system.','Two panel styles: Gear and Care.'],
+    features:['Snaps into your suitcase’s packing system.','Gear panel for tech and accessories.','Care panel for toiletries and soft goods.','Lightweight, structured build.']
+  },
+  stickers:{
+    title:'Stickers',
+    price:()=>STICKERS_PRICE,
+    rating:'4.8',
+    badges:[['wash','Vinyl'],['water','Weatherproof']],
+    desc:'Sticker packs designed to personalize your suitcase—playful sets that stick to the shell and travel with you.',
+    size:['Each pack includes a coordinated set of vinyl stickers.','Applied to the suitcase exterior.'],
+    features:['Two packs: Cafe and On-the-go.','Durable vinyl construction.','Easy to apply and rearrange in this prototype.']
+  }
 };
-function openAddonDetails(key){
-  const info=ADDON_DETAILS[key]||{title:'Add-on details', blurb:'Product details coming soon.'};
-  const title=$('#addonDetailsTitle'); if(title) title.textContent=info.title;
+const ADM={key:null, pick:null, slide:0, acc:'desc'};
+function admBadgeIcon(k){
+  if(k==='wash') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="2"/><path d="M8 7V5h8v2M9 12h.01M12 12h.01M15 12h.01M9 15h6"/></svg>';
+  if(k==='water') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.2 6 10a6 6 0 1 1-12 0c0-2.8 2.5-5.8 6-10z"/></svg>';
+  return '';
+}
+function admSlides(key){
+  if(key==='cubes') return CUBE_COLORS.map(c=>({src:c.img, k:c.k, n:c.n}));
+  if(key==='panels') return PANEL_PACKS.map(p=>({src:'', k:p.k, n:p.n, svg:panelViz(p.k)}));
+  if(key==='stickers') return STICKER_PACKS.map(p=>({src:'', k:p.k, n:p.n, svg:stickerViz(p.k)}));
+  return [];
+}
+function admOptions(key){
+  if(key==='cubes') return CUBE_COLORS.map(c=>({k:c.k,n:c.n,h:c.h,kind:'swatch'}));
+  if(key==='panels') return PANEL_PACKS.map(p=>({k:p.k,n:p.n,kind:'pack'}));
+  if(key==='stickers') return STICKER_PACKS.map(p=>({k:p.k,n:p.n,kind:'pack'}));
+  return [];
+}
+function addonDetailsHTML(){
+  const key=ADM.key, info=ADDON_DETAILS[key]; if(!info) return '<p>Product details coming soon.</p>';
+  const slides=admSlides(key), opts=admOptions(key);
+  const slide=slides[ADM.slide]||slides[0]||{};
+  const media=slide.src
+    ? `<img src="${slide.src}" alt="${esc(slide.n||info.title)}" decoding="async">`
+    : `<div class="adm-hero-svg" style="width:72%;max-width:260px">${slide.svg||''}</div>`;
+  const swatches=opts.map(o=>{
+    const on=ADM.pick===o.k;
+    if(o.kind==='swatch') return `<button type="button" class="adm-swatch" role="radio" aria-checked="${on}" aria-label="${esc(o.n)}" data-act="addon-details-pick" data-pick="${o.k}" style="background:${o.h}"></button>`;
+    return `<button type="button" class="adm-pack-opt" role="radio" aria-checked="${on}" data-act="addon-details-pick" data-pick="${o.k}">${esc(o.n)}</button>`;
+  }).join('');
+  const badges=(info.badges||[]).map(([k,l])=>`<span class="adm-badge">${admBadgeIcon(k)}<span>${l}</span></span>`).join('');
+  const acc=(id,label,body)=>`<div class="adm-acc${ADM.acc===id?' open':''}">
+      <button type="button" class="adm-acc-h" data-act="addon-details-acc" data-acc="${id}" aria-expanded="${ADM.acc===id}">${label}<span class="pm" aria-hidden="true">${ADM.acc===id?'−':'+'}</span></button>
+      <div class="adm-acc-b">${body}</div>
+    </div>`;
+  const descBody=`<p>${info.desc}</p>`;
+  const sizeBody=(info.size||[]).map(line=>`<p>${line}</p>`).join('');
+  const featBody=`<ul>${(info.features||[]).map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const star='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.8 7.2 18.5l.9-5.4L4.2 9.3l5.4-.8L12 3.6z"/></svg>';
+  return `<div class="adm">
+    <div class="adm-hero">
+      <button type="button" class="adm-nav prev" data-act="addon-details-slide" data-dir="-1" aria-label="Previous image">${chevL}</button>
+      ${media}
+      <button type="button" class="adm-nav next" data-act="addon-details-slide" data-dir="1" aria-label="Next image">${chevR}</button>
+    </div>
+    <div class="adm-main">
+      <div class="adm-title-row"><h3 id="addonDetailsTitle">${info.title}</h3><span class="adm-price">${money(info.price())}</span></div>
+      <div class="adm-buy-row">
+        <div class="adm-swatches" role="radiogroup" aria-label="Options">${swatches}</div>
+        <div class="adm-rating">${star}<span>${info.rating||'4.5'}</span></div>
+        <button type="button" class="adm-add" data-act="addon-details-add">ADD</button>
+      </div>
+      <div class="adm-badges">${badges}</div>
+      <div class="adm-accs">
+        ${acc('desc','Description',descBody)}
+        ${acc('size','Size',sizeBody)}
+        ${acc('feat','Features',featBody)}
+      </div>
+    </div>
+  </div>`;
+}
+function renderAddonDetails(){
   const body=$('#addonDetailsBody');
-  if(body) body.innerHTML=`<h4>${info.title}</h4><p>${info.blurb}</p><p class="rv-note">This modal will show richer product information in a later design pass.</p>`;
+  if(body) body.innerHTML=addonDetailsHTML();
+}
+function openAddonDetails(key){
+  const k=key||'cubes';
+  ADM.key=k;
+  ADM.acc='desc';
+  const opts=admOptions(k);
+  const current=(k==='cubes'?S.cubes:k==='panels'?S.panels:S.stickers)||null;
+  ADM.pick=current||(opts[0]&&opts[0].k)||null;
+  const slides=admSlides(k);
+  const idx=Math.max(0, slides.findIndex(x=>x.k===ADM.pick));
+  ADM.slide=idx<0?0:idx;
+  renderAddonDetails();
   const pg=$('#addonDetailsPg'); if(pg) pg.setAttribute('aria-hidden','false');
   document.body.classList.add('addon-details-open');
 }
 function closeAddonDetails(){
   const pg=$('#addonDetailsPg'); if(pg) pg.setAttribute('aria-hidden','true');
   document.body.classList.remove('addon-details-open');
+  ADM.key=null;
+}
+function addonDetailsSlide(dir){
+  const slides=admSlides(ADM.key); if(!slides.length) return;
+  ADM.slide=(ADM.slide+dir+slides.length)%slides.length;
+  const slide=slides[ADM.slide];
+  if(slide&&slide.k) ADM.pick=slide.k;
+  renderAddonDetails();
+}
+function addonDetailsPick(k){
+  ADM.pick=k;
+  const slides=admSlides(ADM.key);
+  const idx=slides.findIndex(x=>x.k===k);
+  if(idx>=0) ADM.slide=idx;
+  renderAddonDetails();
+}
+function addonDetailsAdd(){
+  const key=ADM.key, pick=ADM.pick; if(!key||!pick) return closeAddonDetails();
+  if(key==='cubes'){ S.cubes=pick; ui.acc='cubes'; openInteriorView(); }
+  else if(key==='panels'){ S.panels=pick; ui.acc='panels'; openInteriorView(); }
+  else if(key==='stickers'){ S.stickers=pick; ui.acc='stickers'; ui.forceView='front'; closeInteriorView(); }
+  closeAddonDetails();
+  renderSheet(); renderStage(); syncTotals(); renderPDP();
 }
 function openPrintModal(){
   const body=$('#printBody');
@@ -7465,6 +7677,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='insp-close'){ ui.insp=false; return render(); }
   if(t.dataset.act==='addon-details') return openAddonDetails(t.getAttribute('data-addon-details')||'');
   if(t.dataset.act==='addon-details-close') return closeAddonDetails();
+  if(t.dataset.act==='addon-details-slide'){ addonDetailsSlide(+(t.dataset.dir||1)); return; }
+  if(t.dataset.act==='addon-details-pick'){ addonDetailsPick(t.dataset.pick); return; }
+  if(t.dataset.act==='addon-details-acc'){ ADM.acc=t.dataset.acc; renderAddonDetails(); return; }
+  if(t.dataset.act==='addon-details-add') return addonDetailsAdd();
   if(t.dataset.act==='print-open') return openPrintModal();
   if(t.dataset.act==='print-close') return closePrintModal();
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
