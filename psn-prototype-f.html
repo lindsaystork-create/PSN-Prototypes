@@ -1309,9 +1309,29 @@ body.proto-f .dock #shBody .styletile svg{
 body.proto-f .cc-tray{margin-top:0}
 body.proto-f .cc-banner{margin:0 0 4px}
 
-/* proto-f-addons-tray — accordion sections; cubes open by default */
+/* proto-f-addons-tray — accordion; titles/price tags match Custom parts */
 body.proto-f .ao-tray{margin-top:4px;border-top:1px solid var(--line)}
-body.proto-f .ao-tray .acc-head{padding:14px 0;font-size:15px}
+body.proto-f .ao-tray .acc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 0;font-size:16px;font-weight:500;
+}
+body.proto-f .ao-tray .ao-head-l{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;text-align:left;
+}
+body.proto-f .ao-tray .ao-head-l .cc-label{
+  font-size:16px;font-weight:500;color:var(--ink);
+}
+body.proto-f .ao-tray .price-tag{
+  border-radius:80px;padding:4px 10px;font-size:13px;font-weight:500;
+  border:1.5px solid #111;background:#fff;color:#111;
+}
+body.proto-f .ao-tray .price-tag.on{
+  background:#111;color:#fff;border-color:#111;
+}
+body.proto-f .ao-tray .ao-head-l .sel{
+  font-size:13px;font-weight:400;color:var(--ink-2);
+}
+body.proto-f .ao-tray .acc-head .pm{flex:none;margin-left:auto}
 body.proto-f .ao-tray .acc-body{padding:0 0 14px}
 body.proto-f .ao-tray .ao-details{
   display:inline-block;margin:0 0 10px;padding:0;border:0;background:none;
@@ -7306,8 +7326,12 @@ function addonSecHTML(){
       const open=ui.acc===key, on=!!curName;
       return `<div class="acc-item${open?' open':''}">
         <button type="button" class="acc-head" aria-expanded="${open}" data-accd="${key}">
-          <span>${label}</span>
-          <span class="r">${on?`<span class="sel">${esc(curName)}</span>`:''}<span class="price-tag ${on?'on':''}">+${money(price)}</span><span class="pm">${open?'\u2212':'+'}</span></span>
+          <span class="ao-head-l">
+            <span class="cc-label">${label}</span>
+            <span class="price-tag ${on?'on':''}">+${money(price)}</span>
+            ${on?`<span class="sel">${esc(curName)}</span>`:''}
+          </span>
+          <span class="pm" aria-hidden="true">${open?'−':'+'}</span>
         </button>
         <div class="acc-panel"><div class="acc-inner"><div class="acc-body">
           <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>
