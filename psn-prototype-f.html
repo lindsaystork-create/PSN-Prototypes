@@ -1347,6 +1347,12 @@ body.proto-f .rv-btn[disabled],
 body.proto-f .sh-bar .btn[data-act="confirm"][disabled]{
   background:#c8c8c8!important;color:#fff!important;border:0!important;opacity:1;
 }
+body.proto-f .sh-cancel{
+  display:block;width:100%;margin:0;padding:2px 16px 14px;border:0;background:none;
+  font:inherit;font-size:14px;font-weight:400;color:var(--ink);
+  text-decoration:underline;text-underline-offset:2px;text-align:center;cursor:pointer;
+}
+body.proto-f .sh-bar-tray{padding-bottom:8px}
 
 /* No Customize CTA in Prototype F */
 body.proto-f .cta-row .cta-p{display:none!important}
@@ -1564,6 +1570,7 @@ body.proto-f .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
           <button class="btn rv-btn" id="rvBtn" data-act="confirm">Confirm</button>
           <button class="sh-nav sh-nav-next" data-act="sec-next" aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12"/><path d="M12 6l6 6-6 6"/></svg></button>
         </div>
+        <button type="button" class="sh-cancel" data-act="close">Cancel</button>
         </div>
         <div class="sh-bar sh-bar-dock" aria-hidden="true">
           <button class="btn rv-btn" data-act="confirm">Confirm</button>
