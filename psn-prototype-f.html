@@ -6128,6 +6128,10 @@ function canReview(){ return (ui.step==='edit'&&D&&D.pos&&hasContent(D)) || S.pl
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'side':'front';
 function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
 function blockedPositions(){ return []; }
+function nextAvailablePlacement(){
+  const taken=new Set(takenPositions());
+  return POS_ORDER.find(k=>!taken.has(k)) || null;
+}
 function placeTilesHTML(){
   if(!D) return '';
   const taken=takenPositions(), blocked=blockedPositions();
@@ -6626,7 +6630,11 @@ function openModal(editId){
   ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
-  else if(S.placements.length){ D=newDraft(null); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false; }
+  else if(S.placements.length){
+    const next=nextAvailablePlacement();
+    D=newDraft(next); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false;
+    if(next){ ui.forceView=null; ui.pview=viewFor(next); }
+  }
   else { D=newDraft('ct'); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.pview='front'; ui.sheetOpen=true; ui.trayMode='default';
   // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
@@ -7261,7 +7269,12 @@ function goReview(){
   D=null; ui.editId=null; go('review');
 }
 function goBack(){
-  if(ui.step==='review'){ D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; go('edit'); }
+  if(ui.step==='review'){
+    const next=nextAvailablePlacement();
+    D=newDraft(next); ui.editId=null; ui.sec='text'; ui.hoverPos=null;
+    if(next){ ui.forceView=null; ui.pview=viewFor(next); if(viewers.m) viewers.m.want=null; }
+    go('edit');
+  }
   else closeModal();
 }
 function closeReview(){
@@ -7485,7 +7498,13 @@ document.addEventListener('click',e=>{
     }
     ui.sheetOpen=false; ui.tray=false; return render();
   }
-  if(a==='add-another'){ ui.nudgeDone=true; D=newDraft(null); ui.editId=null; ui.sec='text'; ui.hoverPos=null; return go('edit'); }
+  if(a==='add-another'){
+    ui.nudgeDone=true; ui.editId=null; ui.sec='text'; ui.hoverPos=null;
+    const next=nextAvailablePlacement();
+    D=newDraft(next);
+    if(next){ ui.forceView=null; ui.pview=viewFor(next); if(viewers.m) viewers.m.want=null; if(viewers.pdp) viewers.pdp.want=null; }
+    return go('edit');
+  }
   if(a==='add-cart'){
     addToCart(snapItem());
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
