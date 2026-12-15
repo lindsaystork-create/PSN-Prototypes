@@ -1124,28 +1124,30 @@ body.proto-f #buyFlyoutHost .seg{
   width:100%!important;
   box-sizing:border-box!important;
 }
+/* Carousels bleed into sheet padding; flyout clips at rounded edge */
 body.proto-f #buyFlyoutHost .car{
-  max-width:100%!important;
+  max-width:none!important;
   min-width:0!important;
+  width:calc(100% + 40px)!important;
   box-sizing:border-box!important;
   overflow:visible!important;
   padding:0!important;
-  margin:0!important;
+  margin:0 -20px!important;
 }
 body.proto-f #buyFlyoutHost .row-scroll{
-  max-width:100%!important;
+  max-width:none!important;
   min-width:0!important;
   box-sizing:border-box!important;
   overflow-x:auto!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  padding-left:0!important;
-  padding-right:8px!important;
-  scroll-padding-left:0;
+  margin:0!important;
+  padding-left:20px!important;
+  padding-right:20px!important;
+  scroll-padding-left:20px;
+  -webkit-mask-image:none;
+  mask-image:none;
 }
-body.proto-f #buyFlyoutHost .car{margin-left:0;margin-right:0}
-body.proto-f #buyFlyoutHost .car-btn.prev{left:-2px}
-body.proto-f #buyFlyoutHost .car-btn.next{right:-2px}
+body.proto-f #buyFlyoutHost .car-btn.prev{left:6px}
+body.proto-f #buyFlyoutHost .car-btn.next{right:6px}
 /* Keep section titles flush with first carousel card */
 body.proto-f #buyFlyoutHost .sh-sec > .eyebrow,
 body.proto-f #buyFlyoutHost .cc-tray .cc-head{
@@ -1170,7 +1172,7 @@ body.proto-f .dock .sheet{
 }
 body.proto-f .dock .sheet{
   width:100%!important;max-width:100%!important;height:auto!important;min-height:0;max-height:none;
-  border-radius:16px;overflow:visible;
+  border-radius:16px;overflow:hidden;
   background:#fff;box-shadow:0 12px 40px rgba(40,30,20,.16),0 2px 8px rgba(0,0,0,.06);
   border:1px solid rgba(0,0,0,.06);
   display:flex!important;flex-direction:column;
@@ -1297,14 +1299,14 @@ body.proto-f .ao-tray .cc-block + .cc-block{padding-top:14px;margin-top:4px}
 body.proto-f .ao-tray .cc-head{margin:0 0 10px;gap:8px;padding:0}
 body.proto-f .ao-tray .cc-label{font-size:15px}
 body.proto-f .ao-tray .car{
-  margin:0!important;padding:0!important;
+  margin:0 -20px!important;padding:0!important;width:calc(100% + 40px)!important;max-width:none!important;
 }
 body.proto-f .ao-tray .row-scroll.addon-cubes,
 body.proto-f .ao-tray .row-scroll.addon-stickers,
 body.proto-f .ao-tray .row-scroll.addon-panels{
   display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;
-  overflow-x:auto;margin:0!important;padding:0 8px 8px 0!important;
-  scroll-snap-type:x proximity;scroll-padding-left:0;
+  overflow-x:auto;margin:0!important;padding:0 20px 8px 20px!important;
+  scroll-snap-type:x proximity;scroll-padding-left:20px;
 }
 body.proto-f .ao-tray .row-scroll > .addon-card{
   scroll-snap-align:start;flex:none;
