@@ -6296,7 +6296,7 @@ function iconSVG(k,c){
    ========================================================= */
 const S = { pdpView:'front', suit:'coast', wheels:null, handles:null, stickers:null, panels:null, cubes:null, monogram:false, tagColor:null, placements:[], cart:0, uid:0 };
 let D = null;   // draft placement being edited
-const ui = {insp:false, inspKind:'inspire', open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
+const ui = {insp:false, inspKind:'inspire', open:false, step:'place', sec:'text', pop:null, tray:false, railOpen:false, sheetOpen:true, editId:null, updating:false, err:'', nudgeDone:false, pendingNudge:false, pview:'front', forceView:null, scrollReveal:null, hoverPos:null, acc:null, interiorOpen:false, trayMode:'default', college:false};
 
 const $ = s=>document.querySelector(s);
 const suitHex = ()=>SUITS.find(x=>x.k===S.suit).h;
@@ -6866,15 +6866,15 @@ function renderPDP(){
   if(!hasPerso){ m.innerHTML=''; return; }
   const line=(thumbHTML,title,sub,price,acts,focusView)=>`<div class="line"${focusView?` data-focus-view="${focusView}"`:''}><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
   const lines=[];
-  if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="wheels">Remove</button>`,'side'));
-  if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="handles">Remove</button>`,'handle'));
+  if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="wheels">Remove</button>`,'side'));
+  if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="handles">Remove</button>`,'handle'));
   S.placements.forEach(p=>{
     lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos)));
   });
-  if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
-  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
-  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression Packing Cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
-  if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
+  if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
+  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression Packing Cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
+  if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
   const canAdd=S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
     <button type="button" class="perso-print" data-act="print-open">See how it's printed</button>
@@ -6896,9 +6896,9 @@ function openModal(editId){
     ui.persoSnap=snapPersoState(); ui.confirmedPerso=false;
     const fhl=$('#floatHL'); if(fhl) fhl._placed=false;
   }
-  ui.open=true; ui.editId=null; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
+  ui.open=true; ui.editId=null; ui.updating=false; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
-  if(ex){ D={...ex}; ui.editId=editId; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
+  if(ex){ D={...ex}; ui.editId=editId; ui.updating=true; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
   else if(S.placements.length){
     const next=nextAvailablePlacement();
     D=newDraft(next); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false;
@@ -6935,7 +6935,7 @@ function closeModal(){
   if(document.body.classList.contains('proto-f') && ui.open && !ui.confirmedPerso && ui.persoSnap){
     restorePersoState(ui.persoSnap);
   }
-  ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null;
+  ui.open=false; ui.tray=false; ui.insp=false; ui.interiorOpen=false; D=null; ui.editId=null; ui.updating=false;
   ui.persoSnap=null; ui.confirmedPerso=false;
   resetFloatNavPos();
   document.body.classList.remove('insp-open','perso-open','perso-interior');
@@ -7101,7 +7101,8 @@ function confirmHint(){
 function syncTotals(){
   const tot=total(), t=money(tot), ok=canReview();
   const add=Math.max(0, tot-BASE_PRICE);
-  let label=ok&&add>0 ? 'Confirm +'+money(add) : 'Confirm';
+  const verb=(ui.updating||ui.editId)?'Update':'Confirm';
+  let label=ok&&add>0 ? verb+' +'+money(add) : verb;
   if(!ok && ui.step==='edit'){
     if(!ui.sheetOpen && ui.sec==='text') label='Add customization to continue';
     else label=confirmHint();
@@ -7837,7 +7838,7 @@ function setSec(s){
 }
 function editPlacement(id){
   const ex=S.placements.find(p=>p.id===id); if(!ex) return;
-  D={...ex}; ui.editId=id; ui.sec=secOf(D.type); ui.sheetOpen=true; go('edit'); animateTrayIn();
+  D={...ex}; ui.editId=id; ui.updating=true; ui.sec=secOf(D.type); ui.sheetOpen=true; go('edit'); animateTrayIn();
 }
 
 /* ----- interactions ----- */
@@ -7861,8 +7862,9 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,label,[data-open],[data-act],[data-tog],[data-tog-x]'); if(!t) return;
   if(t.matches('[data-open]')){
     const jump=t.getAttribute('data-jump');
-    if(ui.open){ if(jump) setSec(jump); else if(t.dataset.sec) setSec(t.dataset.sec); return; }
-    openModal(); if(jump){ ui.sec=jump; ui.sheetOpen=true; render(); } syncBuyBoxFlyout(); return;
+    const asUpdate=t.hasAttribute('data-update');
+    if(ui.open){ if(asUpdate) ui.updating=true; if(jump) setSec(jump); else if(t.dataset.sec) setSec(t.dataset.sec); syncTotals(); return; }
+    openModal(); if(asUpdate) ui.updating=true; if(jump){ ui.sec=jump; ui.sheetOpen=true; render(); } else if(asUpdate) syncTotals(); syncBuyBoxFlyout(); return;
   }
   if(t.dataset.txtClear!==undefined){
     if(!ui.open||!D) return;
@@ -8328,11 +8330,13 @@ function editCartItem(idx){
   closeCart();
   const first=S.placements[0];
   openModal(first?first.id:null);
+  ui.updating=true;
   if(!first){
     if(S.stickers||S.panels||S.cubes) ui.sec='addons';
     else if(S.wheels||S.handles||S.monogram) ui.sec='colors';
     renderSheet();
   }
+  syncTotals();
   toast('Editing cart item');
 }
 function closeCart(){ const c=$('#cartPg'); c.classList.remove('open'); c.setAttribute('aria-hidden','true'); if(!ui.open) document.body.style.overflow=''; renderPDP(); }
