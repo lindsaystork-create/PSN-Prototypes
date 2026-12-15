@@ -1289,7 +1289,12 @@ body.proto-f .dock .sheet .sh-body,
 body.proto-f #buyFlyoutHost #shBody{
   padding-top:10px!important;
 }
-body.proto-f .sh-close{top:6px;right:8px}
+body.proto-f .sh-close{top:4px;right:4px}
+/* Keep Text/Icon/Upload clear of the absolute close control */
+body.proto-f .dock #shBody > .sh-sec:first-child > .seg:first-child{
+  width:calc(100% - 40px);max-width:calc(100% - 40px);
+  box-sizing:border-box;
+}
 body.proto-f .cc-tray{margin-top:0}
 body.proto-f .cc-banner{margin:0 0 4px}
 
