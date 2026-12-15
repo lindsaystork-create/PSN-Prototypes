@@ -1474,6 +1474,68 @@ body.proto-f .cta-row .cta-a .btn{width:100%}
 /* While personalizing, hide PDP Add to cart so it can't slide under the flyout */
 body.perso-open .cta-row{display:none!important}
 
+/* Realistic PDP buy-box content below ATC */
+body.proto-f .pdp-ship{
+  display:flex;align-items:center;gap:10px;
+  margin:14px 0 18px;font-size:14px;color:var(--ink);line-height:1.3;
+}
+body.proto-f .pdp-ship svg{width:22px;height:22px;flex:none}
+body.proto-f .pdp-ship b{font-weight:600}
+body.proto-f .pdp-xsell{
+  background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;
+  padding:18px 18px 16px;margin:0 0 8px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+body.proto-f .pdp-xsell-h{
+  margin:0 0 6px;font-size:16px;font-weight:600;color:var(--ink);line-height:1.35;
+}
+body.proto-f .pdp-xsell-h a{
+  color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;
+}
+body.proto-f .pdp-xsell-sub{
+  margin:0 0 14px;font-size:13px;line-height:1.45;color:#6b6b6b;
+}
+body.proto-f .pdp-xsell-row{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+}
+body.proto-f .pdp-xsell-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+body.proto-f .pdp-xsell-thumbs{
+  position:relative;width:118px;height:100px;flex:none;
+}
+body.proto-f .pdp-xsell-thumb{
+  position:absolute;width:78px;height:78px;border-radius:8px;overflow:hidden;
+  background:#e8e6e3;box-shadow:0 2px 8px rgba(0,0,0,.12);
+  display:grid;place-items:center;
+}
+body.proto-f .pdp-xsell-thumb.suit{left:0;top:0;z-index:1}
+body.proto-f .pdp-xsell-thumb.pack{left:34px;top:18px;z-index:2}
+body.proto-f .pdp-xsell-thumb svg{width:70%;height:70%;display:block}
+body.proto-f .pdp-xsell-color{font-size:12px;color:#6b6b6b;margin:0 0 6px}
+body.proto-f .pdp-xsell-swatches{display:flex;gap:8px;align-items:center}
+body.proto-f .pdp-xsell-sw{
+  width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12);
+  padding:0;cursor:pointer;box-sizing:border-box;background-clip:padding-box;
+}
+body.proto-f .pdp-xsell-sw[aria-checked="true"]{
+  box-shadow:0 0 0 2px #fff,0 0 0 3.5px #111;
+}
+body.proto-f .pdp-xsell-right{
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;
+}
+body.proto-f .pdp-xsell-promo{
+  font-size:12px;font-weight:500;color:#c62828;white-space:nowrap;
+}
+body.proto-f .pdp-xsell-add{
+  height:36px;padding:0 14px;border:0;border-radius:999px;cursor:pointer;
+  background:#111;color:#fff;font:inherit;font-size:12px;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+}
+body.proto-f .pdp-xsell-add:hover{opacity:.92}
+body.perso-open .pdp-ship,
+body.perso-open .pdp-xsell{display:flex}
+body.perso-open .pdp-xsell{display:block}
+
+
 /* Review card in buy-box column */
 body.proto-f .mx[data-step="place"] .dock,
 body.proto-f .mx.has-review .rv{display:block}
@@ -1562,6 +1624,30 @@ body.proto-f .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <div class="cta-row">
       <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
+    <div class="pdp-ship" id="pdpShip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7V10z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      <span>Delivered as soon as <b id="pdpDeliverBy">Dec 17</b></span>
+    </div>
+    <aside class="pdp-xsell" id="pdpXsell" aria-label="Frequently bought together">
+      <p class="pdp-xsell-h">Goes well with the <a href="#" data-act="xsell-product">Commuter Backpack</a></p>
+      <p class="pdp-xsell-sub">The Commuter Backpack slides onto the Bigger Carry-On Flex for a smooth ride.</p>
+      <div class="pdp-xsell-row">
+        <div class="pdp-xsell-left">
+          <div class="pdp-xsell-thumbs" aria-hidden="true">
+            <div class="pdp-xsell-thumb suit" id="xsellSuitThumb"></div>
+            <div class="pdp-xsell-thumb pack" id="xsellPackThumb"></div>
+          </div>
+          <div>
+            <div class="pdp-xsell-color" id="xsellColorName">Navy Blue</div>
+            <div class="pdp-xsell-swatches" id="xsellSwatches" role="radiogroup" aria-label="Backpack color"></div>
+          </div>
+        </div>
+        <div class="pdp-xsell-right">
+          <div class="pdp-xsell-promo">15% off 2 items</div>
+          <button type="button" class="pdp-xsell-add" id="xsellAddBoth" data-act="xsell-add-both">Add both • $573</button>
+        </div>
+      </div>
+    </aside>
     <p class="proto-note">Prototype F — desktop in-PDP buy-box personalization. No mobile layout. Desktop only. Prices, ratings, delivery dates and shipping copy are placeholders.</p>
   </section>
 </main>
@@ -5954,6 +6040,13 @@ const BASE_PRICE = 295;
 const WHEELS_PRICE = 58, HANDLES_PRICE = 38, STICKERS_PRICE = 35, MONOGRAM_PRICE = 28;
 const POUCH_PRICE = STICKERS_PRICE;
 const PANELS_PRICE = 50, CUBES_PRICE = 88;
+const XSELL_BP_PRICE = 380;
+const XSELL_COLORS = [
+  {k:'navy', n:'Navy Blue', h:'#20284C'},
+  {k:'slate', n:'Slate Blue', h:'#6E8499'},
+  {k:'olive', n:'Olive Green', h:'#4a4d33'}
+];
+let xsellColor = 'navy';
 const STICKER_PACKS = [
   {k:'cafe', n:'Cafe'},
   {k:'onthego', n:'On-the-go'}
@@ -6661,6 +6754,29 @@ function bindPersoHoverPreview(mount){
     paintPersoPreview(restore);
   });
 }
+function xsellSuitSVG(hex){
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="10" width="36" height="46" rx="3" fill="${hex}"/><rect x="18" y="6" width="28" height="6" rx="2" fill="${hex}"/><path d="M18 22h28M18 30h28M18 38h28M18 46h28" stroke="rgba(255,255,255,.18)" stroke-width="2"/><rect x="28" y="14" width="8" height="4" rx="1" fill="rgba(255,255,255,.25)"/></svg>`;
+}
+function xsellPackSVG(hex){
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 22h28v30a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22z" fill="${hex}"/><path d="M24 22v-4a8 8 0 0 1 16 0v4" fill="none" stroke="${hex}" stroke-width="4" stroke-linecap="round"/><rect x="26" y="34" width="12" height="10" rx="2" fill="rgba(255,255,255,.2)"/><path d="M20 28h24" stroke="rgba(255,255,255,.15)" stroke-width="2"/></svg>`;
+}
+function pdpDeliverLabel(){
+  const d=new Date(); d.setDate(d.getDate()+2);
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function xsellBundlePrice(){
+  return Math.round((total()+XSELL_BP_PRICE)*0.85);
+}
+function syncPdpExtras(){
+  const del=$('#pdpDeliverBy'); if(del) del.textContent=pdpDeliverLabel();
+  const c=XSELL_COLORS.find(x=>x.k===xsellColor)||XSELL_COLORS[0];
+  const name=$('#xsellColorName'); if(name) name.textContent=c.n;
+  const suit=$('#xsellSuitThumb'); if(suit) suit.innerHTML=xsellSuitSVG((SUITS.find(x=>x.k===S.suit)||SUITS[0]).h);
+  const pack=$('#xsellPackThumb'); if(pack) pack.innerHTML=xsellPackSVG(c.h);
+  const sw=$('#xsellSwatches');
+  if(sw) sw.innerHTML=XSELL_COLORS.map(x=>`<button type="button" class="pdp-xsell-sw" role="radio" aria-checked="${x.k===xsellColor}" aria-label="${x.n}" data-xsell-color="${x.k}" style="background:${x.h}"></button>`).join('');
+  const add=$('#xsellAddBoth'); if(add) add.textContent='Add both • '+money(xsellBundlePrice());
+}
 function renderPDP(){
   persoHoverRestore=null;
   try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:S.pdpView}); }catch(e){ console.warn(e); }
@@ -6668,7 +6784,8 @@ function renderPDP(){
   const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
   const colorName=$('#pdpColorName'); if(colorName) colorName.textContent = ' '+suitName();
   const sw=$('#pdpSwatches'); if(sw) sw.innerHTML = ['jet','navy','coast','olive','sea','cloud','blush','cherry'].map(k=>SUITS.find(x=>x.k===k)).filter(Boolean).map(s=>`<button class="sw" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
-  const addCart=$('#addCart'); if(addCart) addCart.textContent = 'Add to cart '+money(total());
+  const addCart=$('#addCart'); if(addCart) addCart.textContent = 'Add to cart — '+money(total());
+  syncPdpExtras();
 
   const m=$('#persoMount');
   const hasPerso=!!(S.placements.length || S.wheels || S.handles || S.stickers || S.panels || S.cubes || S.monogram);
@@ -7673,6 +7790,16 @@ document.addEventListener('click',e=>{
   if(t.dataset.cartRm!==undefined){ S.cartItems.splice(+t.dataset.cartRm,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; return renderCart(); }
   if(t.dataset.act==='cart-close') return closeCart();
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
+  if(t.dataset.act==='xsell-product'){ e.preventDefault(); return toast('Commuter Backpack — product page not in this prototype'); }
+  if(t.dataset.act==='xsell-add-both'){
+    const c=XSELL_COLORS.find(x=>x.k===xsellColor)||XSELL_COLORS[0];
+    addToCart(snapItem());
+    addToCart({kind:'xsell', t:'Commuter Backpack', s:c.n, p:Math.round(XSELL_BP_PRICE*0.85), img:''});
+    S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
+    renderPDP();
+    return openCart();
+  }
+  if(t.dataset.xsellColor){ xsellColor=t.dataset.xsellColor; syncPdpExtras(); return; }
   if(t.dataset.act==='inspire') return openInspire();
   if(t.dataset.act==='insp-close'){ ui.insp=false; return render(); }
   if(t.dataset.act==='addon-details') return openAddonDetails(t.getAttribute('data-addon-details')||'');
@@ -8039,7 +8166,7 @@ function suitIcon(hex,size){
 S.cartItems=[];
 function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,panels:S.panels,cubes:S.cubes,monogram:S.monogram,tagColor:S.tagColor,total:total()}; }
 function addToCart(it){ S.cartItems.push(it); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; }
-function cartItemTotal(it){ return it.kind==='combo'?it.p:it.total; }
+function cartItemTotal(it){ return (it.kind==='combo'||it.kind==='xsell')?it.p:it.total; }
 function renderCart(){
   const items=S.cartItems, n=items.length;
   const sub=items.reduce((a,i)=>a+cartItemTotal(i),0);
@@ -8050,8 +8177,9 @@ function renderCart(){
   else{
     h+=`<div class="cp-list">`;
     items.forEach((it,i)=>{
-      if(it.kind==='combo'){
-        h+=`<div class="cp-item"><div class="cp-th"><img src="${it.img}" alt=""></div><div class="cp-bd"><div class="cp-row"><strong>${it.t}</strong><b>${money(it.p)}</b></div><span class="cp-mu">${it.s}</span><button class="cp-rm" data-cart-rm="${i}">Remove</button></div></div>`;
+      if(it.kind==='combo'||it.kind==='xsell'){
+        const th=it.img?`<img src="${it.img}" alt="">`:xsellPackSVG((XSELL_COLORS.find(c=>c.n===it.s)||XSELL_COLORS[0]).h);
+        h+=`<div class="cp-item"><div class="cp-th">${th}</div><div class="cp-bd"><div class="cp-row"><strong>${it.t}</strong><b>${money(it.p)}</b></div><span class="cp-mu">${it.s}</span><button class="cp-rm" data-cart-rm="${i}">Remove</button></div></div>`;
       } else {
         const su=SUITS.find(x=>x.k===it.suit);
         let subs=''; it.placements.forEach(p=>{ subs+=sub_('Customization: '+POS[p.pos].n,subOf(p),POS[p.pos].p); });
