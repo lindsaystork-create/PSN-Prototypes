@@ -6176,7 +6176,7 @@ const STYLES = [
   {k:'serif',n:'Serif'},
   {k:'mono', n:'Mono'}
 ];
-const MONO_STYLES = [{k:'classic',n:'Classic'},{k:'block',n:'Block'}];
+const MONO_STYLES = [{k:'classic',n:'Classic Monogram'},{k:'block',n:'Block Monogram'}];
 const ICONS = [
   {k:'smiley',n:'Smiley'},{k:'heart',n:'Heart'},{k:'bolt',n:'Bolt'},{k:'plane',n:'Plane'},
   {k:'palm',n:'Palm'},{k:'horseshoe',n:'Horseshoe'},{k:'cherry',n:'Cherries'},{k:'music',n:'Music note'},
@@ -6299,10 +6299,18 @@ function monoURL(t,st,c){
   const a=[...t.toUpperCase()].slice(0,3);
   const f = st==='block' ? 'font-family="Helvetica Neue,Arial,sans-serif" font-weight="700"' : 'font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="700"';
   const T=(x,y,s,ch)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${c}" ${f}>${ch}</text>`;
+  /* Stack letters vertically to match suitcase placement rules (center/lower/back). */
   let o='';
-  if(a.length===1) o=T(50,72,76,a[0]);
-  else if(a.length===2) o=T(29,66,54,a[0])+T(71,66,54,a[1]);
-  else o=T(15,58,32,a[0])+T(50,70,58,a[1])+T(85,58,32,a[2]);
+  if(!a.length) o='';
+  else if(a.length===1) o=T(50,68,62,a[0]);
+  else {
+    const fs=a.length===2?36:28;
+    const gap=a.length===2?6:3;
+    const step=fs+gap;
+    const total=fs*a.length+gap*(a.length-1);
+    const y0=(100-total)/2+fs*0.78;
+    o=a.map((ch,i)=>T(50,y0+i*step,fs,ch)).join('');
+  }
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100">${o}</svg>`;
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
 }
@@ -7219,14 +7227,14 @@ function sheetHTML(){
     h+=`<div class="sh-sec">
       <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
-      const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
+      const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic Monogram'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
       const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
       const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
-        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="Monogram ${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
+        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
       h+=`<div class="eyebrow">Enter text:</div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button type="button" class="txt-clear" data-txt-clear ${D.text.length?'':'hidden'}>Clear</button><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}${(!isMono&&ui.tray)?trayHTML(!!ui._trayKeep):''}</div>
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
-      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">${isMono?'Monogram style':'Font'}:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
+      if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else if(D.type==='icon'){
       const ic=ICONS.find(i=>i.k===D.icon);
