@@ -1129,7 +1129,8 @@ body.proto-f #buyFlyoutHost .car{
   min-width:0!important;
   box-sizing:border-box!important;
   overflow:visible!important;
-  padding:0 16px;
+  padding:0!important;
+  margin:0!important;
 }
 body.proto-f #buyFlyoutHost .row-scroll{
   max-width:100%!important;
@@ -1293,20 +1294,27 @@ body.proto-f .cc-banner{margin:0 0 4px}
 /* proto-f-addons-tray — same flat pattern as Custom parts, condensed */
 body.proto-f .ao-tray .cc-block{padding:14px 0 4px}
 body.proto-f .ao-tray .cc-block + .cc-block{padding-top:14px;margin-top:4px}
-body.proto-f .ao-tray .cc-head{margin:0 0 10px;gap:8px}
+body.proto-f .ao-tray .cc-head{margin:0 0 10px;gap:8px;padding:0}
 body.proto-f .ao-tray .cc-label{font-size:15px}
+body.proto-f .ao-tray .addon-opts,
+body.proto-f .ao-tray .car,
+body.proto-f .ao-tray .row-scroll{
+  display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;
+  padding:0!important;margin:0!important;margin-left:0!important;padding-left:0!important;
+}
 body.proto-f .ao-tray .addon-opts{
-  display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;padding:0;
+  flex-wrap:wrap;
 }
 body.proto-f .ao-tray .addon-card{
   width:104px;padding:6px 6px 8px;border-radius:8px;
 }
 body.proto-f .ao-tray .addon-card .viz{height:68px;margin-bottom:6px;border-radius:5px}
 body.proto-f .ao-tray .addon-card .lbl{font-size:12px;line-height:1.2;padding:0 2px}
-body.proto-f .ao-tray .car{margin:0}
-body.proto-f .ao-tray .row-scroll.addon-cubes{
+body.proto-f .ao-tray .row-scroll.addon-cubes,
+body.proto-f .ao-tray .row-scroll.addon-stickers,
+body.proto-f .ao-tray .row-scroll.addon-panels{
   display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;
-  overflow-x:auto;padding:2px 8px 10px 0;scroll-snap-type:x proximity;
+  overflow-x:auto;padding:2px 8px 8px 0!important;scroll-snap-type:x proximity;
 }
 body.proto-f .ao-tray .row-scroll.addon-cubes > .addon-card{scroll-snap-align:start}
 body.proto-f .ao-tray .addon-cubes .addon-card{width:96px;padding:6px 6px 8px;flex:none}
@@ -7034,8 +7042,8 @@ function addonSecHTML(){
     </div>`;
     };
     return `<div class="cc-tray ao-tray">
-      ${block('Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,'stickers',`<div class="addon-opts">${stickerCards}</div>`)}
-      ${block('Packaway Panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',`<div class="addon-opts">${panelCards}</div>`)}
+      ${block('Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,'stickers',car(stickerCards,'addon-opts addon-stickers'))}
+      ${block('Packaway Panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',car(panelCards,'addon-opts addon-panels'))}
       ${block('Compression Packing Cubes',cube?cube.n:'',CUBES_PRICE,'cubes',car(cubeDots,'addon-cubes'))}
     </div>`;
   }
