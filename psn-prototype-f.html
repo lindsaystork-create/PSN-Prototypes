@@ -1346,7 +1346,7 @@ body.proto-f .addon-details-pg{
 }
 body.proto-f.addon-details-open .addon-details-pg{display:flex}
 body.proto-f .addon-details-sheet{
-  position:relative;width:min(600px,100%);max-height:min(92vh,820px);background:#fff;border-radius:16px;
+  position:relative;width:min(540px,100%);max-height:min(92vh,820px);background:#fff;border-radius:16px;
   box-shadow:0 16px 48px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;
 }
 body.proto-f .addon-details-sheet > .adm-close{
@@ -1363,22 +1363,22 @@ body.proto-f .addon-details-body{
 body.proto-f .adm{display:flex;flex-direction:column;min-height:0}
 body.proto-f .adm-hero{
   position:relative;flex:none;background:#eceae8;
-  height:240px;overflow:hidden;
+  height:220px;overflow:hidden;
 }
 body.proto-f .adm-track{
-  display:flex;align-items:stretch;justify-content:center;gap:0;
+  display:flex;align-items:stretch;justify-content:center;gap:8px;
   width:100%;height:100%;padding:0;margin:0;box-sizing:border-box;pointer-events:none;
 }
 body.proto-f .adm-slide{
-  /* Same size for current + peeks; track overflow clips side peeks */
-  flex:none;width:78%;height:100%;
-  border:0;padding:0;border-radius:0;overflow:hidden;background:#e4e2df;
+  /* Smaller equal slides so peeks read clearly and photos fit without crop */
+  flex:none;width:52%;height:100%;
+  border:0;padding:0;border-radius:0;overflow:hidden;background:#eceae8;
   display:grid;place-items:center;pointer-events:auto;cursor:pointer;
 }
 body.proto-f .adm-slide img,
 body.proto-f .adm-slide .adm-hero-svg,
 body.proto-f .adm-slide .adm-hero-svg svg{
-  width:100%;height:100%;object-fit:cover;display:block;
+  width:100%;height:100%;object-fit:contain;display:block;
 }
 body.proto-f .adm-slide .adm-hero-svg{padding:12%;box-sizing:border-box;background:#eceae8}
 body.proto-f .adm-slide .adm-hero-svg svg{object-fit:contain}
@@ -1443,10 +1443,15 @@ body.proto-f .adm-acc-h{
 }
 body.proto-f .adm-acc-h .pm{font-size:18px;font-weight:400;line-height:1;color:var(--ink)}
 body.proto-f .adm-acc-b{
-  display:none;padding:0 0 14px;font-size:13px;line-height:1.5;color:var(--ink-2);
+  display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .3s ease,visibility 0s linear .3s;
+  font-size:13px;line-height:1.5;color:var(--ink-2);
 }
-body.proto-f .adm-acc.open .adm-acc-b{display:block}
-body.proto-f .adm-acc.open .adm-acc-h .pm{content:'−'}
+body.proto-f .adm-acc.open .adm-acc-b{
+  grid-template-rows:1fr;visibility:visible;
+  transition:grid-template-rows .3s ease,visibility 0s;
+}
+body.proto-f .adm-acc-inner{overflow:hidden;min-height:0;padding:0 0 14px}
 body.proto-f .adm-acc-b p{margin:0 0 8px}
 body.proto-f .adm-acc-b p:last-child{margin-bottom:0}
 body.proto-f .adm-acc-b ul{margin:0;padding:0 0 0 1.1em}
@@ -7646,8 +7651,8 @@ function addonDetailsHTML(){
   }).join('');
   const badges=(info.badges||[]).map(([k,l])=>`<span class="adm-badge">${admBadgeIcon(k)}<span>${l}</span></span>`).join('');
   const acc=(id,label,body)=>`<div class="adm-acc${ADM.acc===id?' open':''}">
-      <button type="button" class="adm-acc-h" data-act="addon-details-acc" data-acc="${id}" aria-expanded="${ADM.acc===id}">${label}<span class="pm" aria-hidden="true">${ADM.acc===id?'−':'+'}</span></button>
-      <div class="adm-acc-b">${body}</div>
+      <button type="button" class="adm-acc-h" data-act="addon-details-acc" data-acc="${id}" aria-expanded="${ADM.acc===id}">${label}<span class="pm" aria-hidden="true">${ADM.acc===id?'\u2212':'+'}</span></button>
+      <div class="adm-acc-b"><div class="adm-acc-inner">${body}</div></div>
     </div>`;
   const descBody=`<p>${info.desc}</p>`;
   const sizeBody=(info.size||[]).map(line=>`<p>${line}</p>`).join('');
@@ -7888,7 +7893,18 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='addon-details-close') return closeAddonDetails();
   if(t.dataset.act==='addon-details-slide'){ addonDetailsSlide(+(t.dataset.dir||1)); return; }
   if(t.dataset.act==='addon-details-pick'){ addonDetailsPick(t.dataset.pick); return; }
-  if(t.dataset.act==='addon-details-acc'){ ADM.acc=t.dataset.acc; renderAddonDetails(); return; }
+  if(t.dataset.act==='addon-details-acc'){
+    const id=t.dataset.acc;
+    ADM.acc=ADM.acc===id?null:id;
+    document.querySelectorAll('#addonDetailsBody .adm-acc').forEach(el=>{
+      const h=el.querySelector('.adm-acc-h'); if(!h) return;
+      const on=h.dataset.acc===ADM.acc;
+      el.classList.toggle('open',on);
+      h.setAttribute('aria-expanded',on);
+      const pm=h.querySelector('.pm'); if(pm) pm.textContent=on?'\u2212':'+';
+    });
+    return;
+  }
   if(t.dataset.act==='addon-details-add') return addonDetailsAdd();
   if(t.dataset.act==='print-open') return openPrintModal();
   if(t.dataset.act==='print-close') return closePrintModal();
