@@ -1310,8 +1310,36 @@ body.proto-f .cc-banner{margin:0 0 4px}
 /* proto-f-addons-tray — same flat pattern as Custom parts, condensed */
 body.proto-f .ao-tray .cc-block{padding:14px 0 4px}
 body.proto-f .ao-tray .cc-block + .cc-block{padding-top:14px;margin-top:4px}
-body.proto-f .ao-tray .cc-head{margin:0 0 10px;gap:8px;padding:0}
+body.proto-f .ao-tray .cc-head{margin:0 0 4px;gap:8px;padding:0}
 body.proto-f .ao-tray .cc-label{font-size:15px}
+body.proto-f .ao-tray .ao-details{
+  display:inline-block;margin:0 0 10px;padding:0;border:0;background:none;
+  font:inherit;font-size:14px;font-weight:400;color:var(--ink);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+}
+body.proto-f .addon-details-pg{
+  display:none;position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.4);
+  align-items:center;justify-content:center;padding:24px;
+}
+body.proto-f.addon-details-open .addon-details-pg{display:flex}
+body.proto-f .addon-details-sheet{
+  width:min(480px,100%);max-height:min(86vh,720px);background:#fff;border-radius:16px;
+  box-shadow:0 16px 48px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden;
+}
+body.proto-f .addon-details-h{
+  position:relative;flex:none;display:flex;align-items:center;justify-content:center;
+  padding:18px 48px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;
+}
+body.proto-f .addon-details-h .xbtn{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--ink);
+}
+body.proto-f .addon-details-body{
+  padding:24px;overflow-y:auto;font-size:14px;line-height:1.5;color:var(--ink-2);
+}
+body.proto-f .addon-details-body h4{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--ink)}
+body.proto-f .addon-details-body p{margin:0 0 12px}
+
 body.proto-f .ao-tray .car{
   margin:0 -20px!important;padding:0!important;width:calc(100% + 40px)!important;max-width:none!important;
 }
@@ -1587,6 +1615,16 @@ body.proto-f .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
       <div class="insp-row" id="inspRow"></div>
     </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="addon-details-pg" id="addonDetailsPg" role="dialog" aria-modal="true" aria-labelledby="addonDetailsTitle" aria-hidden="true">
+  <div class="addon-details-sheet" data-addon-details-sheet>
+    <div class="addon-details-h">
+      <span id="addonDetailsTitle">Add-on details</span>
+      <button type="button" class="xbtn" data-act="addon-details-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="addon-details-body" id="addonDetailsBody"></div>
+  </div>
+</div>
 
 <div class="printpg" id="printPg" role="dialog" aria-label="How it's printed" aria-hidden="true">
   <div class="print-sheet" data-print-sheet>
@@ -7057,6 +7095,7 @@ function addonSecHTML(){
         <span class="price-tag ${on?'on':''}">+${money(price)}</span>
         ${on?`<button type="button" class="link cc-rm" data-remove-x="${removeKey}">Remove</button>`:''}
       </div>
+      <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${removeKey}">View details</button>
       ${body}
     </div>`;
     };
@@ -7232,6 +7271,23 @@ function closeReview(){
   else { D=newDraft('ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; }
   go('edit');
 }
+const ADDON_DETAILS={
+  stickers:{title:'Stickers', blurb:'Explore sticker packs designed to personalize your suitcase. Full product details coming soon.'},
+  panels:{title:'Packaway Panels', blurb:'Modular packaway panels help you organize what you pack. Full product details coming soon.'},
+  cubes:{title:'Compression Packing Cubes', blurb:'Compression packing cubes maximize space and keep items tidy. Full product details coming soon.'}
+};
+function openAddonDetails(key){
+  const info=ADDON_DETAILS[key]||{title:'Add-on details', blurb:'Product details coming soon.'};
+  const title=$('#addonDetailsTitle'); if(title) title.textContent=info.title;
+  const body=$('#addonDetailsBody');
+  if(body) body.innerHTML=`<h4>${info.title}</h4><p>${info.blurb}</p><p class="rv-note">This modal will show richer product information in a later design pass.</p>`;
+  const pg=$('#addonDetailsPg'); if(pg) pg.setAttribute('aria-hidden','false');
+  document.body.classList.add('addon-details-open');
+}
+function closeAddonDetails(){
+  const pg=$('#addonDetailsPg'); if(pg) pg.setAttribute('aria-hidden','true');
+  document.body.classList.remove('addon-details-open');
+}
 function openPrintModal(){
   const body=$('#printBody');
   if(body) body.innerHTML=printInfoHTML();
@@ -7333,6 +7389,9 @@ document.addEventListener('keydown',e=>{
   sw.click();
 });
 document.addEventListener('click',e=>{
+  if(document.body.classList.contains('addon-details-open')){
+    if(e.target.id==='addonDetailsPg'){ closeAddonDetails(); return; }
+  }
   if(document.body.classList.contains('print-open')){
     if(e.target.id==='printPg'){ closePrintModal(); return; }
   }
@@ -7381,6 +7440,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='checkout') return toast('Checkout is not part of this prototype');
   if(t.dataset.act==='inspire') return openInspire();
   if(t.dataset.act==='insp-close'){ ui.insp=false; return render(); }
+  if(t.dataset.act==='addon-details') return openAddonDetails(t.getAttribute('data-addon-details')||'');
+  if(t.dataset.act==='addon-details-close') return closeAddonDetails();
   if(t.dataset.act==='print-open') return openPrintModal();
   if(t.dataset.act==='print-close') return closePrintModal();
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
