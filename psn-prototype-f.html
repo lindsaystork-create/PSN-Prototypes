@@ -1289,11 +1289,18 @@ body.proto-f .ao-tray .addon-card{
 }
 body.proto-f .ao-tray .addon-card .viz{height:68px;margin-bottom:6px;border-radius:5px}
 body.proto-f .ao-tray .addon-card .lbl{font-size:12px;line-height:1.2;padding:0 2px}
-body.proto-f .ao-tray .addon-cubes{gap:10px;padding:0;overflow:visible;flex-wrap:wrap}
-body.proto-f .ao-tray .addon-cubes .addon-card{width:96px;padding:6px 6px 8px}
+body.proto-f .ao-tray .car{margin:0 2px}
+body.proto-f .ao-tray .row-scroll.addon-cubes{
+  display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;
+  overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x proximity;
+}
+body.proto-f .ao-tray .row-scroll.addon-cubes > .addon-card{scroll-snap-align:start}
+body.proto-f .ao-tray .addon-cubes .addon-card{width:96px;padding:6px 6px 8px;flex:none}
 body.proto-f .ao-tray .addon-cubes .addon-card .viz{height:auto;aspect-ratio:1;margin-bottom:6px;border-radius:6px}
 body.proto-f .ao-tray .addon-cubes .addon-card .viz img{width:100%;height:100%;object-fit:cover;display:block}
 body.proto-f .ao-tray .addon-cubes .addon-card .lbl{font-size:12px;line-height:1.2}
+body.proto-f .ao-tray .car-btn.prev{left:-6px}
+body.proto-f .ao-tray .car-btn.next{right:-6px}
 
 /* proto-f-confirm-primary — black CTA in customization trays */
 body.proto-f .rv-btn,
@@ -7015,7 +7022,7 @@ function addonSecHTML(){
     return `<div class="cc-tray ao-tray">
       ${block('Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,'stickers',`<div class="addon-opts">${stickerCards}</div>`)}
       ${block('Packaway panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',`<div class="addon-opts">${panelCards}</div>`)}
-      ${block('Compression packing cubes',cube?cube.n:'',CUBES_PRICE,'cubes',`<div class="addon-opts addon-cubes">${cubeDots}</div>`)}
+      ${block('Compression packing cubes',cube?cube.n:'',CUBES_PRICE,'cubes',car(cubeDots,'addon-cubes'))}
     </div>`;
   }
   return `
@@ -7029,7 +7036,7 @@ function addonSecHTML(){
     </div>
     <div class="addon-sec${cubesOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression packing cubes" data-tog-x="cubes"><div class="nm">Compression packing cubes <span class="price-tag ${cubesOn?'on':''}">+${money(CUBES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>
-      ${cubesOn?`<div class="addon-opts addon-cubes">${cubeDots}</div>`:''}
+      ${cubesOn?car(cubeDots,'addon-cubes'):''}
     </div>`;
 }
 function scrollSheetReveal(key){
