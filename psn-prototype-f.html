@@ -1369,7 +1369,7 @@ body.proto-f .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
       <span class="rail-hl" id="floatHL" aria-hidden="true"></span>
       <p class="fn-title">Customize</p>
       <button class="ri" type="button" data-open data-jump="text" data-sec="text" aria-label="Add Text/Icon"><span class="ric ric-t">T</span><span class="rl">Add Text/Icon</span></button>
-      <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Custom Colors"><span class="ric"><i class="pie" aria-hidden="true"></i></span><span class="rl">Custom Colors</span></button>
+      <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Custom Parts"><span class="ric"><i class="pie" aria-hidden="true"></i></span><span class="rl">Custom Parts</span></button>
       <button class="ri" type="button" data-open data-jump="addons" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl">Add-ons</span></button>
       <button class="fn-inspire inspire" type="button" data-act="inspire">Inspiration</button>
     </nav>
@@ -6691,7 +6691,7 @@ function syncBuyBoxFlyout(){
 }
 
 function confirmHint(){
-  if(ui.sec==='colors') return 'Add custom color to continue';
+  if(ui.sec==='colors') return 'Add a custom part to continue';
   if(ui.sec==='addons') return 'Add an add-on to continue';
   if(!D) return 'Enter text to continue';
   if(D.type==='logo') return 'Upload a logo to continue';
@@ -6855,7 +6855,7 @@ const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
 const partInks=()=>INKS.filter(i=>i.w);
-const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Add custom colors',addons:'Add-ons'};
+const TITLES={text:'Personalize',icon:'Personalize',upload:'Personalize',colors:'Custom parts',addons:'Add-ons'};
 const TAG_NOTE=()=>`A black luggage tag is included with every suitcase. A colored tag is sold separately for ${money(MONOGRAM_PRICE)} and ships in addition to the included black tag.`;
 function accD(k,label,cur,price,attr,note){
   const open=ui.acc===k, c=cur?ink(cur):null;
@@ -6905,7 +6905,7 @@ function sheetHTML(){
   }
   h+=`<h3 class="sh-t">${TITLES[sec]||''}</h3><div class="sh-sec">`;
   if(sec==='colors'){
-    // Flat "Add custom colors" tray (matches design): banner + always-open sections
+    // Flat "Custom parts" tray: banner + always-open sections
     if(document.body.classList.contains('proto-f') || matchMedia('(min-width:821px)').matches){
       h+=`<div class="cc-tray">
         <p class="cc-banner">Assembly required. Wheels and handles ship separately. ${TAG_NOTE()}</p>
