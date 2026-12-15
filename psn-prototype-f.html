@@ -6961,7 +6961,7 @@ function sheetHTML(){
     // Flat "Custom parts" tray: banner + always-open sections
     if(document.body.classList.contains('proto-f') || matchMedia('(min-width:821px)').matches){
       h+=`<div class="cc-tray">
-        <p class="cc-banner">Assembly required. Wheels and handles ship separately. ${TAG_NOTE()}</p>
+        <p class="cc-banner"><b>Assembly required.</b> Wheels and handles ship separately. Includes a black luggage tag. Colored tags cost ${money(MONOGRAM_PRICE)} extra and ship separately.</p>
         ${colorsBlock('Wheels',S.wheels,WHEELS_PRICE,'wheel','wheels')}
         ${colorsBlock('Handles',S.handles,HANDLES_PRICE,'handle','handles')}
         ${colorsBlock('Luggage Tag',S.monogram?S.tagColor:null,MONOGRAM_PRICE,'tagc','monogram')}
