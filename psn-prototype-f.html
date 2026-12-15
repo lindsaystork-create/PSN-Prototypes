@@ -1333,6 +1333,15 @@ body.proto-f .ao-tray .ao-head-l .sel{
   font-size:13px;font-weight:400;color:var(--ink-2);
 }
 body.proto-f .ao-tray .acc-head .pm{flex:none;margin-left:auto}
+body.proto-f .ao-tray .ao-head{
+  display:flex;align-items:center;gap:10px;width:100%;
+}
+body.proto-f .ao-tray .ao-head > .acc-head{flex:1;min-width:0}
+body.proto-f .ao-tray .ao-rm{
+  flex:none;margin:0;padding:0;border:0;background:none;cursor:pointer;
+  font:inherit;font-size:13px;text-decoration:underline;color:var(--ink);
+  white-space:nowrap;
+}
 body.proto-f .ao-tray .acc-body{padding:0 0 14px}
 body.proto-f .ao-tray .ao-details{
   display:inline-block;margin:0 0 10px;padding:0;border:0;background:none;
@@ -7355,18 +7364,20 @@ function addonSecHTML(){
     const item=(key,label,curName,price,body)=>{
       const open=ui.acc===key, on=!!curName;
       return `<div class="acc-item${open?' open':''}">
-        <button type="button" class="acc-head" aria-expanded="${open}" data-accd="${key}">
-          <span class="ao-head-l">
-            <span class="cc-label">${label}</span>
-            <span class="price-tag ${on?'on':''}">+${money(price)}</span>
-            ${on?`<span class="sel">${esc(curName)}</span>`:''}
-          </span>
-          <span class="pm" aria-hidden="true">${open?'−':'+'}</span>
-        </button>
+        <div class="ao-head">
+          <button type="button" class="acc-head" aria-expanded="${open}" data-accd="${key}">
+            <span class="ao-head-l">
+              <span class="cc-label">${label}</span>
+              <span class="price-tag ${on?'on':''}">+${money(price)}</span>
+              ${on?`<span class="sel">${esc(curName)}</span>`:''}
+            </span>
+            <span class="pm" aria-hidden="true">${open?'\u2212':'+'}</span>
+          </button>
+          ${on?`<button type="button" class="link ao-rm" data-remove-x="${key}">Remove</button>`:''}
+        </div>
         <div class="acc-panel"><div class="acc-inner"><div class="acc-body">
           <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>
           ${body}
-          ${on?`<button type="button" class="link acc-rm" data-remove-x="${key}">Remove</button>`:''}
         </div></div></div>
       </div>`;
     };
