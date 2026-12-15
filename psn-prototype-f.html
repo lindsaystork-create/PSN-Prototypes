@@ -1309,16 +1309,16 @@ body.proto-f .dock #shBody .styletile svg{
 body.proto-f .cc-tray{margin-top:0}
 body.proto-f .cc-banner{margin:0 0 4px}
 
-/* proto-f-addons-tray — same flat pattern as Custom parts, condensed */
-body.proto-f .ao-tray .cc-block{padding:14px 0 4px}
-body.proto-f .ao-tray .cc-block + .cc-block{padding-top:14px;margin-top:4px}
-body.proto-f .ao-tray .cc-head{margin:0 0 4px;gap:8px;padding:0}
-body.proto-f .ao-tray .cc-label{font-size:15px}
+/* proto-f-addons-tray — accordion sections; cubes open by default */
+body.proto-f .ao-tray{margin-top:4px;border-top:1px solid var(--line)}
+body.proto-f .ao-tray .acc-head{padding:14px 0;font-size:15px}
+body.proto-f .ao-tray .acc-body{padding:0 0 14px}
 body.proto-f .ao-tray .ao-details{
   display:inline-block;margin:0 0 10px;padding:0;border:0;background:none;
   font:inherit;font-size:14px;font-weight:400;color:var(--ink);
   text-decoration:underline;text-underline-offset:2px;cursor:pointer;
 }
+body.proto-f .ao-tray .acc-rm{display:inline-block;margin-top:10px}
 body.proto-f .addon-details-pg{
   display:none;position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.4);
   align-items:center;justify-content:center;padding:24px;
@@ -7299,24 +7299,27 @@ function addonSecHTML(){
   const panelCards=PANEL_PACKS.map(p=>`<button class="addon-card" aria-pressed="${S.panels===p.k}" data-addon-panel="${p.k}"><div class="viz">${panelViz(p.k)}</div><div class="lbl">${p.n}</div></button>`).join('');
   const cubeDots=CUBE_COLORS.map(c=>`<button class="addon-card" role="radio" aria-checked="${S.cubes===c.k}" aria-pressed="${S.cubes===c.k}" aria-label="${c.n}" data-addon-cube="${c.k}"><div class="viz"><img src="${c.img}" alt="" decoding="async"></div><div class="lbl">${c.n}</div></button>`).join('');
   if(document.body.classList.contains('proto-f') || matchMedia('(min-width:821px)').matches){
+    if(!['cubes','stickers','panels'].includes(ui.acc)) ui.acc='cubes';
     const packName=(packs,k)=>((packs.find(p=>p.k===k)||{}).n||'');
     const cube=S.cubes?CUBE_COLORS.find(c=>c.k===S.cubes):null;
-    const block=(label,cur,price,removeKey,body)=>{
-      const on=!!cur;
-      return `<div class="cc-block">
-      <div class="cc-head">
-        <span class="cc-label">${label}</span>
-        <span class="price-tag ${on?'on':''}">+${money(price)}</span>
-        ${on?`<button type="button" class="link cc-rm" data-remove-x="${removeKey}">Remove</button>`:''}
-      </div>
-      <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${removeKey}">View details</button>
-      ${body}
-    </div>`;
+    const item=(key,label,curName,price,body)=>{
+      const open=ui.acc===key, on=!!curName;
+      return `<div class="acc-item${open?' open':''}">
+        <button type="button" class="acc-head" aria-expanded="${open}" data-accd="${key}">
+          <span>${label}</span>
+          <span class="r">${on?`<span class="sel">${esc(curName)}</span>`:''}<span class="price-tag ${on?'on':''}">+${money(price)}</span><span class="pm">${open?'\u2212':'+'}</span></span>
+        </button>
+        <div class="acc-panel"><div class="acc-inner"><div class="acc-body">
+          <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>
+          ${body}
+          ${on?`<button type="button" class="link acc-rm" data-remove-x="${key}">Remove</button>`:''}
+        </div></div></div>
+      </div>`;
     };
-    return `<div class="cc-tray ao-tray">
-      ${block('Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,'stickers',car(stickerCards,'addon-opts addon-stickers'))}
-      ${block('Packaway Panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,'panels',car(panelCards,'addon-opts addon-panels'))}
-      ${block('Compression Packing Cubes',cube?cube.n:'',CUBES_PRICE,'cubes',car(cubeDots,'addon-cubes'))}
+    return `<div class="acc ao-tray">
+      ${item('cubes','Compression Packing Cubes',cube?cube.n:'',CUBES_PRICE,car(cubeDots,'addon-cubes'))}
+      ${item('stickers','Stickers',packName(STICKER_PACKS,S.stickers),STICKERS_PRICE,car(stickerCards,'addon-opts addon-stickers'))}
+      ${item('panels','Packaway Panels',packName(PANEL_PACKS,S.panels),PANELS_PRICE,car(panelCards,'addon-opts addon-panels'))}
     </div>`;
   }
   return `
@@ -7721,7 +7724,10 @@ function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err=''; ui._sheetScrollTop=true;
   if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; }
   if(s==='text' || s==='colors') closeInteriorView();
-  else if(s==='addons' && (S.cubes || S.panels)) openInteriorView();
+  else if(s==='addons'){
+    if(!['cubes','stickers','panels'].includes(ui.acc)) ui.acc='cubes';
+    if(S.cubes || S.panels) openInteriorView();
+  }
   render(); animateTrayIn();
   if(document.body.classList.contains('proto-f')){
     requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); });
