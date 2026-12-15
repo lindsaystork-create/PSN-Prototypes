@@ -73,6 +73,10 @@ svg{display:block}
 .perso-card .line .meta>span{color:var(--ink-2);display:block;margin-top:2px;line-height:1.35}
 .perso-card .line .acts{display:flex;gap:14px;margin-top:8px;font-size:14px}
 .perso-card .line .acts .link{text-decoration:underline;text-underline-offset:2px;text-transform:capitalize}
+@media (hover:hover) and (min-width:821px){
+  body.proto-f #persoMount .line[data-focus-view]{transition:background .15s ease}
+  body.proto-f #persoMount .line[data-focus-view]:hover{background:#f7f6f4;border-radius:6px;margin-left:-6px;margin-right:-6px;padding-left:6px;padding-right:6px}
+}
 .perso-print{display:block;margin:14px 0 0;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .perso-note{margin:14px 0 0;padding:12px 14px;border-radius:8px;background:#f3f1ef;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .perso-note b{color:var(--ink);font-weight:500}
@@ -6428,7 +6432,38 @@ function subOf(p){
   return p.type==='text'?`Text: ${esc(txtDisp(p.text))}`: p.type==='icon'?`Icon: ${ICONS.find(i=>i.k===p.icon).n}`:
          p.type==='mono'?`Monogram: ${esc(p.text)}`: p.type==='school'?`College logo: ${SCHOOLS.find(s=>s.k===p.school).n}`:'Uploaded logo';
 }
+let persoHoverRestore=null;
+function canPersoHoverPreview(){
+  return document.body.classList.contains('proto-f')
+    && !ui.open
+    && matchMedia('(hover:hover) and (pointer:fine) and (min-width:821px)').matches;
+}
+function paintPersoPreview(view){
+  try{
+    paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:view||'front'});
+  }catch(e){}
+}
+function bindPersoHoverPreview(mount){
+  if(!mount || !canPersoHoverPreview()) return;
+  const card=mount.querySelector('.perso-card');
+  if(!card) return;
+  card.querySelectorAll('.line[data-focus-view]').forEach(row=>{
+    row.addEventListener('mouseenter',()=>{
+      if(!canPersoHoverPreview()) return;
+      const v=viewers.pdp;
+      if(persoHoverRestore==null) persoHoverRestore=(v && v.want) || S.pdpView || 'front';
+      paintPersoPreview(row.dataset.focusView);
+    });
+  });
+  card.addEventListener('mouseleave',()=>{
+    if(persoHoverRestore==null) return;
+    const restore=persoHoverRestore;
+    persoHoverRestore=null;
+    paintPersoPreview(restore);
+  });
+}
 function renderPDP(){
+  persoHoverRestore=null;
   try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:S.pdpView}); }catch(e){ console.warn(e); }
   const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total());
   const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
@@ -6442,23 +6477,24 @@ function renderPDP(){
   // Proto D: only show Your customizations when the tray is closed
   if(document.body.classList.contains('proto-f') && ui.open){ if(m) m.innerHTML=''; return; }
   if(!hasPerso){ m.innerHTML=''; return; }
-  const line=(thumbHTML,title,sub,price,acts)=>`<div class="line"><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
+  const line=(thumbHTML,title,sub,price,acts,focusView)=>`<div class="line"${focusView?` data-focus-view="${focusView}"`:''}><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
   const lines=[];
-  if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="wheels">Remove</button>`));
-  if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="handles">Remove</button>`));
+  if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="wheels">Remove</button>`,'side'));
+  if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="handles">Remove</button>`,'handle'));
   S.placements.forEach(p=>{
-    lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`));
+    lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos)));
   });
-  if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="stickers">Remove</button>`));
-  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="panels">Remove</button>`));
-  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression packing cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`)); }
-  if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="monogram">Remove</button>`));
+  if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
+  if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
+  if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression packing cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons">Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
+  if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors">Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
   const canAdd=S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
     <button type="button" class="perso-print" data-act="print-open">See how it's printed</button>
     <div class="perso-note">Ships in up to 7 days. <b>Please note, personalized items cannot be exchanged or returned.</b></div>
     ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another customization</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
   </div>`;
+  bindPersoHoverPreview(m);
 }
 
 const NOTICE = `As each suitcase is personalized to order, yours will be truly unique and may vary slightly from what's pictured. <b>Please note, personalized items cannot be exchanged or returned.</b> Arrives in up to 7 days.`;
