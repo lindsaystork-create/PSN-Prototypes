@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Prototype G">
 <meta property="og:title" content="Prototype G">
 <meta name="twitter:title" content="Prototype G">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Doto:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Graphik is a licensed font. It renders where installed. To ship it, add @font-face rules with url() sources to your licensed files here. */
 @font-face{font-family:"Graphik";font-weight:400;src:local("Graphik"),local("Graphik-Regular"),local("Graphik Regular")}
@@ -6390,11 +6393,11 @@ function enforceIconPlacement(){
   }
 }
 const STYLES = [
-  {k:'dot',  n:'Dot matrix'},
-  {k:'sans', n:'Sans'},
-  {k:'serif',n:'Serif'},
-  {k:'mono', n:'Mono'}
+  {k:'doto', n:'Doto'},
+  {k:'cormorant', n:'Cormorant'}
 ];
+const STYLE_KEYS = new Set(STYLES.map(x=>x.k));
+function normalizeStyle(k){ return STYLE_KEYS.has(k) ? k : 'doto'; }
 const MONO_STYLES = [{k:'classic',n:'Classic Monogram'},{k:'block',n:'Block Monogram'}];
 const ICONS = [
   {k:'smiley',n:'Smiley'},{k:'heart',n:'Heart'},{k:'bolt',n:'Bolt'},{k:'plane',n:'Plane'},
@@ -6595,7 +6598,7 @@ function norm(pl){
 function defaultInk(){ return S.suit==='navy'||S.suit==='jet'||S.suit==='olive'||S.suit==='coast'||S.suit==='cherry'?'lime':'cobalt'; }
 function inkDisabled(k){ return (k==='navy'&&S.suit==='navy')||(k==='olive'&&S.suit==='olive')||(k==='black'&&S.suit==='jet')||(k==='white'&&S.suit==='cloud'); }
 function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
-function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'dot',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
+function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'doto',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
 const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
 function canReview(){ return (ui.step==='edit'&&D&&D.pos&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
@@ -6655,7 +6658,7 @@ function glyph(ch,x,y,p,c){
 }
 
 function textLayout(txt,style,pos){
-  const chars=[...txt], luggageTag=pos==='tag', sideRow=pos==='sv', dot=style==='dot', centered=pos==='ct'||pos==='bc'||pos==='sv';
+  const chars=[...txt], luggageTag=pos==='tag', sideRow=pos==='sv', dot=style==='doto'||style==='dot', centered=pos==='ct'||pos==='bc'||pos==='sv';
   const T = (pos==='bc'||pos==='sv')?{p:5,fs:38}:centered?{p:6,fs:50}:{p:4,fs:30};
   const items=[]; let W=0,H=0;
   if(luggageTag && dot){
@@ -6709,9 +6712,9 @@ function markFrag(pl, ghost){ pl=norm(pl);
   return `<g${op}>${out}</g>`;
 }
 function fontAttr(s){
-  return s==='serif'?'font-family="Georgia,\'Times New Roman\',serif" font-weight="400"'
-       : s==='mono' ?'font-family="\'Courier New\',monospace" font-weight="700"'
-       : 'font-family="\'Graphik\',\'Helvetica Neue\',Arial,sans-serif" font-weight="700"';
+  return (s==='cormorant'||s==='serif')
+    ? 'font-family="Cormorant,Georgia,\'Times New Roman\',serif" font-weight="500"'
+    : 'font-family="Doto,monospace" font-weight="700"';
 }
 function suitSVG(o){
   const id='s'+(++S.uid);
@@ -7496,7 +7499,7 @@ function userTouched3D(){ if(ui.open&&!ui.nudgeDone){ cancelNudge(); ui.nudgeDon
 /* ----- sheet content ----- */
 function sampleSVG(st,c){
   const txt='AWY';
-  if(st==='dot'){ const p=4,w=txt.length*5*p+(txt.length-1)*p; let o=''; [...txt].forEach((ch,i)=>o+=glyph(ch,i*6*p,0,p,c)); return `<svg viewBox="0 0 ${w} ${7*p}" aria-hidden="true">${o}</svg>`; }
+  if(st==='doto'||st==='dot'){ const p=4,w=txt.length*5*p+(txt.length-1)*p; let o=''; [...txt].forEach((ch,i)=>o+=glyph(ch,i*6*p,0,p,c)); return `<svg viewBox="0 0 ${w} ${7*p}" aria-hidden="true">${o}</svg>`; }
   return `<svg viewBox="0 0 130 50" aria-hidden="true"><text x="65" y="40" text-anchor="middle" font-size="46" fill="${c}" ${fontAttr(st)}>${txt}</text></svg>`;
 }
 function monoSample(st,c){
@@ -7571,10 +7574,11 @@ function sheetHTML(){
       <div class="eyebrow method-label">Choose a method:<span>Select one</span></div>
       <div class="seg seg-2" role="group" aria-label="Choose one printing method">${[['text','Text'],['icon','Icon']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
-      const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic Monogram'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
-      const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
-      const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
-        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
+      D.style=normalizeStyle(D.style);
+      if(isMono){ D.type='text'; }
+      const styleLabel=(STYLES.find(x=>x.k===D.style)||{n:''}).n;
+      const styleChip=sampleSVG(D.style,'#111');
+      const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('');
       const lim=maxCharsFor(D.pos);
       if(D.text && [...D.text].length>lim) D.text=sanitize(D.text, lim);
       h+=`<div class="eyebrow">Enter text:</div>
@@ -8405,8 +8409,8 @@ document.addEventListener('click',e=>{
     if(D.pos==='tag' && D.text){ D.text=(D.type==='mono'?sanitizeMono(D.text,TAG_MAX_CHARS):sanitize(D.text,TAG_MAX_CHARS)); }
     renderSheet(); return renderStage();
   }
-  if(t.dataset.style){ D.type='text'; D.style=t.dataset.style; renderSheet(); return renderStage(); }
-  if(t.dataset.mstyle){ D.type='mono'; D.mstyle=t.dataset.mstyle; D.text=sanitizeMono(D.text); ui.tray=false; renderSheet(); return renderStage(); }
+  if(t.dataset.style){ D.type='text'; D.style=normalizeStyle(t.dataset.style); renderSheet(); return renderStage(); }
+  if(t.dataset.mstyle){ D.type='text'; D.style='doto'; ui.tray=false; renderSheet(); return renderStage(); }
   if(t.dataset.icon){ D.icon=D.icon===t.dataset.icon?null:t.dataset.icon; renderSheet(); renderStage(); return textChanged(); }
   if(t.dataset.school){ D.type='school'; D.school=t.dataset.school; D.logo=null; D.logoName=''; D.k=1; ui.college=true; ui.err=''; renderSheet(); return textChanged(); }
   if(t.dataset.ink){ if(t.getAttribute('aria-disabled')==='true') return; D.color=t.dataset.ink; renderSheet(); return renderStage(); }
