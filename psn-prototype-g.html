@@ -1557,11 +1557,19 @@ body.proto-g .sh-cancel{
 }
 body.proto-g .sh-bar-tray{padding-bottom:8px}
 
-/* No Customize CTA in Prototype G */
-body.proto-g .cta-row .cta-p{display:none!important}
-body.proto-g .cta-row{display:block}
-body.proto-g .cta-row .cta-a{flex:none;width:100%}
-body.proto-g .cta-row .cta-a .btn{width:100%}
+/* Desktop: float-nav is the entry. Mobile: C-style Customize CTA */
+@media (min-width:821px){
+  body.proto-g .cta-row .cta-p{display:none!important}
+  body.proto-g .cta-row{display:block}
+  body.proto-g .cta-row .cta-a{flex:none;width:100%}
+  body.proto-g .cta-row .cta-a .btn{width:100%}
+}
+@media (max-width:820px){
+  body.proto-g .cta-row{display:flex}
+  body.proto-g .cta-row .cta-p{display:inline-flex!important;align-items:center;justify-content:center}
+  body.proto-g .cta-row .cta-a{flex:1 1 auto;width:auto}
+  body.proto-g .cta-row .cta-a .btn{width:100%}
+}
 /* While personalizing, hide PDP Add to cart so it can't slide under the flyout */
 body.perso-open .cta-row{display:none!important}
 
@@ -1748,6 +1756,7 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     <div id="buyFlyoutHost" aria-live="polite"></div>
     <div id="persoMount"></div>
     <div class="cta-row">
+      <button class="btn ghost cta-p" data-open type="button"><span class="chip">AWY</span>Customize</button>
       <div class="cta-a"><button class="btn" id="addCart">Add to cart</button></div>
     </div>
     <div class="pdp-ship" id="pdpShip">
