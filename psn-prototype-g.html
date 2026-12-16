@@ -6417,7 +6417,7 @@ matchMedia('(min-width:821px)').addEventListener('change', function(){
   }
 });
 
-const BASE_PRICE = 295;
+const BASE_PRICE = 474;
 const WHEELS_PRICE = 58, HANDLES_PRICE = 38, STICKERS_PRICE = 35, MONOGRAM_PRICE = 28;
 const POUCH_PRICE = STICKERS_PRICE;
 const PANELS_PRICE = 50, CUBES_PRICE = 38;
@@ -7305,7 +7305,7 @@ function syncPdpExtras(){
 function renderPDP(){
   persoHoverRestore=null;
   try{ paint3d('pdp',{placements:S.placements,draft:null,ghost:false,wheels:S.wheels,handles:S.handles,stickers:S.stickers,tagColor:S.monogram?S.tagColor:null,view:S.pdpView}); }catch(e){ console.warn(e); }
-  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(total());
+  const priceEl=$('#pdpPrice'); if(priceEl) priceEl.innerHTML = money(BASE_PRICE);
   const inColor=$('#pdpInColor'); if(inColor) inColor.textContent=' in '+suitName();
   const colorName=$('#pdpColorName'); if(colorName) colorName.textContent = ' '+suitName();
   const sw=$('#pdpSwatches'); if(sw) sw.innerHTML = ['olive','limelight','limelightg','cloudpink','navy','cherry','cherryg'].map(k=>SUITS.find(x=>x.k===k)).filter(Boolean).map(s=>`<button class="sw${s.gloss?' gloss':''}" role="radio" aria-checked="${s.k===S.suit}" aria-label="${s.n}" data-suit="${s.k}" style="background:${s.h}"></button>`).join('');
