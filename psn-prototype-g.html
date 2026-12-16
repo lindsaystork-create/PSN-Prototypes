@@ -1679,36 +1679,102 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
 
 /* ========== Prototype G: mobile uses full modal (from C), not buy-box flyout ========== */
 @media (max-width:820px){
+  /* Kill F buy-box host */
   body.proto-g #buyFlyoutHost{display:none!important}
-  body.proto-g .ovl{background:rgba(0,0,0,.4)!important;pointer-events:auto!important}
+
+  /* Full-screen modal shell like C */
+  body.proto-g .ovl{
+    position:fixed!important;inset:0!important;z-index:50!important;
+    background:rgba(0,0,0,.52)!important;pointer-events:auto!important;
+  }
   body.proto-g .ovl.open{display:block!important;animation:fade .18s ease}
-  body.proto-g .ovl .scrim,body.proto-g .ovl .rail-scrim{display:block!important}
+  body.proto-g .ovl .scrim,
+  body.proto-g .ovl .rail-scrim{display:block!important;pointer-events:auto!important}
   body.proto-g .ovl .mx{
-    position:relative!important;inset:auto!important;width:100%!important;height:100%!important;
-    max-width:none!important;max-height:none!important;border-radius:0!important;
-    box-shadow:none!important;transform:none!important;margin:0!important;
-    display:flex!important;flex-direction:column!important;background:#fff!important;
-    pointer-events:auto!important;
+    position:absolute!important;inset:0!important;
+    width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
+    margin:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important;
+    background:#D7D2CF!important;pointer-events:auto!important;animation:rise .22s ease;
   }
-  body.proto-g .mx-stage{display:block!important;position:relative!important;flex:1!important;min-height:0!important}
-  body.proto-g .mx-stage > :not(.dock){display:revert!important}
-  body.proto-g .p1-head,body.proto-g .pins,body.proto-g .view-toggle#rotM,body.proto-g .interior-toggle{display:revert!important}
-  body.proto-g #mV3d{display:block!important}
-  body.proto-g #mV3dIn{display:none!important}
-  body.proto-g .gallery .inov{display:none!important}
-  body.proto-g .gallery .float-nav{display:none!important}
+  body.proto-g .mx-top{display:grid!important;position:relative!important;z-index:6;flex:none}
+
+  /* Stage holds the 3D preview; undo F display:contents / hide rules */
+  body.proto-g .mx-stage{
+    display:block!important;position:relative!important;flex:1 1 auto!important;min-height:0!important;
+  }
+  body.proto-g .mx-stage > .vbox,
+  body.proto-g .mx-stage > .pins,
+  body.proto-g .mx-stage > .p1-head,
+  body.proto-g .mx-stage > .p1-foot,
+  body.proto-g .mx-stage > .view-toggle,
+  body.proto-g .mx-stage > .interior-toggle,
+  body.proto-g .mx-stage > .dock{
+    display:revert!important;
+  }
+  body.proto-g .p1-head{display:none!important} /* place-step only */
+  body.proto-g .pins{display:block!important}
+  body.proto-g .view-toggle#rotM{display:flex!important}
+  body.proto-g #mV3d{
+    display:block!important;position:absolute!important;inset:0!important;
+    width:auto!important;height:auto!important;visibility:visible!important;opacity:1!important;
+  }
+  body.proto-g #mV3dIn{display:block!important;opacity:0;pointer-events:none}
+  body.proto-g .vbox{
+    display:block!important;position:absolute!important;
+    left:0!important;right:var(--vr,0px)!important;top:var(--vt,8px)!important;bottom:var(--vb,130px)!important;
+  }
+  body.proto-g .gallery .float-nav,
   body.proto-g.perso-open .gallery .float-nav{display:none!important}
-  body.proto-g .mx-top{display:grid!important}
-  body.proto-g .dock .rail{display:flex!important}
-  body.proto-g #buyFlyoutHost .dock .rail{display:flex!important}
-  body.proto-g .dock .sheet{
-    position:relative!important;width:100%!important;max-width:none!important;
-    border-radius:20px 20px 0 0!important;box-shadow:0 -6px 24px rgba(0,0,0,.10)!important;
+  body.proto-g .gallery .inov{display:none!important}
+
+  /* Critical: dock must be contents so rail + sheet layout like C */
+  body.proto-g .dock,
+  body.proto-g .mx[data-step="edit"] .dock,
+  body.perso-open .dock{
+    display:contents!important;
+    position:static!important;inset:auto!important;width:auto!important;height:auto!important;
+    max-width:none!important;max-height:none!important;grid-template-columns:none!important;
+    pointer-events:auto!important;background:transparent!important;box-shadow:none!important;
   }
+  body.proto-g .dock .rail,
+  body.proto-g #buyFlyoutHost .dock .rail{
+    display:flex!important;
+    position:absolute!important;right:12px!important;top:8px!important;left:auto!important;
+    z-index:7!important;width:auto!important;height:auto!important;
+    flex-direction:column!important;align-items:center!important;
+  }
+  body.proto-g .dock .sheet,
+  body.proto-g #buyFlyoutHost .dock .sheet{
+    display:flex!important;flex-direction:column!important;
+    position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+    width:auto!important;max-width:none!important;
+    max-height:calc(100% - 200px)!important;
+    border-radius:22px 22px 0 0!important;
+    background:#fff!important;
+    box-shadow:0 -6px 24px rgba(0,0,0,.08)!important;
+    overflow:hidden!important;
+    z-index:5!important;
+  }
+  body.proto-g .dock .sh-tray,
+  body.proto-g .dock #shBody{
+    overflow:hidden!important;max-height:none!important;
+  }
+  body.proto-g .dock #shBody{
+    overflow-y:auto!important;overflow-x:hidden!important;
+    padding-top:12px!important;
+  }
+  body.proto-g .sh-grab{display:flex!important}
+  body.proto-g .sh-close{display:none!important} /* mx-top X is the close on mobile */
+
+  /* Keep method label usable on narrow screens */
+  body.proto-g .method-label{margin:0 0 8px}
+  body.proto-g .seg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  body.proto-g .seg button{font-size:13px;padding:0 4px;min-width:0}
+
   body.proto-g.perso-open .info-bot::after{display:none!important;height:0!important}
   body.proto-g.perso-open .cta-row{display:flex!important}
   body.proto-g.perso-open #persoMount{display:block!important}
-  body.proto-g .sh-grab{display:block!important}
 }
 
 </style>
@@ -7072,6 +7138,13 @@ function openModal(editId){
   if(useBuyFlyout()) ensureBuyFlyoutMount(); else restoreModalDock();
   snapFront(); render();
   ensureModalViewer();
+  if(!useBuyFlyout()){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      try{ if(viewers.m&&viewers.m.resize) viewers.m.resize(); }catch(e){}
+      try{ renderStage(); }catch(e){}
+      try{ fitSheetToRail(); }catch(e){}
+    }));
+  }
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ posHL(); alignBuyBoxToFloatNav(); }));
 }
