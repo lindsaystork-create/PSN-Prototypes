@@ -6512,7 +6512,7 @@ const POS = {
 const POS_ORDER = ['tag','ct','bl','bc','sv'];
 const ICON_ONLY_POS = 'ct';
 const ICON_POS_PRICE = 75;
-const ICON_POS_LABEL = 'Icon center front';
+const ICON_POS_LABEL = 'Icon front';
 function isIconPl(pl){ return !!(pl && pl.type==='icon'); }
 function posPrice(pl){ if(!pl||!pl.pos) return 0; return isIconPl(pl)?ICON_POS_PRICE:POS[pl.pos].p; }
 function posName(pl){ if(!pl||!pl.pos) return ''; return isIconPl(pl)?ICON_POS_LABEL:(POS[pl.pos].n||''); }
