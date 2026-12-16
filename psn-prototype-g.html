@@ -1867,6 +1867,9 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   body.proto-g .sh-close{display:none!important} /* mx-top X is the close on mobile */
   /* Restore C section prev/next; hide desktop-only Cancel */
   body.proto-g .sh-bar-tray .sh-nav{display:grid!important;place-items:center}
+  body.proto-g .sh-bar-tray .sh-nav[hidden],
+  body.proto-g .sh-bar-tray .sh-nav:disabled,
+  body.proto-g .sh-bar-tray .sh-nav[aria-disabled="true"]{display:none!important}
   body.proto-g .sh-cancel{display:none!important}
   body.proto-g .sh-bar-tray{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 
