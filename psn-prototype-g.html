@@ -1773,15 +1773,18 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   }
   body.proto-g .mx-stage > .vbox,
   body.proto-g .mx-stage > .pins,
-  body.proto-g .mx-stage > .p1-foot,
   body.proto-g .mx-stage > .view-toggle,
   body.proto-g .mx-stage > .interior-toggle,
   body.proto-g .mx-stage > .dock{
     display:revert!important;
   }
+  /* G skips placement-first; never show legacy tip / place chrome */
+  body.proto-g .p1-foot,
+  body.proto-g .mx-stage > .p1-foot,
+  body.proto-g .p1-tip,
   body.proto-g .p1-head,
-  body.proto-g .mx-stage > .p1-head{display:none!important}
-  body.proto-g .mx[data-step="place"] .p1-head{display:block!important}
+  body.proto-g .mx-stage > .p1-head,
+  body.proto-g .mx[data-step="place"] .p1-head{display:none!important}
   body.proto-g .pins{display:block!important}
   body.proto-g .view-toggle#rotM{display:flex!important}
   body.proto-g #mV3d,
