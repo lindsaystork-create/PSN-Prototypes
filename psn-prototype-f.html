@@ -1310,15 +1310,15 @@ body.proto-f .sh-t{font-size:18px;font-weight:500;margin:0 0 8px;padding-top:0;l
 body.proto-f .dock #shBody,
 body.proto-f .dock .sheet .sh-body,
 body.proto-f #buyFlyoutHost #shBody{
-  padding-top:10px!important;
+  /* Sit Text/Icon/Upload below the absolute close control */
+  padding-top:48px!important;
 }
 body.proto-f .sh-close{top:6px;right:6px;z-index:6}
-/* Keep Text/Icon/Upload clear of the absolute close control */
 body.proto-f #buyFlyoutHost #shBody > .sh-sec:first-child > .seg:first-child,
 body.proto-f .dock #shBody > .sh-sec:first-child > .seg:first-child{
-  width:calc(100% - 44px)!important;
-  max-width:calc(100% - 44px)!important;
-  margin-right:44px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-right:0!important;
   box-sizing:border-box!important;
 }
 /* Font style swatches: ~3 visible like placement tiles */
