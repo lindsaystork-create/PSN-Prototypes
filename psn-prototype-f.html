@@ -6345,12 +6345,16 @@ function hasContent(p){
 
 /* monograms and college marks are rendered as image marks so the 3D viewer can reuse its logo path */
 function schoolURL(k){ const s=SCHOOLS.find(x=>x.k===k)||SCHOOLS[0]; return s.img; }
+function monoLayoutFor(pos){
+  /* Stack only on body placements that read vertically; luggage tag stays horizontal. */
+  return (pos==='ct'||pos==='bl'||pos==='bc'||pos==='sv') ? 'vertical' : 'horizontal';
+}
 function monoURL(t,st,c,layout){
   const a=[...t.toUpperCase()].slice(0,3);
-  const vertical=layout!=='horizontal';
+  const vertical=layout==='vertical';
   const f = st==='block' ? 'font-family="Helvetica Neue,Arial,sans-serif" font-weight="700"' : 'font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="700"';
   const T=(x,y,s,ch)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="alphabetic" fill="${c}" ${f}>${ch}</text>`;
-  /* Middle initial is larger — classic monogram hierarchy. Suitcase uses vertical; font swatches use horizontal. */
+  /* Middle initial is larger — classic monogram hierarchy. Layout follows placement direction. */
   let o='';
   if(!a.length) o='';
   else if(a.length===1) o=T(50,68,62,a[0]);
@@ -6387,7 +6391,7 @@ function monoURL(t,st,c,layout){
 }
 function norm(pl){
   if(pl.type==='school') return {...pl,type:'logo',logo:schoolURL(pl.school||SCHOOLS[0].k),k:pl.k||.8};
-  if(pl.type==='mono'){ const t=pl.text||'AWY'; return {...pl,type:'logo',text:t,logo:monoURL(t,pl.mstyle,ink(pl.color).h),k:1.5}; }
+  if(pl.type==='mono'){ const t=pl.text||'AWY'; return {...pl,type:'logo',text:t,logo:monoURL(t,pl.mstyle,ink(pl.color).h,monoLayoutFor(pl.pos)),k:1.5}; }
   return pl;
 }
 
@@ -7251,8 +7255,9 @@ function sampleSVG(st,c){
   if(st==='dot'){ const p=4,w=txt.length*5*p+(txt.length-1)*p; let o=''; [...txt].forEach((ch,i)=>o+=glyph(ch,i*6*p,0,p,c)); return `<svg viewBox="0 0 ${w} ${7*p}" aria-hidden="true">${o}</svg>`; }
   return `<svg viewBox="0 0 130 50" aria-hidden="true"><text x="65" y="40" text-anchor="middle" font-size="46" fill="${c}" ${fontAttr(st)}>${txt}</text></svg>`;
 }
-function monoSample(st,c){
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g>${decodeURIComponent(monoURL('AWY',st,c,'horizontal').split(',').slice(1).join(',')).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g></svg>`;
+function monoSample(st,c,pos){
+  const layout=monoLayoutFor(pos!=null?pos:(D&&D.pos));
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g>${decodeURIComponent(monoURL('AWY',st,c,layout).split(',').slice(1).join(',')).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g></svg>`;
 }
 function toksHTML(t){
   const a=[...t]; if(!a.length) return '<span class="ph">AWY</span><i class="caret"></i>';
@@ -7321,9 +7326,9 @@ function sheetHTML(){
       <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
       const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic Monogram'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
-      const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
+      const styleChip=isMono?monoSample(D.mstyle||'classic','#111',D.pos):sampleSVG(D.style,'#111');
       const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${!isMono&&D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('')
-        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111')}</button>`).join('');
+        +MONO_STYLES.map(x=>`<button class="styletile" aria-pressed="${isMono&&D.mstyle===x.k}" aria-label="${x.n}" data-mstyle="${x.k}">${monoSample(x.k,'#111',D.pos)}</button>`).join('');
       h+=`<div class="eyebrow">Enter text:</div>
         <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${MAX_CHARS}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${MAX_CHARS} characters"><button type="button" class="txt-clear" data-txt-clear ${D.text.length?'':'hidden'}>Clear</button><span class="count" id="txtCount">${[...D.text].length}/${MAX_CHARS}</span>${isMono?'':`<button class="pill pill-ic" data-tray aria-expanded="${!!ui.tray}" aria-haspopup="dialog" aria-label="Add icon">+ &#9786;</button>`}${(!isMono&&ui.tray)?trayHTML(!!ui._trayKeep):''}</div>
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
