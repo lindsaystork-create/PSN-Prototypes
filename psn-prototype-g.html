@@ -6384,7 +6384,7 @@ const POS = {
   tag:{n:'Luggage tag', s:'Tag',          p:35},
   ct: {n:'Center front',s:'Center front', p:55},
   bl: {n:'Lower front', s:'Lower front',  p:45},
-  bc: {n:'Back center', s:'Back center',  p:50},
+  bc: {n:'Back top',    s:'Back top',     p:50},
   sv: {n:'Side vertical',s:'Side vertical',p:50}
 };
 const POS_ORDER = ['tag','ct','bl','bc','sv'];
@@ -6557,8 +6557,8 @@ function hasContent(p){
 /* monograms and college marks are rendered as image marks so the 3D viewer can reuse its logo path */
 function schoolURL(k){ const s=SCHOOLS.find(x=>x.k===k)||SCHOOLS[0]; return s.img; }
 function monoLayoutFor(pos){
-  /* Stack on luggage tag and body placements that read vertically. */
-  return (pos==='tag'||pos==='ct'||pos==='bl'||pos==='bc'||pos==='sv') ? 'vertical' : 'horizontal';
+  /* Stack on luggage tag and vertical body placements; back top stays horizontal. */
+  return (pos==='tag'||pos==='ct'||pos==='bl'||pos==='sv') ? 'vertical' : 'horizontal';
 }
 function monoURL(t,st,c,layout){
   const a=[...t.toUpperCase()].slice(0,3);
@@ -6669,8 +6669,8 @@ function glyph(ch,x,y,p,c){
 }
 
 function textLayout(txt,style,pos){
-  const chars=[...txt], luggageTag=pos==='tag', sideRow=pos==='sv', dot=style==='doto'||style==='dot', centered=pos==='ct'||pos==='bc'||pos==='sv';
-  const T = (pos==='bc'||pos==='sv')?{p:5,fs:38}:centered?{p:6,fs:50}:{p:4,fs:30};
+  const chars=[...txt], luggageTag=pos==='tag', sideRow=pos==='sv', backTop=pos==='bc', dot=style==='doto'||style==='dot', centered=pos==='ct'||pos==='sv';
+  const T = pos==='sv'?{p:5,fs:38}:centered?{p:6,fs:50}:{p:4,fs:30};
   const items=[]; let W=0,H=0;
   if(luggageTag && dot){
     const p=2.4, gap=p*.7, cw=chars.some(iconOf)?7*p:5*p;
@@ -6680,6 +6680,15 @@ function textLayout(txt,style,pos){
     const fs=15, lh=fs*1.05, cw=fs*1.05, sz=fs*.95;
     chars.forEach((ch,i)=>{ const ic=iconOf(ch); items.push(ic?{k:'i',icon:ic,x:(cw-sz)/2,y:i*lh+(lh-sz)/2,sz}:{k:'t',ch,x:cw/2,y:i*lh+fs*.82,fs}); });
     W=cw; H=chars.length?chars.length*lh:fs*1.25;
+  } else if(backTop && dot){
+    /* Small horizontal row under the back handle */
+    const p=2.2; let x=0;
+    chars.forEach(ch=>{ const ic=iconOf(ch); items.push(ic?{k:'i',icon:ic,x,y:0,sz:7*p}:{k:'g',ch,x,y:0,p}); x+=(ic?7*p:5*p)+p*.85; });
+    W=Math.max(p*5,x-p*.85); H=7*p;
+  } else if(backTop){
+    const fs=18; let x=0;
+    chars.forEach(ch=>{ const ic=iconOf(ch); const w=ic?fs*1.05:fs*.62; items.push(ic?{k:'i',icon:ic,x,y:fs*.08,sz:fs*1.05}:{k:'t',ch,x:x+w/2,y:fs*.88,fs}); x+=w; });
+    W=Math.max(fs*.8,x); H=fs*1.15;
   } else if(sideRow && dot){ const p=5; let x=0; chars.forEach(ch=>{ const ic=iconOf(ch); items.push(ic?{k:'i',icon:ic,x,y:0,sz:7*p}:{k:'g',ch,x,y:0,p}); x+=(ic?7*p:5*p)+p; }); W=x-p; H=7*p; }
   else if(sideRow){ const fs=36; let x=0; chars.forEach(ch=>{ const ic=iconOf(ch); const w=ic?fs*1.05:fs*.72; items.push(ic?{k:'i',icon:ic,x,y:fs*.1,sz:fs*1.05}:{k:'t',ch,x:x+w/2,y:fs*.95,fs}); x+=w; }); W=Math.max(fs*.8,x); H=fs*1.25; }
   else if(dot){ const p=T.p, gap=2*p, cw=chars.some(iconOf)?7*p:5*p; chars.forEach((ch,i)=>{ const ic=iconOf(ch), y=i*(7*p+gap); items.push(ic?{k:'i',icon:ic,x:(cw-7*p)/2,y,sz:7*p}:{k:'g',ch,x:(cw-5*p)/2,y,p}); }); W=cw; H=chars.length*7*p+(chars.length-1)*gap; }
@@ -6708,8 +6717,8 @@ function markFrag(pl, ghost){ pl=norm(pl);
     return `<g${op}>${out}</g>`;
   }
   const centered = pl.pos==='ct'||pl.pos==='bc'||pl.pos==='sv';
-  const T = (pl.pos==='bc'||pl.pos==='sv')?{p:5,ic:64,lg:68,fs:38}:centered?{p:6,ic:96,lg:104,fs:50}:{p:4,ic:42,lg:56,fs:30};
-  const yFor=h=>pl.pos==='bl'?428-h : pl.pos==='tl'?120 : 290-h/2;
+  const T = pl.pos==='bc'?{p:2.2,ic:28,lg:32,fs:18}:pl.pos==='sv'?{p:5,ic:64,lg:68,fs:38}:centered?{p:6,ic:96,lg:104,fs:50}:{p:4,ic:42,lg:56,fs:30};
+  const yFor=h=>pl.pos==='bl'?428-h : pl.pos==='tl'?120 : pl.pos==='bc'?148-h/2 : 290-h/2;
   if(pl.type==='text' && txt){
     const L=textLayout(txt,pl.style,pl.pos); out+=layoutSVG(L,centered?200-L.w/2:128,yFor(L.h),c,pl.style);
   } else if(pl.type==='icon' && pl.icon){
@@ -7005,7 +7014,7 @@ function markSpec(pl,ghost){ pl=norm(pl);
   const c = pl.type==='logo' ? '#fff' : ink(pl.color).h;
   const tag = pl.pos==='tag';
   const centered = pl.pos==='ct'||pl.pos==='bc'||pl.pos==='sv';
-  const T = (pl.pos==='bc'||pl.pos==='sv')?{p:5,ic:64,lg:68,fs:38}:centered?{p:6,ic:96,lg:104,fs:50}:{p:4,ic:42,lg:56,fs:30};
+  const T = pl.pos==='bc'?{p:2.2,ic:28,lg:32,fs:18}:pl.pos==='sv'?{p:5,ic:64,lg:68,fs:38}:centered?{p:6,ic:96,lg:104,fs:50}:{p:4,ic:42,lg:56,fs:30};
   let w=0,h=0,body='';
   if(pl.type==='text'){
     const txt=pl.text||(ghost?(tag?'AW':'AWY'):''); if(!txt) return null;
@@ -7021,7 +7030,8 @@ function markSpec(pl,ghost){ pl=norm(pl);
   const pad=2; const W=w+pad*2,H=h+pad*2;
   const key=[pl.pos,pl.type,pl.text,pl.style,pl.color,pl.icon,pl.logo?hs(pl.logo):'',ghost,pl.k,pl.faint?'1':''].join('|');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W} ${H}" width="__PW__" height="__PH__">${body}</svg>`;
-  return {key,pos:pl.pos,W,H,svg,w:W*U*.72,h:H*U*.72,opacity:ghost?.55:1};
+  const scale=pl.pos==='bc'?U*.42:U*.72;
+  return {key,pos:pl.pos,W,H,svg,w:W*scale,h:H*scale,opacity:ghost?.55:1};
 }
 function rasterMark(sp){
   if(!sp) return Promise.resolve(null);
@@ -7448,7 +7458,7 @@ function renderStage(){
 }
 
 /* ----- placement pins ----- */
-const ANCH={tag:[.145,.60,.12], ct:[0,.31,.13], bl:[-.10,.16,.13], bc:[0,.31,-.13], sv:[-.19,.31,.07]};
+const ANCH={tag:[.145,.60,.12], ct:[0,.31,.13], bl:[-.10,.16,.13], bc:[0,.48,-.13], sv:[-.19,.31,.07]};
 const FACE={tag:'f',ct:'f',bl:'f',bc:'b',sv:'s'};
 function renderPins(){
   POS_ORDER.forEach(k=>{
