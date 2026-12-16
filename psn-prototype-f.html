@@ -6398,6 +6398,21 @@ function nextAvailablePlacement(){
   const taken=new Set(takenPositions());
   return POS_ORDER.find(k=>!taken.has(k)) || null;
 }
+/** For a new Text/Icon/Upload draft, keep a free placement selected by default. */
+function ensureDraftPlacement(){
+  if(!D || ui.editId) return;
+  if(!['text','icon','logo','mono','school'].includes(D.type)) return;
+  const taken=new Set(takenPositions());
+  if(D.pos && !taken.has(D.pos)) return;
+  const next=nextAvailablePlacement();
+  if(next){
+    D.pos=next;
+    ui.forceView=null;
+    ui.pview=viewFor(next);
+  }else{
+    D.pos=null;
+  }
+}
 function placeTilesHTML(){
   if(!D) return '';
   const taken=takenPositions(), blocked=blockedPositions();
@@ -6923,10 +6938,11 @@ function openModal(editId){
   else if(S.placements.length){
     const next=nextAvailablePlacement();
     D=newDraft(next); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false;
-    if(next){ ui.forceView=null; ui.pview=viewFor(next); }
+    ensureDraftPlacement();
   }
   else { D=newDraft('ct'); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
-  ui.pview='front'; ui.sheetOpen=true; ui.trayMode='default';
+  ui.sheetOpen=true; ui.trayMode='default';
+  if(D&&D.pos) ui.pview=viewFor(D.pos); else ui.pview='front';
   // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
   if(ex){ ui.nudgeDone=true; ui.pendingNudge=false; }
   $('#ovl').classList.add('open'); document.body.classList.add('perso-open'); document.body.style.overflow='';
@@ -7144,7 +7160,7 @@ function renderStage(){
   if(ghost && D && D.type==='icon' && !D.icon) draft={...D, icon:ICONS[0].k};
   const placed = S.placements.filter(p=>!(editing&&p.id===ui.editId));
   // New placement must never paint over an occupied spot
-  if(draft && !ui.editId && placed.some(p=>p.pos===draft.pos)){ draft=null; if(D) D.pos=null; }
+  if(draft && !ui.editId && placed.some(p=>p.pos===draft.pos)){ draft=null; if(D){ D.pos=null; ensureDraftPlacement(); draft=(D.pos&&(hasContent(D)||ghost))?D:null; } }
   // Desktop place-step: faint AWY preview while hovering an available placement pin
   if(!editing && ui.step==='place' && ui.hoverPos && matchMedia('(min-width:821px)').matches && !S.placements.some(p=>p.pos===ui.hoverPos)){
     draft={pos:ui.hoverPos,type:'text',text:'AWY',style:'dot',color:defaultInk(),faint:true};
@@ -7287,6 +7303,7 @@ function sheetHTML(){
   const sec=ui.sec;
   let h='';
   if(sec==='text'){
+    ensureDraftPlacement();
     const isMono=D.type==='mono';
     h+=`<div class="sh-sec">
       <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
@@ -7587,7 +7604,7 @@ function closeReview(){
   const f=ui.rvFrom; ui.rvFrom=null;
   const ex=f&&S.placements.find(p=>p.id===f.id);
   if(ex){ D={...ex}; ui.editId=f.id; ui.sec='text'; ui.sheetOpen=true; }
-  else { D=newDraft('ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; }
+  else { D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; ensureDraftPlacement(); }
   go('edit');
 }
 const ADDON_DETAILS={
@@ -7846,7 +7863,7 @@ function syncSecNav(){
 }
 function setSec(s){
   ui.sec=s; ui.pop=null; ui.tray=false; ui.railOpen=false; ui.sheetOpen=true; ui.err=''; ui._sheetScrollTop=true;
-  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; }
+  if(s==='text'&&D){ if(!['text','icon','logo','mono'].includes(D.type)) D.type='text'; ensureDraftPlacement(); }
   if(s==='text' || s==='colors') closeInteriorView();
   else if(s==='addons'){
     if(!['cubes','stickers','panels'].includes(ui.acc)) ui.acc='cubes';
@@ -7898,17 +7915,17 @@ document.addEventListener('click',e=>{
   if(t.dataset.edit){ return ui.open?editPlacement(t.dataset.edit):openModal(t.dataset.edit); }
   if(t.dataset.remove){
     S.placements=S.placements.filter(p=>p.id!==t.dataset.remove);
-    if(ui.open){ if(!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } else renderPDP();
+    if(ui.open){ if(!canReview()){ D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ensureDraftPlacement(); go('edit'); } else render(); } else renderPDP();
     return toast('Personalization removed');
   }
   if(t.dataset.removeAll!==undefined){
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
     closeInteriorView();
-    if(ui.open){ D=newDraft('ct'); ui.editId=null; go('edit'); }
+    if(ui.open){ D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ensureDraftPlacement(); go('edit'); }
     else renderPDP();
     return toast('All personalizations removed');
   }
-  if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft('ct'); ui.editId=null; go('edit'); } else render(); } renderPDP(); return; }
+  if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ensureDraftPlacement(); go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
   if(t.id==='cartBtn') return openCart();
   if(t.id==='addCart'){
@@ -7994,10 +8011,10 @@ document.addEventListener('click',e=>{
     ui.sheetOpen=false; ui.tray=false; return render();
   }
   if(a==='add-another'){
-    ui.nudgeDone=true; ui.editId=null; ui.sec='text'; ui.hoverPos=null;
-    const next=nextAvailablePlacement();
-    D=newDraft(next);
-    if(next){ ui.forceView=null; ui.pview=viewFor(next); if(viewers.m) viewers.m.want=null; if(viewers.pdp) viewers.pdp.want=null; }
+    ui.nudgeDone=true; ui.editId=null; ui.updating=false; ui.sec='text'; ui.hoverPos=null;
+    D=newDraft(nextAvailablePlacement());
+    ensureDraftPlacement();
+    if(D.pos){ ui.forceView=null; ui.pview=viewFor(D.pos); if(viewers.m) viewers.m.want=null; if(viewers.pdp) viewers.pdp.want=null; }
     return go('edit');
   }
   if(a==='add-cart'){
@@ -8030,7 +8047,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } ensureDraftPlacement(); renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
