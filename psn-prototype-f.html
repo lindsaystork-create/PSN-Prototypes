@@ -78,6 +78,7 @@ svg{display:block}
   body.proto-f #persoMount .line[data-focus-view]:hover{background:#f7f6f4;border-radius:6px;margin-left:-6px;margin-right:-6px;padding-left:6px;padding-right:6px}
 }
 .perso-print{display:block;margin:14px 0 0;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.perso-card .line .perso-print{margin:8px 0 0;font-size:14px;font-weight:400}
 .perso-note{margin:14px 0 0;padding:12px 14px;border-radius:8px;background:#f3f1ef;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .perso-note b{color:var(--ink);font-weight:500}
 .perso-card .perso-add{width:100%;margin-top:16px;height:48px;border-radius:24px;letter-spacing:.06em;font-size:13px}
@@ -6900,12 +6901,13 @@ function renderPDP(){
   // Proto D: only show Your customizations when the tray is closed
   if(document.body.classList.contains('proto-f') && ui.open){ if(m) m.innerHTML=''; return; }
   if(!hasPerso){ m.innerHTML=''; return; }
-  const line=(thumbHTML,title,sub,price,acts,focusView)=>`<div class="line"${focusView?` data-focus-view="${focusView}"`:''}><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
+  const line=(thumbHTML,title,sub,price,acts,focusView,printType)=>`<div class="line"${focusView?` data-focus-view="${focusView}"`:''}><div class="thumb">${thumbHTML}</div><div class="meta"><div class="top"><strong>${title}</strong><b>${price}</b></div>${sub?`<span>${sub}</span>`:''}${acts?`<div class="acts">${acts}</div>`:''}${printType?`<button type="button" class="perso-print" data-act="print-open" data-print-type="${printType}">See how it's printed</button>`:''}</div></div>`;
   const lines=[];
   if(S.wheels) lines.push(line(`<span class="dotbtn" style="background:${ink(S.wheels).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Wheels','Color: '+ink(S.wheels).n,money(WHEELS_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="wheels">Remove</button>`,'side'));
   if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="handles">Remove</button>`,'handle'));
   S.placements.forEach(p=>{
-    lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos)));
+    if(p._addon) return;
+    lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos),printTypeOf(p)));
   });
   if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
   if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
@@ -6913,7 +6915,6 @@ function renderPDP(){
   if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
   const canAdd=S.placements.length<POS_ORDER.length;
   m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
-    <button type="button" class="perso-print" data-act="print-open">See how it's printed</button>
     <div class="perso-note">Ships in up to 7 days. <b>Please note, personalized items cannot be exchanged or returned.</b></div>
     ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another customization</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
   </div>`;
@@ -7530,21 +7531,48 @@ function textChanged(){
 }
 
 /* ----- review ----- */
-function printInfoHTML(){
+const PRINT_INFO={
+  text:{
+    title:'DUV PRINTING',
+    body:'Custom text is applied with Direct UV (DUV) printing — permanent ink cured directly onto the polycarbonate shell. Like everything we make, it’s built to last through the wear and tear of travel, though all personalization is still subject to normal wear.'
+  },
+  icon:{
+    title:'DUV PRINTING',
+    body:'Icons are Direct UV printed onto the shell so the mark stays crisp through travel. The ink is permanent, but like the rest of your luggage, personalization can show normal wear over time.'
+  },
+  logo:{
+    title:'DIGITAL LOGO PRINTING',
+    body:'Uploaded and college logos are digitally printed onto the polycarbonate shell. We use a permanent process so your mark travels with you — keep in mind it can still show normal wear, just like the rest of the case.'
+  },
+  mono:{
+    title:'MONOGRAM PRINTING',
+    body:'Monograms are Direct UV printed as a classic three-letter mark (with a larger center initial) onto the shell. The print is permanent for travel wear, while still subject to the same everyday wear as the rest of your luggage.'
+  }
+};
+function printTypeOf(p){
+  if(!p||!p.type) return 'text';
+  if(p.type==='logo'||p.type==='school') return 'logo';
+  if(p.type==='icon') return 'icon';
+  if(p.type==='mono') return 'mono';
+  return 'text';
+}
+function printInfoHTML(type){
+  const info=PRINT_INFO[type]||PRINT_INFO.text;
   const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
-  const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of printed personalization">`).join('');
+  const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of ${esc(info.title.toLowerCase())}">`).join('');
   return `<div class="print-imgs">${imgHtml}</div>
-    <h4>DUV PRINTING</h4>
-    <p>Like everything we make, our personalization offerings are made to last through the wear and tear of travel. We use permanent techniques to ensure your personalization will stick with you. However, keep in mind that all personalization is subject to normal wear, just like the rest of your luggage.</p>`;
+    <h4>${info.title}</h4>
+    <p>${info.body}</p>`;
 }
 function renderReview(){
   if(ui.step!=='review') return;
   const bg=suitHex();
   const line=(thumbHTML,t,sub,acts,price,extra)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}${extra||''}</div>`;
-  const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open">See how it's printed</button>`;
   let h=`<div class="rv-h"><span>Added personalizations</span><button class="xbtn" data-act="rv-close" aria-label="Close">&times;</button></div>`;
   h+=line(suitIcon(bg,44),'The Bigger Carry-On',`<span>${suitName()}</span>`,'',`<b>${money(BASE_PRICE)}</b>`);
   S.placements.forEach(p=>{
+    if(p._addon) return;
+    const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open" data-print-type="${printTypeOf(p)}">See how it's printed</button>`;
     h+=line(
       thumb(p).replace('width="56" height="56"','width="44" height="44"'),
       'Customization: '+POS[p.pos].n,
@@ -7784,9 +7812,9 @@ function addonDetailsAdd(){
   closeAddonDetails();
   renderSheet(); renderStage(); syncTotals(); renderPDP();
 }
-function openPrintModal(){
+function openPrintModal(type){
   const body=$('#printBody');
-  if(body) body.innerHTML=printInfoHTML();
+  if(body) body.innerHTML=printInfoHTML(type||'text');
   const pg=$('#printPg'); if(pg) pg.setAttribute('aria-hidden','false');
   document.body.classList.add('print-open');
 }
@@ -7967,7 +7995,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(t.dataset.act==='addon-details-add') return addonDetailsAdd();
-  if(t.dataset.act==='print-open') return openPrintModal();
+  if(t.dataset.act==='print-open') return openPrintModal(t.getAttribute('data-print-type')||'text');
   if(t.dataset.act==='print-close') return closePrintModal();
   if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(!ui.open) return;
