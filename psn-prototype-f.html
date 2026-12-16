@@ -820,17 +820,17 @@ body.print-open .printpg{display:flex}
   .dock .rail .ri.on,.rail .ri.on{background:transparent;box-shadow:none}
 }
 
-/* Get Inspired panel */
-.insp-scrim{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.28)}
+/* Get Inspired panel — centered page modal */
+.insp-scrim{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35)}
 body.insp-open .insp-scrim{display:block}
-.insp{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:22px 22px 0 0;padding:20px 0 calc(22px + env(safe-area-inset-bottom));transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s linear .32s;box-shadow:0 -6px 30px rgba(0,0,0,.14)}
-body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s}
+.insp{position:fixed;left:50%;top:50%;z-index:81;width:min(780px,calc(100vw - 48px));max-height:min(90vh,860px);background:#fff;border-radius:16px;padding:24px 0 28px;transform:translate(-50%,-46%) scale(.96);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .22s ease,visibility 0s linear .28s;box-shadow:0 16px 48px rgba(0,0,0,.22);overflow:auto;-webkit-overflow-scrolling:touch}
+body.insp-open .insp{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .22s ease,visibility 0s}
 .insp-h{position:relative;text-align:center;font-size:16px;font-weight:500;padding:0 56px 18px}
 .insp-sub{margin:6px 0 0;font-size:14px;font-weight:400;color:var(--ink-2);line-height:1.4}
 .insp-h.logos .insp-sub{display:none}
 .insp-card h4 span{color:var(--ink-2)}
-.insp-h .xbtn{position:absolute;right:14px;top:-8px;width:40px;height:40px;font-size:30px;line-height:1;font-weight:300}
-.insp-row{display:flex;gap:14px;overflow-x:auto;padding:0 16px 0 24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}
+.insp-h .xbtn{position:absolute;right:14px;top:-4px;width:40px;height:40px;font-size:30px;line-height:1;font-weight:300}
+.insp-row{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}
 .insp-row::-webkit-scrollbar{display:none}
 .insp-card{flex:none;width:246px;scroll-snap-align:start;text-align:center;display:flex;flex-direction:column;align-items:center}
 .insp-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
@@ -838,10 +838,10 @@ body.insp-open .insp{transform:none;visibility:visible;transition:transform .32s
 .insp-card h4 span{display:block}
 .insp-card .btn{width:100%;max-width:none;height:44px;border-radius:22px;font-size:13px}
 @media (min-width:821px){
-  .insp{border-radius:24px 24px 0 0;padding:26px 0 30px}
-  .insp-h{padding-bottom:26px}
-  .insp-h .xbtn{right:24px;top:-4px}
-  .insp-row{justify-content:center;gap:24px;overflow:visible}
+  .insp{width:min(820px,calc(100vw - 64px));padding:28px 0 32px}
+  .insp-h{padding-bottom:24px}
+  .insp-h .xbtn{right:20px;top:0}
+  .insp-row{justify-content:center;gap:24px;overflow:visible;padding:0 28px 4px}
   .insp-card{width:216px}
   .insp-card .btn{width:auto;padding:0 32px;height:36px;border-radius:18px;font-size:12px}
 }
@@ -1222,10 +1222,9 @@ body.proto-f .sh-close{
 body.proto-f .sh-close svg{width:18px;height:18px}
 body.proto-f .dock #shBody{padding-top:44px}
 body.proto-f .rv{pointer-events:auto;position:relative}
-body.proto-f .insp{pointer-events:auto}
-body.proto-f .insp-scrim{pointer-events:auto;display:none}
-body.proto-f.insp-open .insp-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70}
-body.proto-f .insp{z-index:80}
+body.proto-f .insp{pointer-events:auto;z-index:140}
+body.proto-f .insp-scrim{pointer-events:auto;display:none;z-index:139}
+body.proto-f.insp-open .insp-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:139}
 
 /* proto-f-icon-tray — match A: compact dropdown under the input, not full buy-box width */
 body.proto-f .field{position:relative;overflow:visible;z-index:5}
