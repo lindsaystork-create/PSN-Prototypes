@@ -6337,19 +6337,30 @@ const SUITS = [
   {k:'cherry',n:'Cherry Red',h:'#CF1920'}
 ];
 const INKS = [
-  {k:'black', n:'Black',  h:'#111111'},
-  {k:'slate', n:'Slate',  h:'#44546A'},
-  {k:'cobalt',n:'Cobalt', h:'#0B1F8F'},
-  {k:'sky',   n:'Sky',    h:'#4F9DB5'},
-  {k:'olive', n:'Olive',  h:'#424229'},
-  {k:'copper',n:'Copper', h:'#C97D3F'},
-  {k:'lime',  n:'Lime',   h:'#E4E39A'},
-  {k:'mauve', n:'Mauve',  h:'#C98BB0'},
-  {k:'pink',  n:'Pink',   h:'#F4B6D3'},
-  {k:'red',   n:'Red',    h:'#B3001B'},
-  {k:'navy',  n:'Navy',   h:'#20284C'},
-  {k:'white', n:'White',  h:'#FFFFFF'},
-  /* wheel / handle colors (names are placeholders; confirm) */
+  {k:'black',    n:'Black',    h:'#000000'},
+  {k:'navy',     n:'Navy',     h:'#02162E'},
+  {k:'cobalt',   n:'Cobalt',   h:'#011F8E'},
+  {k:'slate',    n:'Slate',    h:'#405464'},
+  {k:'cyan',     n:'Cyan',     h:'#15A7DC'},
+  {k:'seafoam',  n:'Seafoam',  h:'#78D4D7'},
+  {k:'forest',   n:'Forest',   h:'#133129'},
+  {k:'olive',    n:'Olive',    h:'#43422B'},
+  {k:'emerald',  n:'Emerald',  h:'#1A7135'},
+  {k:'sage',     n:'Sage',     h:'#7BB994'},
+  {k:'taupe',    n:'Taupe',    h:'#9F9A8A'},
+  {k:'white',    n:'White',    h:'#FFFFFF'},
+  {k:'yellow',   n:'Yellow',   h:'#E6E85E'},
+  {k:'gold',     n:'Gold',     h:'#ED9908'},
+  {k:'orange',   n:'Orange',   h:'#EC4D27'},
+  {k:'coral',    n:'Coral',    h:'#F0757A'},
+  {k:'pink',     n:'Pink',     h:'#D386AC'},
+  {k:'red',      n:'Red',      h:'#941B20'},
+  {k:'burgundy', n:'Burgundy', h:'#8B1328'},
+  {k:'magenta',  n:'Magenta',  h:'#882247'},
+  {k:'espresso', n:'Espresso', h:'#371A1D'},
+  {k:'purple',   n:'Purple',   h:'#3F1166'},
+  {k:'lavender', n:'Lavender', h:'#AE99B6'},
+  /* wheel / handle colors */
   {k:'w-chartreuse',n:'Chartreuse',h:'#A8A828',w:1},
   {k:'w-sand',  n:'Sand',      h:'#CEC4AB',w:1},
   {k:'w-blush', n:'Blush',     h:'#ECBBCF',w:1},
@@ -6359,11 +6370,11 @@ const INKS = [
 ];
 /* recommended print colors per luggage color (shown in Top Picks frame) */
 const TOP_PICKS = {
-  olive: ['lime','copper','sky'],
-  navy:  ['lime','copper','sky'],
-  jet:   ['lime','copper','sky'],
-  coast: ['lime','copper','pink'],
-  cherry:['lime','white','sky'],
+  olive: ['yellow','gold','cyan'],
+  navy:  ['yellow','gold','cyan'],
+  jet:   ['yellow','gold','cyan'],
+  coast: ['yellow','pink','cyan'],
+  cherry:['yellow','white','cyan'],
   sea:   ['cobalt','navy','white'],
   cloud: ['cobalt','navy','red'],
   blush: ['cobalt','navy','olive']
@@ -6595,9 +6606,9 @@ function norm(pl){
   return pl;
 }
 
-function defaultInk(){ return S.suit==='navy'||S.suit==='jet'||S.suit==='olive'||S.suit==='coast'||S.suit==='cherry'?'lime':'cobalt'; }
+function defaultInk(){ return S.suit==='navy'||S.suit==='jet'||S.suit==='olive'||S.suit==='coast'||S.suit==='cherry'?'yellow':'cobalt'; }
 function inkDisabled(k){ return (k==='navy'&&S.suit==='navy')||(k==='olive'&&S.suit==='olive')||(k==='black'&&S.suit==='jet')||(k==='white'&&S.suit==='cloud'); }
-function fixInk(){ if(D&&inkDisabled(D.color)) D.color=defaultInk(); }
+function fixInk(){ if(D&&(!ink(D.color)||ink(D.color).w||inkDisabled(D.color))) D.color=defaultInk(); }
 function newDraft(pos){ return {id:null,pos,type:'text',text:'',style:'doto',mstyle:'classic',color:defaultInk(),icon:null,logo:null,logoName:'',school:null,k:1}; }
 const SEC_TYPE = {text:'text',icon:'icon',upload:'logo',mono:'mono',school:'school'};
 const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'school'}[t]||'text');
