@@ -1748,22 +1748,23 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   }
   body.proto-g .ovl.open{display:block!important;animation:none}
   body.proto-g .ovl .scrim,
-  body.proto-g .ovl .rail-scrim{display:block!important;pointer-events:auto!important;opacity:0;animation:none}
+  body.proto-g .ovl .rail-scrim{display:block!important;pointer-events:auto!important;opacity:0;transition:opacity .28s ease}
   body.proto-g .ovl.open .scrim,
-  body.proto-g .ovl.open .rail-scrim{animation:fade .28s ease forwards}
+  body.proto-g .ovl.open .rail-scrim{opacity:1}
+  /* Slide up like C inspire — do NOT use !important on transform or animation cannot run */
   body.proto-g .ovl .mx{
     position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
     width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
     margin:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -6px 30px rgba(0,0,0,.14)!important;
     display:flex!important;flex-direction:column!important;overflow:hidden!important;
     background:#D7D2CF!important;pointer-events:auto!important;
-    transform:translateY(102%)!important;
+    transform:translateY(102%);
+    transition:transform .32s cubic-bezier(.4,0,.2,1);
     animation:none!important;
   }
   body.proto-g .ovl.open .mx{
-    animation:mxSheetIn .32s cubic-bezier(.4,0,.2,1) forwards!important;
+    transform:none;
   }
-  @keyframes mxSheetIn{from{transform:translateY(102%)}to{transform:none}}
   body.proto-g .mx-top{display:grid!important;position:relative!important;z-index:6;flex:none}
 
   /* Stage holds the 3D preview; undo F display:contents / hide rules */
@@ -7261,8 +7262,16 @@ function openModal(editId){
   if(D&&D.pos) ui.pview=viewFor(D.pos); else ui.pview='front';
   // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
   if(ex){ ui.nudgeDone=true; ui.pendingNudge=false; }
-  $('#ovl').classList.add('open'); document.body.classList.add('perso-open'); document.body.style.overflow=useBuyFlyout()?'':'hidden';
   if(useBuyFlyout()) ensureBuyFlyoutMount(); else restoreModalDock();
+  const ovl=$('#ovl');
+  ovl.classList.add('open');
+  document.body.classList.add('perso-open');
+  document.body.style.overflow=useBuyFlyout()?'':'hidden';
+  if(!useBuyFlyout()){
+    /* reflow so translateY transition runs after display:block */
+    const mx=$('#mx');
+    if(mx){ mx.style.transform='translateY(102%)'; void mx.offsetWidth; mx.style.transform=''; }
+  }
   snapFront(); render();
   ensureModalViewer();
   if(!useBuyFlyout()){
@@ -7438,8 +7447,14 @@ function ensureBuyFlyoutMount(){
 }
 function restoreModalDock(){
   const dock=document.querySelector('.dock');
+  const top=document.querySelector('.mx-top');
+  const mx=document.getElementById('mx') || document.querySelector('.mx');
   const stage=document.getElementById('mxStage') || document.querySelector('.mx-stage');
   if(!dock || !stage) return;
+  if(top && mx && top.parentElement!==mx){
+    const first=mx.firstChild;
+    mx.insertBefore(top, first);
+  }
   if(dock.parentElement!==stage) stage.appendChild(dock);
 }
 function syncBuyBoxFlyout(){
