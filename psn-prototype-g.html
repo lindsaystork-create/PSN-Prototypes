@@ -8825,6 +8825,8 @@ window.addEventListener('resize', fitSheetToRail);
   }, true);
 })();
 
+initViewer('pdp','#pdpSuit'); renderPDP();
+
 /* PDP gallery is a still image: no drag or keyboard rotation */
 $('#pdpSuit').addEventListener('keydown',e=>e.stopPropagation(),true);
 
