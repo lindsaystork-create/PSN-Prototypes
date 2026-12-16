@@ -6940,8 +6940,8 @@ function initViewer(key,sel){
 }
 function ensureModalViewer(){
   if(NO3D){ renderStage(); return; }
-  // Prototype G: personalize on the PDP 3D asset (same Car3D as the gallery)
-  if(document.body.classList.contains('proto-g')){
+  // Desktop flyout: reuse PDP 3D. Mobile modal: dedicated #mV3d like Prototype C.
+  if(useBuyFlyout()){
     if(viewers.pdp){ viewers.m=viewers.pdp; try{ viewers.m.resize(); }catch(e){} renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); return; }
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(viewers.pdp){ viewers.m=viewers.pdp; renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); }
@@ -6949,6 +6949,7 @@ function ensureModalViewer(){
     }));
     return;
   }
+  if(viewers.m && viewers.m===viewers.pdp){ viewers.m=null; }
   if(viewers.m){ try{ viewers.m.resize(); }catch(e){} renderStage(); if(ui.open&&!ui.nudgeDone) startNudge(); return; }
   const el=$('#mV3d'); if(!el) return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>initViewer('m','#mV3d')));
