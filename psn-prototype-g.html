@@ -7060,7 +7060,7 @@ function openModal(editId){
   // First open: keep pending nudge so the hand + rotate animation plays on the PDP 3D
   if(ex){ ui.nudgeDone=true; ui.pendingNudge=false; }
   $('#ovl').classList.add('open'); document.body.classList.add('perso-open'); document.body.style.overflow=useBuyFlyout()?'':'hidden';
-  if(useBuyFlyout()) ensureBuyFlyoutMount();
+  if(useBuyFlyout()) ensureBuyFlyoutMount(); else restoreModalDock();
   snapFront(); render();
   ensureModalViewer();
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
@@ -7214,8 +7214,18 @@ function ensureBuyFlyoutMount(){
   if(top && top.parentElement!==host) host.appendChild(top);
   if(dock.parentElement!==host) host.appendChild(dock);
 }
+function restoreModalDock(){
+  const dock=document.querySelector('.dock');
+  const stage=document.getElementById('mxStage') || document.querySelector('.mx-stage');
+  if(!dock || !stage) return;
+  if(dock.parentElement!==stage) stage.appendChild(dock);
+}
 function syncBuyBoxFlyout(){
-  if(!useBuyFlyout() || !ui.open) return;
+  if(!useBuyFlyout()){
+    restoreModalDock();
+    return;
+  }
+  if(!ui.open) return;
   ensureBuyFlyoutMount();
   const dock=document.querySelector('.dock');
   const host=document.getElementById('buyFlyoutHost');
