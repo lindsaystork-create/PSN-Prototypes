@@ -1776,7 +1776,7 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
 
   /* Keep method label usable on narrow screens */
   body.proto-g .method-label{margin:0 0 8px}
-  body.proto-g .seg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  body.proto-g .seg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
   body.proto-g .seg button{font-size:13px;padding:0 4px;min-width:0}
 
   body.proto-g.perso-open .info-bot::after{display:none!important;height:0!important}
@@ -7532,10 +7532,11 @@ function sheetHTML(){
   let h='';
   if(sec==='text'){
     ensureDraftPlacement();
+    if(D.type==='logo'||D.type==='school'){ D.type='text'; D.logo=null; D.logoName=''; D.school=null; ui.college=false; }
     const isMono=D.type==='mono';
     h+=`<div class="sh-sec">
       <div class="eyebrow method-label">Choose a method:<span>Select one</span></div>
-      <div class="seg" role="group" aria-label="Choose one printing method">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
+      <div class="seg seg-2" role="group" aria-label="Choose one printing method">${[['text','Text'],['icon','Icon']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
       const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic Monogram'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
       const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
@@ -8362,7 +8363,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; if(D.type!=='logo' && D.type!=='school') ui.college=false; if(D.type==='logo'){ D.school=null; } if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } ensureDraftPlacement(); renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ if(t.dataset.type==='logo') return; D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; ui.college=false; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } ensureDraftPlacement(); renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
