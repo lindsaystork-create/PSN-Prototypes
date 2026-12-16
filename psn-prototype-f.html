@@ -1314,14 +1314,18 @@ body.proto-f #buyFlyoutHost #shBody{
   padding-top:48px!important;
 }
 body.proto-f .sh-close{top:6px;right:6px;z-index:6}
-body.proto-f #buyFlyoutHost #shBody > .sh-sec:first-child > .seg:first-child,
-body.proto-f .dock #shBody > .sh-sec:first-child > .seg:first-child{
+body.proto-f #buyFlyoutHost #shBody > .sh-sec:first-child > .seg,
+body.proto-f .dock #shBody > .sh-sec:first-child > .seg{
   width:100%!important;
   max-width:100%!important;
   margin-right:0!important;
   margin-bottom:16px!important;
   box-sizing:border-box!important;
 }
+body.proto-f .method-label{
+  margin:0 0 10px;font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);
+}
+body.proto-f .method-label span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-2);margin-left:3px}
 body.proto-f .corp-cta{margin-top:4px}
 /* Font style swatches: ~3 visible like placement tiles */
 body.proto-f #buyFlyoutHost .styletile,
@@ -7377,7 +7381,8 @@ function sheetHTML(){
     ensureDraftPlacement();
     const isMono=D.type==='mono';
     h+=`<div class="sh-sec">
-      <div class="seg" role="group" aria-label="Printing type">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
+      <div class="eyebrow method-label">Choose a method:<span>Select one</span></div>
+      <div class="seg" role="group" aria-label="Choose one printing method">${[['text','Text'],['icon','Icon'],['logo','Upload logo']].map(([k,l])=>`<button aria-pressed="${D.type===k||(k==='logo'&&D.type==='school')||(k==='text'&&isMono)}" data-type="${k}">${l}</button>`).join('')}</div>`;
     if(D.type==='text'||isMono){
       const styleLabel=isMono?(MONO_STYLES.find(x=>x.k===D.mstyle)||{n:'Classic Monogram'}).n:(STYLES.find(x=>x.k===D.style)||{n:''}).n;
       const styleChip=isMono?monoSample(D.mstyle||'classic','#111'):sampleSVG(D.style,'#111');
