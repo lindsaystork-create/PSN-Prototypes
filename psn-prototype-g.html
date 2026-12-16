@@ -1839,7 +1839,16 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     overflow-y:auto!important;overflow-x:hidden!important;
     padding-top:12px!important;
   }
-  body.proto-g .sh-grab{display:flex!important}
+  body.proto-g .sh-grab{
+    display:flex!important;
+    height:48px!important;
+    padding:12px 0 8px!important;
+    touch-action:none!important;
+    cursor:grab!important;
+  }
+  body.proto-g .sh-grab span{
+    width:52px!important;height:6px!important;border-radius:3px!important;background:#bdbdbd!important;
+  }
   body.proto-g .sh-close{display:none!important} /* mx-top X is the close on mobile */
 
   /* Keep method label usable on narrow screens */
@@ -8644,7 +8653,7 @@ $('#shBody').addEventListener('scroll',updateCars,true);
 window.addEventListener('resize',updateCars);
 new ResizeObserver(()=>{ const sh=$('#sheet'); if(ui.trayMode!=='full') $('#mx').style.setProperty('--sh',(sh.offsetHeight)+'px'); updatePins(); fitSheetToRail(); }).observe($('#sheet'));
 window.addEventListener('resize', fitSheetToRail);
-/* mobile sheet drag-to-collapse — full swipe-down dismiss */
+/* mobile sheet drag-to-collapse — easier swipe-down dismiss */
 (function(){
   const grab=$('#shGrab'); if(!grab) return;
   let drag=null, justDragged=false;
@@ -8674,11 +8683,9 @@ window.addEventListener('resize', fitSheetToRail);
     if(t) t.addEventListener('transitionend',finish,{once:true});
     setTimeout(finish,340);
   };
-  // Expose for data-act=sheet-toggle path on mobile
   window.__dismissEditTray=dismissTray;
   const canStartFrom=(target)=>{
     if(!target||!isMobile()||ui.step!=='edit'||!ui.sheetOpen) return false;
-    // Grab always starts a dismiss drag; other controls must receive taps
     if(target.closest('#shGrab')||target===grab) return true;
     if(target.closest('button,input,textarea,select,label,a,summary,[role="switch"],[role="radio"],[role="button"],.switch,.bigdot,.pill,.seg,.chip,.swatch,.tile,.icon-tile,.styletile,.addon-card,.car-btn,[data-type],[data-pos],[data-tray],[data-tog],[data-tog-x],[data-wheel],[data-handle],[data-suitc],[data-ink],[data-icon],[data-style],[data-mstyle],[data-addon-sticker],[data-addon-panel],[data-addon-cube]')) return false;
     if(target.closest('.sh-nav,.sh-bar,.btn')) return false;
@@ -8690,8 +8697,9 @@ window.addEventListener('resize', fitSheetToRail);
   const onDown=(e)=>{
     if(e.pointerType==='mouse'&&e.button!==0) return;
     if(!canStartFrom(e.target)) return;
-    drag={y:e.clientY, t0:performance.now(), moved:false, dy:0, fromBody:!!(bodyEl()&&bodyEl().contains(e.target))};
-    try{ trayEl().setPointerCapture(e.pointerId); }catch(_){}
+    const fromGrab=!!(e.target.closest('#shGrab')||e.target===grab);
+    drag={y:e.clientY, t0:performance.now(), moved:false, dy:0, fromGrab, fromBody:!fromGrab&&!!(bodyEl()&&bodyEl().contains(e.target))};
+    try{ (trayEl()||grab).setPointerCapture(e.pointerId); }catch(_){}
     $('#mx').classList.add('dragging-sheet');
     applyY(0,false);
   };
@@ -8699,10 +8707,12 @@ window.addEventListener('resize', fitSheetToRail);
     if(!drag) return;
     drag.dy=e.clientY-drag.y;
     if(drag.fromBody&&drag.dy<0){ drag=null; clearY(); $('#mx').classList.remove('dragging-sheet'); return; }
-    if(Math.abs(drag.dy)>6) drag.moved=true;
+    /* Grab: start moving sooner */
+    if(Math.abs(drag.dy)>(drag.fromGrab?3:6)) drag.moved=true;
     if(drag.moved){
       if(drag.fromBody&&bodyEl()) bodyEl().style.overflow='hidden';
       applyY(drag.dy,false);
+      e.preventDefault();
     }
   };
   const onEnd=()=>{
@@ -8716,127 +8726,43 @@ window.addEventListener('resize', fitSheetToRail);
     const t=trayEl();
     const h=t?t.offsetHeight:280;
     const mode=ui.trayMode||'default';
+    /* Swipe up expands tray */
     if(d.dy<-36 || (d.dy<-16&&vel<-0.4)){
       clearY(); $('#mx').classList.remove('dragging-sheet');
       if(mode==='compact') setTrayMode('default'); else if(mode==='default') setTrayMode('full');
       return;
     }
+    const strongDown=d.dy>72 || (d.dy>36&&vel>0.35) || d.dy>h*0.22;
+    const easyDown=d.fromGrab && (d.dy>28 || (d.dy>16&&vel>0.25) || d.dy>h*0.12);
+    /* Grab handle or a strong swipe: dismiss in one gesture */
+    if(easyDown || strongDown || mode==='compact' && (d.dy>36 || (d.dy>18&&vel>0.3) || d.dy>h*0.14)){
+      applyY(Math.max(offscreenY(), d.dy), true);
+      let done=false;
+      const finish=()=>{ if(done) return; done=true; finishClose(); };
+      if(t) t.addEventListener('transitionend',finish,{once:true});
+      setTimeout(finish,340);
+      return;
+    }
+    /* Mild swipe from body: collapse one step */
     if((d.dy>48 || (d.dy>24&&vel>0.4) || d.dy>h*0.18) && mode!=='compact'){
       applyY(0,true);
       setTimeout(()=>{ clearY(); $('#mx').classList.remove('dragging-sheet'); }, 280);
       setTrayMode(mode==='full'?'default':'compact');
       return;
     }
-    if(d.dy>48 || (d.dy>24&&vel>0.4) || d.dy>h*0.18){
-      applyY(Math.max(offscreenY(), d.dy), true);
-      let done=false;
-      const finish=()=>{ if(done) return; done=true; finishClose(); };
-      if(t) t.addEventListener('transitionend',finish,{once:true});
-      setTimeout(finish,340);
-    } else {
-      applyY(0,true);
-      setTimeout(()=>{ clearY(); $('#mx').classList.remove('dragging-sheet'); }, 280);
-    }
+    applyY(0,true);
+    setTimeout(()=>{ clearY(); $('#mx').classList.remove('dragging-sheet'); }, 280);
   };
-  const root=trayEl();
+  const root=document;
   root.addEventListener('pointerdown',onDown);
-  root.addEventListener('pointermove',onMove);
+  root.addEventListener('pointermove',onMove,{passive:false});
   root.addEventListener('pointerup',onEnd);
   root.addEventListener('pointercancel',onEnd);
   grab.addEventListener('click',e=>{
-    if(justDragged){ e.preventDefault(); e.stopPropagation(); return; }
-    // Let data-act=sheet-toggle handle dismiss via document click; block only if needed
-  });
+    if(justDragged){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 
-new ResizeObserver(updatePins).observe($('#mV3d'));
-window.addEventListener('resize',updatePins);
-initViewer('pdp','#pdpSuit'); renderPDP();
-  let fnFlareT=0, fnFlareLoop=0;
-  function playFnFlare(){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    document.body.classList.remove('fn-flare');
-    void document.body.offsetWidth;
-    document.body.classList.add('fn-flare');
-    clearTimeout(fnFlareT);
-    fnFlareT=setTimeout(()=>document.body.classList.remove('fn-flare'), 2600);
-  }
-  function scheduleFnFlareLoop(){
-    clearInterval(fnFlareLoop);
-    fnFlareLoop=setInterval(()=>{
-      if(ui.open) return; // skip while customize panel is in use
-      playFnFlare();
-    }, 50000);
-  }
-  setTimeout(()=>{ playFnFlare(); scheduleFnFlareLoop(); }, 2000);
-
-matchMedia('(min-width:821px)').addEventListener('change',()=>{ if(ui.open&&ui.step==='edit') renderSheet(); });
-
-const riSchool=$('#riSchool'); if(riSchool) riSchool.innerHTML='<img src="'+schoolURL('pennst')+'" alt="Penn State">';
-ui.inspKind='inspire'; if(typeof syncInspirePanel==='function') syncInspirePanel(); else { const inspRow=$('#inspRow'); if(inspRow) inspRow.innerHTML=INSPIRE.map(c=>`<article class="insp-card"><img src="${c.img}" alt=""><h4>${c.t}<span>${c.s}</span></h4><button class="btn" data-insp="${c.id}">${c.cta==='letters'?'Add your letters':'Add to cart '+money(c.p)}</button></article>`).join(''); }
-
-/* ----- small suitcase icon, used in review and cart ----- */
-function suitIcon(hex,size){
-  return `<svg viewBox="0 0 56 56" width="${size}" height="${size}" aria-hidden="true"><rect width="56" height="56" rx="4" fill="#f2f2f2"/><path d="M23 9h10" stroke="#555" stroke-width="2" stroke-linecap="round"/><rect x="15" y="12" width="26" height="33" rx="6" fill="${hex}"/><path d="M16 21h24M16 28h24M16 35h24" stroke="rgba(0,0,0,.18)" stroke-width="1.3"/><circle cx="21" cy="48.500" r="2.200" fill="#222"/><circle cx="35" cy="48.500" r="2.200" fill="#222"/></svg>`;
-}
-
-/* ----- cart ----- */
-S.cartItems=[];
-function snapItem(){ return {kind:'suit',suit:S.suit,placements:S.placements.map(p=>({...p})),wheels:S.wheels,handles:S.handles,stickers:S.stickers,panels:S.panels,cubes:S.cubes,monogram:S.monogram,tagColor:S.tagColor,total:total()}; }
-function addToCart(it){ S.cartItems.push(it); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart; }
-function cartItemTotal(it){ return (it.kind==='combo'||it.kind==='xsell')?it.p:it.total; }
-function renderCart(){
-  const items=S.cartItems, n=items.length;
-  const sub=items.reduce((a,i)=>a+cartItemTotal(i),0);
-  const personalized=items.some(i=>i.kind==='suit'&&(i.placements.length||i.wheels||i.handles||i.stickers||i.panels||i.cubes));
-  const sub_=(t,d,p)=>`<div class="cp-sub"><div><span>${t}</span>${d?`<small>${d}</small>`:''}</div><b>${money(p)}</b></div>`;
-  let h=`<header class="cp-top"><button class="cp-back" data-act="cart-close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span>Continue shopping</span></button><span class="logo">AWY</span><span class="cp-sp"></span></header><main class="cp-main"><h1>Your cart <span>(${n})</span></h1>`;
-  if(!n) h+=`<p class="cp-empty">Your cart is empty.</p>`;
-  else{
-    h+=`<div class="cp-list">`;
-    items.forEach((it,i)=>{
-      if(it.kind==='combo'||it.kind==='xsell'){
-        const th=it.img?`<img src="${it.img}" alt="">`:xsellPackSVG((XSELL_COLORS.find(c=>c.n===it.s)||XSELL_COLORS[0]).h);
-        h+=`<div class="cp-item"><div class="cp-th">${th}</div><div class="cp-bd"><div class="cp-row"><strong>${it.t}</strong><b>${money(it.p)}</b></div><span class="cp-mu">${it.s}</span><button class="cp-rm" data-cart-rm="${i}">Remove</button></div></div>`;
-      } else {
-        const su=SUITS.find(x=>x.k===it.suit);
-        let subs=''; it.placements.forEach(p=>{ subs+=sub_('Customization: '+posName(p),subOf(p),posPrice(p)); });
-        if(it.wheels) subs+=sub_('Custom wheels',ink(it.wheels).n,WHEELS_PRICE);
-        if(it.handles) subs+=sub_('Custom handles',ink(it.handles).n,HANDLES_PRICE);
-        if(it.stickers) subs+=sub_('Stickers',(STICKER_PACKS.find(p=>p.k===it.stickers)||{}).n||'',STICKERS_PRICE);
-        if(it.panels) subs+=sub_('Packaway Panels',(PANEL_PACKS.find(p=>p.k===it.panels)||{}).n||'',PANELS_PRICE);
-        if(it.cubes){ const cc=CUBE_COLORS.find(c=>c.k===it.cubes); subs+=sub_('Compression Packing Cubes',cc?cc.n:'',CUBES_PRICE); }
-    if(it.monogram) subs+=sub_('Tag color','Colored tag',MONOGRAM_PRICE);
-        h+=`<div class="cp-item"><div class="cp-th">${suitIcon(su.h,88)}</div><div class="cp-bd"><div class="cp-row"><strong>The Bigger Carry-On</strong><b>${money(BASE_PRICE)}</b></div><span class="cp-mu">${su.n}</span>${subs?`<div class="cp-subs">${subs}</div>`:''}<div class="cp-row cp-it"><span class="cp-acts"><button class="cp-rm" data-cart-edit="${i}">Edit</button><button class="cp-rm" data-cart-rm="${i}">Remove</button></span>${subs?`<span>Item total <b>${money(it.total)}</b></span>`:''}</div></div></div>`;
-      }
-    });
-    h+=`</div><aside class="cp-sum"><div class="cp-tot"><span>Subtotal</span><b>${money(sub)}</b></div><p class="cp-fine">Shipping and taxes calculated at checkout.</p>${personalized?`<p class="rv-note">${NOTICE}</p>`:''}<button class="btn" data-act="checkout">Checkout</button></aside>`;
-  }
-  h+=`</main>`;
-  $('#cartPg').innerHTML=h;
-}
-function openCart(){ renderCart(); const c=$('#cartPg'); c.classList.add('open'); c.setAttribute('aria-hidden','false'); c.scrollTop=0; document.body.style.overflow='hidden'; }
-function editCartItem(idx){
-  const it=S.cartItems[idx]; if(!it||it.kind!=='suit') return;
-  S.cartItems.splice(idx,1); S.cart=S.cartItems.length; $('#cartCount').textContent=S.cart;
-  S.suit=it.suit;
-  S.placements=(it.placements||[]).map(p=>({...p}));
-  S.wheels=it.wheels||null; S.handles=it.handles||null;
-  S.stickers=it.stickers||null; S.panels=it.panels||null; S.cubes=it.cubes||null;
-  S.monogram=!!it.monogram; S.tagColor=it.tagColor||null;
-  closeCart();
-  const first=S.placements[0];
-  openModal(first?first.id:null);
-  ui.updating=true;
-  if(!first){
-    if(S.stickers||S.panels||S.cubes) ui.sec='addons';
-    else if(S.wheels||S.handles||S.monogram) ui.sec='colors';
-    renderSheet();
-  }
-  syncTotals();
-  toast('Editing cart item');
-}
-function closeCart(){ const c=$('#cartPg'); c.classList.remove('open'); c.setAttribute('aria-hidden','true'); if(!ui.open) document.body.style.overflow=''; renderPDP(); }
 /* PDP gallery is a still image: no drag or keyboard rotation */
 $('#pdpSuit').addEventListener('keydown',e=>e.stopPropagation(),true);
 
