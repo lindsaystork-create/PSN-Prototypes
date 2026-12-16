@@ -1718,9 +1718,9 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   }
   body.proto-g .ovl.open{display:block!important;animation:none}
   body.proto-g .ovl .scrim,
-  body.proto-g .ovl .rail-scrim{display:block!important;pointer-events:auto!important;opacity:0;transition:opacity .28s ease}
+  body.proto-g .ovl .rail-scrim{display:block!important;pointer-events:auto!important;opacity:0;animation:none}
   body.proto-g .ovl.open .scrim,
-  body.proto-g .ovl.open .rail-scrim{opacity:1}
+  body.proto-g .ovl.open .rail-scrim{animation:fade .28s ease forwards}
   body.proto-g .ovl .mx{
     position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
     width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
@@ -1728,12 +1728,12 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     display:flex!important;flex-direction:column!important;overflow:hidden!important;
     background:#D7D2CF!important;pointer-events:auto!important;
     transform:translateY(102%)!important;
-    transition:transform .32s cubic-bezier(.4,0,.2,1)!important;
     animation:none!important;
   }
   body.proto-g .ovl.open .mx{
-    transform:none!important;
+    animation:mxSheetIn .32s cubic-bezier(.4,0,.2,1) forwards!important;
   }
+  @keyframes mxSheetIn{from{transform:translateY(102%)}to{transform:none}}
   body.proto-g .mx-top{display:grid!important;position:relative!important;z-index:6;flex:none}
 
   /* Stage holds the 3D preview; undo F display:contents / hide rules */
