@@ -1388,14 +1388,20 @@ body.proto-f .adm-hero{
   height:220px;overflow:hidden;
 }
 body.proto-f .adm-track{
-  display:flex;align-items:stretch;justify-content:center;gap:8px;
-  width:100%;height:100%;padding:0;margin:0;box-sizing:border-box;pointer-events:none;
+  display:flex;align-items:stretch;gap:8px;
+  width:100%;height:100%;margin:0;box-sizing:border-box;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  padding:0 calc((100% - 52%) / 2);
+  scrollbar-width:none;
 }
+body.proto-f .adm-track::-webkit-scrollbar{display:none}
 body.proto-f .adm-slide{
-  /* Smaller equal slides so peeks read clearly and photos fit without crop */
   flex:none;width:52%;height:100%;
   border:0;padding:0;border-radius:0;overflow:hidden;background:#eceae8;
-  display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+  display:grid;place-items:center;cursor:pointer;
+  scroll-snap-align:center;scroll-snap-stop:always;
+  opacity:.92;transition:opacity .2s ease;
 }
 body.proto-f .adm-slide img,
 body.proto-f .adm-slide .adm-hero-svg,
@@ -1404,9 +1410,8 @@ body.proto-f .adm-slide .adm-hero-svg svg{
 }
 body.proto-f .adm-slide .adm-hero-svg{padding:12%;box-sizing:border-box;background:#eceae8}
 body.proto-f .adm-slide .adm-hero-svg svg{object-fit:contain}
-body.proto-f .adm-slide.current{cursor:default;z-index:1}
-body.proto-f .adm-slide.peek{opacity:.92}
-body.proto-f .adm-slide.peek:hover{opacity:1}
+body.proto-f .adm-slide.current{cursor:default;z-index:1;opacity:1}
+body.proto-f .adm-slide:hover{opacity:1}
 body.proto-f .adm-nav{
   position:absolute;top:50%;transform:translateY(-50%);
   width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
@@ -7723,15 +7728,14 @@ function addonDetailsHTML(){
   const key=ADM.key, info=ADDON_DETAILS[key]; if(!info) return '<p>Product details coming soon.</p>';
   const slides=admSlides(key), opts=admOptions(key);
   const n=slides.length, cur=n?((ADM.slide%n)+n)%n:0;
+  ADM.slide=cur;
   const slideMedia=(slide,alt)=>{
     if(!slide) return '';
     return slide.src
       ? `<img src="${slide.src}" alt="${esc(alt||slide.n||info.title)}" decoding="async">`
       : `<div class="adm-hero-svg">${slide.svg||''}</div>`;
   };
-  const prev=n>1?slides[(cur-1+n)%n]:null;
-  const slide=slides[cur]||{};
-  const next=n>1?slides[(cur+1)%n]:null;
+  const trackSlides=slides.map((slide,i)=>`<button type="button" class="adm-slide${i===cur?' current':''}" data-act="addon-details-goto" data-adm-idx="${i}" aria-current="${i===cur?'true':'false'}" aria-label="${esc(slide.n||('Image '+(i+1)))}">${slideMedia(slide,slide.n)}</button>`).join('');
   const swatches=opts.map(o=>{
     const on=ADM.pick===o.k;
     if(o.kind==='swatch') return `<button type="button" class="adm-swatch" role="radio" aria-checked="${on}" aria-label="${esc(o.n)}" data-act="addon-details-pick" data-pick="${o.k}" style="background:${o.h}"></button>`;
@@ -7751,11 +7755,7 @@ function addonDetailsHTML(){
   return `<div class="adm">
     <div class="adm-hero">
       <button type="button" class="adm-nav prev" data-act="addon-details-slide" data-dir="-1" aria-label="Previous image">${chevL}</button>
-      <div class="adm-track">
-        ${prev?`<button type="button" class="adm-slide peek" data-act="addon-details-slide" data-dir="-1" aria-label="Previous: ${esc(prev.n||'image')}">${slideMedia(prev,prev.n)}</button>`:''}
-        <div class="adm-slide current" aria-current="true">${slideMedia(slide)}</div>
-        ${next?`<button type="button" class="adm-slide peek" data-act="addon-details-slide" data-dir="1" aria-label="Next: ${esc(next.n||'image')}">${slideMedia(next,next.n)}</button>`:''}
-      </div>
+      <div class="adm-track" id="admTrack">${trackSlides}</div>
       <button type="button" class="adm-nav next" data-act="addon-details-slide" data-dir="1" aria-label="Next image">${chevR}</button>
     </div>
     <div class="adm-main">
@@ -7774,9 +7774,53 @@ function addonDetailsHTML(){
     </div>
   </div>`;
 }
+function syncAdmCarousel(smooth){
+  const track=$('#admTrack'); if(!track) return;
+  const slides=[...track.querySelectorAll('.adm-slide')];
+  if(!slides.length) return;
+  const n=slides.length;
+  ADM.slide=((ADM.slide%n)+n)%n;
+  slides.forEach((el,i)=>{
+    const on=i===ADM.slide;
+    el.classList.toggle('current',on);
+    el.setAttribute('aria-current',on?'true':'false');
+  });
+  const slide=slides[ADM.slide];
+  const left=slide.offsetLeft-(track.clientWidth-slide.clientWidth)/2;
+  track.scrollTo({left:Math.max(0,left), behavior:smooth?'smooth':'auto'});
+}
+function bindAdmCarousel(){
+  const track=$('#admTrack'); if(!track||track._admBound) return;
+  track._admBound=true;
+  let t=null;
+  track.addEventListener('scroll',()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      const slides=[...track.querySelectorAll('.adm-slide')];
+      if(!slides.length) return;
+      const mid=track.scrollLeft+track.clientWidth/2;
+      let best=0, bestDist=Infinity;
+      slides.forEach((el,i)=>{
+        const c=el.offsetLeft+el.clientWidth/2;
+        const d=Math.abs(c-mid);
+        if(d<bestDist){ bestDist=d; best=i; }
+      });
+      if(best!==ADM.slide){
+        ADM.slide=best;
+        slides.forEach((el,i)=>{
+          const on=i===best;
+          el.classList.toggle('current',on);
+          el.setAttribute('aria-current',on?'true':'false');
+        });
+      }
+    },80);
+  },{passive:true});
+}
 function renderAddonDetails(){
   const body=$('#addonDetailsBody');
   if(body) body.innerHTML=addonDetailsHTML();
+  bindAdmCarousel();
+  requestAnimationFrame(()=>syncAdmCarousel(false));
 }
 function openAddonDetails(key){
   const k=key||'cubes';
@@ -7798,7 +7842,12 @@ function closeAddonDetails(){
 function addonDetailsSlide(dir){
   const slides=admSlides(ADM.key); if(!slides.length) return;
   ADM.slide=(ADM.slide+dir+slides.length)%slides.length;
-  renderAddonDetails();
+  syncAdmCarousel(true);
+}
+function addonDetailsGoto(idx){
+  const slides=admSlides(ADM.key); if(!slides.length) return;
+  ADM.slide=((+idx)+slides.length)%slides.length;
+  syncAdmCarousel(true);
 }
 function addonDetailsPick(k){
   ADM.pick=k;
@@ -7981,6 +8030,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='addon-details') return openAddonDetails(t.getAttribute('data-addon-details')||'');
   if(t.dataset.act==='addon-details-close') return closeAddonDetails();
   if(t.dataset.act==='addon-details-slide'){ addonDetailsSlide(+(t.dataset.dir||1)); return; }
+  if(t.dataset.act==='addon-details-goto'){ addonDetailsGoto(+(t.dataset.admIdx||0)); return; }
   if(t.dataset.act==='addon-details-pick'){ addonDetailsPick(t.dataset.pick); return; }
   if(t.dataset.act==='addon-details-acc'){
     const id=t.dataset.acc;
