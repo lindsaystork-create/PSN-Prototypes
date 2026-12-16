@@ -1354,7 +1354,7 @@ body.proto-f .ao-tray .ao-rm{
 }
 body.proto-f .ao-tray .acc-body{padding:0 0 14px}
 body.proto-f .ao-tray .ao-details{
-  display:inline-block;margin:0 0 10px;padding:0;border:0;background:none;
+  display:inline-block;margin:12px 0 0;padding:0;border:0;background:none;
   font:inherit;font-size:14px;font-weight:400;color:var(--ink);
   text-decoration:underline;text-underline-offset:2px;cursor:pointer;
 }
@@ -7431,8 +7431,8 @@ function addonSecHTML(){
         </button>
         ${on?`<button type="button" class="link ao-rm" data-remove-x="${key}">Remove</button>`:''}
         <div class="acc-panel"><div class="acc-inner"><div class="acc-body">
-          <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>
           ${body}
+          <button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>
         </div></div></div>
       </div>`;
     };
