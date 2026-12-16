@@ -82,6 +82,8 @@ svg{display:block}
 .perso-note{margin:14px 0 0;padding:12px 14px;border-radius:8px;background:#f3f1ef;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .perso-note b{color:var(--ink);font-weight:500}
 .perso-card .perso-add{width:100%;margin-top:16px;height:48px;border-radius:24px;letter-spacing:.06em;font-size:13px}
+.perso-atc-top{margin:0 0 12px}
+.perso-atc-top .btn{width:100%;height:52px;border-radius:26px;font-size:16px}
 body.has-perso .cta-p{display:none}
 body.has-perso .cta-row{margin-top:8px}
 body.has-perso .cta-a{flex:1 1 100%}
@@ -6919,7 +6921,11 @@ function renderPDP(){
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Compression Packing Cubes',cc?cc.n:'',money(CUBES_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
   if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
   const canAdd=S.placements.length<POS_ORDER.length;
-  m.innerHTML=`<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
+  const atcLabel='Add to cart — '+money(total());
+  const topAtc=lines.length>3
+    ? `<div class="cta-a perso-atc-top"><button type="button" class="btn" id="addCartTop">${atcLabel}</button></div>`
+    : '';
+  m.innerHTML=`${topAtc}<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
     <div class="perso-note">Ships in up to 7 days. <b>Please note, personalized items cannot be exchanged or returned.</b></div>
     ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another customization</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
   </div>`;
@@ -8005,7 +8011,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ensureDraftPlacement(); go('edit'); } else render(); } renderPDP(); return; }
   if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
   if(t.id==='cartBtn') return openCart();
-  if(t.id==='addCart'){
+  if(t.id==='addCart'||t.id==='addCartTop'){
     addToCart(snapItem());
     S.placements=[]; S.wheels=S.handles=null; S.stickers=S.panels=S.cubes=null; S.monogram=false; S.tagColor=null;
     renderPDP();
