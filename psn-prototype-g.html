@@ -1705,19 +1705,26 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   }
   body.proto-g .mx-stage > .vbox,
   body.proto-g .mx-stage > .pins,
-  body.proto-g .mx-stage > .p1-head,
   body.proto-g .mx-stage > .p1-foot,
   body.proto-g .mx-stage > .view-toggle,
   body.proto-g .mx-stage > .interior-toggle,
   body.proto-g .mx-stage > .dock{
     display:revert!important;
   }
-  body.proto-g .p1-head{display:none!important} /* place-step only */
+  body.proto-g .p1-head,
+  body.proto-g .mx-stage > .p1-head{display:none!important}
+  body.proto-g .mx[data-step="place"] .p1-head{display:block!important}
   body.proto-g .pins{display:block!important}
   body.proto-g .view-toggle#rotM{display:flex!important}
-  body.proto-g #mV3d{
+  body.proto-g #mV3d,
+  body.proto-g .vbox .v3d{
     display:block!important;position:absolute!important;inset:0!important;
     width:auto!important;height:auto!important;visibility:visible!important;opacity:1!important;
+    z-index:1!important;pointer-events:auto!important;
+  }
+  body.proto-g #mV3d canvas,
+  body.proto-g .vbox .v3d canvas{
+    display:block!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;
   }
   body.proto-g #mV3dIn{display:block!important;opacity:0;pointer-events:none}
   body.proto-g .vbox{
@@ -7140,9 +7147,22 @@ function openModal(editId){
   ensureModalViewer();
   if(!useBuyFlyout()){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      try{ if(viewers.m&&viewers.m.resize) viewers.m.resize(); }catch(e){}
+      try{
+        const el=$('#mV3d');
+        const canvas=el&&el.querySelector('canvas');
+        const bad=!viewers.m || !canvas || canvas.clientWidth<2 || canvas.clientHeight<2;
+        if(bad){
+          try{ if(viewers.m&&viewers.m.dispose) viewers.m.dispose(); }catch(e){}
+          viewers.m=null;
+          if(el) el.innerHTML='';
+          ensureModalViewer();
+        } else if(viewers.m&&viewers.m.resize){
+          viewers.m.resize();
+        }
+      }catch(e){}
       try{ renderStage(); }catch(e){}
       try{ fitSheetToRail(); }catch(e){}
+      try{ updatePins(); }catch(e){}
     }));
   }
   setTimeout(()=>{ const c=$('#mx'); c.tabIndex=-1; c.focus(); },60);
