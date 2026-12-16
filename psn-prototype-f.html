@@ -6337,21 +6337,42 @@ function hasContent(p){
 
 /* monograms and college marks are rendered as image marks so the 3D viewer can reuse its logo path */
 function schoolURL(k){ const s=SCHOOLS.find(x=>x.k===k)||SCHOOLS[0]; return s.img; }
-function monoURL(t,st,c){
+function monoURL(t,st,c,layout){
   const a=[...t.toUpperCase()].slice(0,3);
+  const vertical=layout!=='horizontal';
   const f = st==='block' ? 'font-family="Helvetica Neue,Arial,sans-serif" font-weight="700"' : 'font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="700"';
-  const T=(x,y,s,ch)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${c}" ${f}>${ch}</text>`;
-  /* Stack letters vertically to match suitcase placement rules (center/lower/back). */
+  const T=(x,y,s,ch)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="alphabetic" fill="${c}" ${f}>${ch}</text>`;
+  /* Middle initial is larger — classic monogram hierarchy. Suitcase uses vertical; font swatches use horizontal. */
   let o='';
   if(!a.length) o='';
   else if(a.length===1) o=T(50,68,62,a[0]);
   else {
-    const fs=a.length===2?36:28;
-    const gap=a.length===2?6:3;
-    const step=fs+gap;
-    const total=fs*a.length+gap*(a.length-1);
-    const y0=(100-total)/2+fs*0.78;
-    o=a.map((ch,i)=>T(50,y0+i*step,fs,ch)).join('');
+    const sizes=a.length===2
+      ? (vertical?[34,46]:[34,46])
+      : (vertical?[24,40,24]:[26,42,26]);
+    const gap=a.length===2?4:3;
+    if(vertical){
+      const total=sizes.reduce((n,v)=>n+v,0)+gap*(a.length-1);
+      let y=(100-total)/2;
+      o=a.map((ch,i)=>{
+        const sz=sizes[i];
+        const baseline=y+sz*0.78;
+        const el=T(50,baseline,sz,ch);
+        y+=sz+gap;
+        return el;
+      }).join('');
+    }else{
+      const total=sizes.reduce((n,v)=>n+v,0)+gap*(a.length-1);
+      let x=(100-total)/2;
+      const baseline=62;
+      o=a.map((ch,i)=>{
+        const sz=sizes[i];
+        const cx=x+sz/2;
+        const el=T(cx,baseline,sz,ch);
+        x+=sz+gap;
+        return el;
+      }).join('');
+    }
   }
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100">${o}</svg>`;
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
@@ -7203,7 +7224,7 @@ function sampleSVG(st,c){
   return `<svg viewBox="0 0 130 50" aria-hidden="true"><text x="65" y="40" text-anchor="middle" font-size="46" fill="${c}" ${fontAttr(st)}>${txt}</text></svg>`;
 }
 function monoSample(st,c){
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g>${decodeURIComponent(monoURL('AWY',st,c).split(',').slice(1).join(',')).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g>${decodeURIComponent(monoURL('AWY',st,c,'horizontal').split(',').slice(1).join(',')).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g></svg>`;
 }
 function toksHTML(t){
   const a=[...t]; if(!a.length) return '<span class="ph">AWY</span><i class="caret"></i>';
