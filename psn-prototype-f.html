@@ -7680,6 +7680,9 @@ function goReview(){
   // Prototype F (and mobile): commit + close tray; show Your customizations on PDP
   if(document.body.classList.contains('proto-f') || matchMedia('(max-width:820px)').matches){
     if(ui.step==='edit' && D && hasContent(D)) commitDraft();
+    else if(ui.step==='edit' && ui.editId && (!D || !hasContent(D))){
+      S.placements=S.placements.filter(p=>p.id!==ui.editId);
+    }
     D=null; ui.editId=null; ui.rvFrom=null;
     closeModal();
     requestAnimationFrame(()=>{ const m=$('#persoMount'); if(m&&m.firstChild) try{ m.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} });
@@ -8123,7 +8126,17 @@ document.addEventListener('click',e=>{
   if(a==='sec-next') return shiftRailSec(1);
   if(a==='confirm'){
     if(D&&hasContent(D)){ const id=commitDraft(); ui.editId=id; D={...S.placements.find(p=>p.id===id)}; }
+    else if(ui.editId){
+      /* Edit → clear text/icon → Update: drop that customization from Your customizations */
+      S.placements=S.placements.filter(p=>p.id!==ui.editId);
+      ui.editId=null; D=null; ui.updating=false;
+    }
     if(canReview()) return goReview();
+    if(document.body.classList.contains('proto-f')){
+      ui.confirmedPerso=true; ui.persoSnap=null;
+      closeModal();
+      return;
+    }
     return toast(confirmHint());
   }
   if(a==='rv-close') return closeReview();
