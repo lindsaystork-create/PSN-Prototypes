@@ -6527,13 +6527,11 @@ const INKS = [
   {k:'espresso', n:'Espresso', h:'#371A1D'},
   {k:'purple',   n:'Purple',   h:'#3F1166'},
   {k:'lavender', n:'Lavender', h:'#AE99B6'},
-  /* wheel / handle colors */
-  {k:'w-chartreuse',n:'Chartreuse',h:'#A8A828',w:1},
-  {k:'w-sand',  n:'Sand',      h:'#CEC4AB',w:1},
-  {k:'w-blush', n:'Blush',     h:'#ECBBCF',w:1},
-  {k:'w-cherry',n:'Cherry Red',h:'#C20019',w:1},
-  {k:'w-plum',  n:'Plum',      h:'#906196',w:1},
-  {k:'w-espresso',n:'Espresso',h:'#52312F',w:1}
+  /* Studio wheel / handle colors (from product sheet) */
+  {k:'w-midnight', n:'Midnight Blue',    h:'#19173F',w:1},
+  {k:'w-cherry',   n:'Cherry Red',       h:'#D2282A',w:1},
+  {k:'w-cloudpink',n:'Cloud Pink',       h:'#EC849E',w:1},
+  {k:'w-limelight',n:'Limelight Yellow', h:'#E7ECA8',w:1}
 ];
 /* recommended print colors per luggage color (shown in Top Picks frame) */
 const TOP_PICKS = {
@@ -8635,7 +8633,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.addonSticker){ S.stickers=t.dataset.addonSticker; ui.acc='stickers'; ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
   if(t.dataset.addonPanel){ S.panels=t.dataset.addonPanel; ui.acc='panels'; openInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
   if(t.dataset.addonCube){ S.cubes=t.dataset.addonCube; ui.acc='cubes'; openInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
-  if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-chartreuse':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; closeInteriorView(); } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
+  if(t.dataset.tog){ const k=t.dataset.tog; const on=!S[k]; S[k]=on?'w-midnight':null; if(on){ ui.forceView=k==='handles'?'handle':k==='wheels'?'front':ui.forceView; ui.scrollReveal=k; closeInteriorView(); } else if((k==='handles'&&ui.forceView==='handle')||(k==='wheels'&&ui.forceView==='front')) ui.forceView=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-sticker')){ S.stickers=S.stickers?null:STICKER_PACKS[0].k; renderSheet(); return textChanged(); }
   if(t.hasAttribute('data-clear-icon')){ D.icon=null; renderSheet(); renderStage(); return textChanged(); }
   if(t.hasAttribute('data-clear-logo')){ D.logo=null; D.logoName=''; D.k=1; renderSheet(); return textChanged(); }
