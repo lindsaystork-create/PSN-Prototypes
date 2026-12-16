@@ -1438,7 +1438,8 @@ body.proto-g .ao-tray .ao-rm{
   font:inherit;font-size:14px;font-weight:500;text-decoration:underline;color:#111;
 }
 body.proto-g .ao-tray .acc-body{padding:0 0 14px}
-body.proto-g .ao-tray .ao-details{
+body.proto-g .ao-tray .ao-details,
+body.proto-g .addon-sec .ao-details{
   display:inline-block;margin:12px 0 0;padding:0;border:0;background:none;
   font:inherit;font-size:14px;font-weight:500;color:var(--ink);
   text-decoration:underline;text-underline-offset:2px;cursor:pointer;
@@ -7836,18 +7837,22 @@ function addonSecHTML(){
       ${item('panels','Packaway Panels',packName(PANEL_PACKS,S.panels),car(panelCards,'addon-opts addon-panels'))}
     </div>`;
   }
+  const details=(key)=>`<button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>`;
   return `
     <div class="addon-sec${stickerOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${stickerOn}" aria-label="Stickers" data-tog-x="stickers"><div class="nm">Stickers ${addonPriceHTML('stickers',stickerOn)}</div><span class="switch" aria-hidden="true"></span></div>
       ${stickerOn?`<div class="addon-opts">${stickerCards}</div>`:''}
+      ${details('stickers')}
     </div>
     <div class="addon-sec${panelsOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"><div class="nm">Packaway panels ${addonPriceHTML('panels',panelsOn)}</div><span class="switch" aria-hidden="true"></span></div>
       ${panelsOn?`<div class="addon-opts">${panelCards}</div>`:''}
+      ${details('panels')}
     </div>
     <div class="addon-sec${cubesOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression packing cubes" data-tog-x="cubes"><div class="nm">Compression packing cubes ${addonPriceHTML('cubes',cubesOn)}</div><span class="switch" aria-hidden="true"></span></div>
       ${cubesOn?`${addonSaleBannerHTML('cubes')}<div class="addon-cubes">${cubeDots}</div>`:''}
+      ${details('cubes')}
     </div>`;
 }
 function scrollSheetReveal(key){
