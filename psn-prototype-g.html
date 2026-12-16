@@ -1802,7 +1802,27 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
   body.proto-g .vbox .v3d canvas{
     display:block!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;
   }
-  body.proto-g #mV3dIn{display:block!important;opacity:0;pointer-events:none}
+  /* Interior model lives in the modal stage on mobile (not over PDP gallery) */
+  body.proto-g #mV3dIn{
+    display:block!important;opacity:0!important;pointer-events:none!important;z-index:2!important;
+    transform:perspective(1200px) rotateY(48deg) scale(.92)!important;
+  }
+  body.proto-g .vbox .inov{
+    display:block!important;opacity:0;pointer-events:none;z-index:3!important;
+  }
+  body.proto-g .vbox.interior-open #mV3d{
+    opacity:0!important;pointer-events:none!important;
+    transform:perspective(1200px) rotateY(-48deg) scale(.9)!important;
+  }
+  body.proto-g .vbox.interior-open #mV3dIn{
+    opacity:1!important;visibility:visible!important;
+    transform:perspective(1200px) rotateY(0deg) scale(1)!important;
+    left:0!important;right:0!important;top:0!important;bottom:0!important;
+    width:auto!important;height:auto!important;
+  }
+  body.proto-g .vbox.interior-open .inov{
+    opacity:1!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+  }
   body.proto-g .vbox{
     display:block!important;position:absolute!important;
     left:0!important;right:var(--vr,0px)!important;top:var(--vt,8px)!important;bottom:var(--vb,130px)!important;
@@ -6933,10 +6953,16 @@ function syncInteriorStage(open){
       el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
     }
   };
-  // Position while still hidden, then reveal — avoids bottom-right slide
-  if(document.body.classList.contains('proto-g')){
+  // Desktop flyout: pin interior over PDP gallery. Mobile modal: keep in .vbox like C.
+  if(document.body.classList.contains('proto-g') && useBuyFlyout()){
     if(INTERIOR_USE_PHOTO) placeOverGallery(photo, 1);
     else { placeOverGallery(host, 1); placeOverGallery(inov, 1); }
+  } else if(document.body.classList.contains('proto-g')){
+    [host, inov, photo].forEach(el=>{
+      if(!el) return;
+      el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
+      el.style.position='';
+    });
   }
   if(vbox) vbox.classList.toggle('interior-open', !!open);
   document.body.classList.toggle('perso-interior', !!(open && useBuyFlyout()));
