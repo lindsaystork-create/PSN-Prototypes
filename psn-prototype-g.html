@@ -1963,7 +1963,7 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
 <main class="pdp">
   <section class="info-top">
     <p class="crumbs">All products / &nbsp;Luggage / &nbsp;Carry-On Luggage</p>
-    <h1>The Bigger Carry-On<span class="in" id="pdpInColor"></span></h1>
+    <h1>The Studio Bigger Carry-On<span class="in" id="pdpInColor"></span></h1>
     <p class="rating"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <u>4.5</u> (14K)</p>
     <p class="price" id="pdpPrice"></p>
     <p class="pay"><span class="zi">Zero interest</span> 4 payments, or from $19.95/mo with Shop Pay</p>
@@ -2104,7 +2104,7 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
         <button class="hb hb-x1" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <button class="hb hb-back" data-act="back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span class="hb-back-label">Close</span></button>
       </div>
-      <div class="mx-title"><span class="mx-name">The Bigger Carry-On<b id="mxPrice"></b></span><button class="inspire mx-inspire" type="button" data-act="inspire">Inspiration</button><button class="mx-total" id="mxTotal" data-act="review"></button></div>
+      <div class="mx-title"><span class="mx-name">The Studio Bigger Carry-On<b id="mxPrice"></b></span><button class="inspire mx-inspire" type="button" data-act="inspire">Inspiration</button><button class="mx-total" id="mxTotal" data-act="review"></button></div>
       <button class="hb hb-x2" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </header>
 
@@ -8047,7 +8047,7 @@ function renderReview(){
   const bg=suitHex();
   const line=(thumbHTML,t,sub,acts,price,extra)=>`<div class="rv-line"><div class="thumb">${thumbHTML}</div><div class="meta"><strong style="font-weight:500">${t}</strong>${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>${price}${extra||''}</div>`;
   let h=`<div class="rv-h"><span>Added personalizations</span><button class="xbtn" data-act="rv-close" aria-label="Close">&times;</button></div>`;
-  h+=line(suitIcon(bg,44),'The Bigger Carry-On',`<span>${suitName()}</span>`,'',`<b>${money(BASE_PRICE)}</b>`);
+  h+=line(suitIcon(bg,44),'The Studio Bigger Carry-On',`<span>${suitName()}</span>`,'',`<b>${money(BASE_PRICE)}</b>`);
   S.placements.forEach(p=>{
     if(p._addon) return;
     const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open" data-print-type="${printTypeOf(p)}">See how it's printed</button>`;
