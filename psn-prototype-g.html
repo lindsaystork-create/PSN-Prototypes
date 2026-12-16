@@ -6374,6 +6374,21 @@ const POS = {
   sv: {n:'Side vertical',s:'Side vertical',p:50}
 };
 const POS_ORDER = ['tag','ct','bl','bc','sv'];
+const ICON_ONLY_POS = 'ct';
+const ICON_POS_PRICE = 75;
+const ICON_POS_LABEL = 'Icon center front';
+function isIconPl(pl){ return !!(pl && pl.type==='icon'); }
+function posPrice(pl){ if(!pl||!pl.pos) return 0; return isIconPl(pl)?ICON_POS_PRICE:POS[pl.pos].p; }
+function posName(pl){ if(!pl||!pl.pos) return ''; return isIconPl(pl)?ICON_POS_LABEL:(POS[pl.pos].n||''); }
+function posShort(pl){ if(!pl||!pl.pos) return ''; return isIconPl(pl)?ICON_POS_LABEL:(POS[pl.pos].s||POS[pl.pos].n||''); }
+function enforceIconPlacement(){
+  if(!D || D.type!=='icon') return;
+  const taken=takenPositions();
+  if(D.pos!==ICON_ONLY_POS){
+    if(!taken.includes(ICON_ONLY_POS)) D.pos=ICON_ONLY_POS;
+    else D.pos=null;
+  }
+}
 const STYLES = [
   {k:'dot',  n:'Dot matrix'},
   {k:'sans', n:'Sans'},
@@ -6507,8 +6522,8 @@ function extrasTotal(){
 function total(){
   let t=BASE_PRICE;
   const editing = ui.open && ui.step==='edit';
-  S.placements.forEach(p=>{ if(p._addon) return; if(!(editing && p.id===ui.editId)) t+=POS[p.pos].p; });
-  if(editing && D && D.pos && hasContent(D)) t+=POS[D.pos].p;
+  S.placements.forEach(p=>{ if(p._addon) return; if(!(editing && p.id===ui.editId)) t+=posPrice(p); });
+  if(editing && D && D.pos && hasContent(D)) t+=posPrice(D);
   return t+extrasTotal();
 }
 function sanitize(v,max){ return v.toUpperCase().replace(ALLOWED,'').slice(0, max==null?MAX_CHARS:max); }
@@ -6610,18 +6625,24 @@ function ensureDraftPlacement(){
 function placeTilesHTML(){
   if(!D) return '';
   const taken=takenPositions(), blocked=blockedPositions();
-  const tiles=POS_ORDER.map(k=>{
+  const order=D.type==='icon'?[ICON_ONLY_POS]:POS_ORDER;
+  if(D.type==='icon') enforceIconPlacement();
+  const tiles=order.map(k=>{
     const dis=taken.includes(k)||blocked.includes(k);
     const lbl=taken.includes(k)?'Added':'Unavailable';
     const draftType=D.type==='logo'?'text':D.type;
     const existing=S.placements.find(p=>p.pos===k && p.id!==ui.editId);
     const tileDraft=(!dis && D)?{...D,pos:k,type:draftType,text:D.text||'AWY',icon:D.icon||'smiley'}:null;
+    const meta={pos:k,type:draftType};
+    const label=posShort(meta);
+    const price=posPrice(meta);
     const img = k==='tag'
       ? tagThumb()
       : suitSVG({placements:existing?[existing]:[], draft:tileDraft, ghost:false, view:viewFor(k), label:''});
-    return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+(POS[k].s||POS[k].n)+'<b>'+(dis?lbl:money(POS[k].p))+'</b></span></button>';
+    return '<button class="tile" aria-pressed="'+(D.pos===k)+'" '+(dis?'aria-disabled="true" tabindex="-1" ':'')+'data-pos="'+k+'"><span class="img">'+img+'</span><span>'+label+'<b>'+(dis?lbl:money(price))+'</b></span></button>';
   }).join('');
-  return '<div class="eyebrow">Placement:<span>'+((POS[D.pos]&&(POS[D.pos].s||POS[D.pos].n))||'Select one')+'</span></div>'+car(tiles,'place');
+  const curLabel=D.pos?posShort(D):'Select one';
+  return '<div class="eyebrow">Placement:<span>'+curLabel+'</span></div>'+car(tiles,'place');
 }
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -7109,7 +7130,7 @@ function renderPDP(){
   if(S.handles) lines.push(line(`<span class="dotbtn" style="background:${ink(S.handles).h};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Custom Handles','Color: '+ink(S.handles).n,money(HANDLES_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="handles">Remove</button>`,'handle'));
   S.placements.forEach(p=>{
     if(p._addon) return;
-    lines.push(line(thumb(p),'Customization: '+POS[p.pos].n,subOf(p),money(POS[p.pos].p),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos),printTypeOf(p)));
+    lines.push(line(thumb(p),'Customization: '+posName(p),subOf(p),money(posPrice(p)),`<button class="link" data-edit="${p.id}">Edit</button><button class="link" data-remove="${p.id}">Remove</button>`,viewFor(p.pos),printTypeOf(p)));
   });
   if(S.stickers) lines.push(line(stickerViz(S.stickers).replace('<svg ','<svg width="100%" height="100%" '),'Stickers',(STICKER_PACKS.find(p=>p.k===S.stickers)||{}).n||'',money(STICKERS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="stickers">Remove</button>`,'front'));
   if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
@@ -7420,8 +7441,10 @@ function renderPins(){
     const b=document.querySelector('.pin[data-pin="'+k+'"]'), ex=S.placements.find(p=>p.pos===k);
     b.classList.toggle('done',!!ex);
     b.querySelector('i').textContent=ex?'✓':'+';
-    b.querySelector('span').textContent=ex?POS[k].s+' · '+money(POS[k].p)+' · Edit':POS[k].s+' · '+money(POS[k].p);
-    b.setAttribute('aria-label', ex?'Edit '+POS[k].n+', '+money(POS[k].p):'Personalize '+POS[k].n+', '+money(POS[k].p));
+    const meta=ex||{pos:k,type:'text'};
+    const short=posShort(meta), name=posName(meta), price=posPrice(meta);
+    b.querySelector('span').textContent=ex?short+' · '+money(price)+' · Edit':POS[k].s+' · '+money(POS[k].p);
+    b.setAttribute('aria-label', ex?'Edit '+name+', '+money(price):'Personalize '+POS[k].n+', '+money(POS[k].p));
   });
   updatePins();
 }
@@ -7817,10 +7840,10 @@ function renderReview(){
     const printLink=`<button type="button" class="perso-print rv-print" data-act="print-open" data-print-type="${printTypeOf(p)}">See how it's printed</button>`;
     h+=line(
       thumb(p).replace('width="56" height="56"','width="44" height="44"'),
-      'Customization: '+POS[p.pos].n,
+      'Customization: '+posName(p),
       `<span>${subOf(p)}</span>`,
       `<button data-edit="${p.id}">Edit</button><button data-remove="${p.id}">remove</button>`,
-      `<b>${money(POS[p.pos].p)}</b>`,
+      `<b>${money(posPrice(p))}</b>`,
       printLink
     );
   });
@@ -8375,7 +8398,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.ticRm){ return removeTrayIcon(t.dataset.ticRm); }
   if(t.dataset.tic){ return toggleTrayIcon(t.dataset.tic); }
   if(t.dataset.pop){ ui.pop = ui.pop===t.dataset.pop?null:t.dataset.pop; ui.scrollReveal=ui.pop?'pop':null; return renderSheet(); }
-  if(t.dataset.type){ if(t.dataset.type==='logo') return; D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; ui.college=false; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } ensureDraftPlacement(); renderSheet(); renderStage(); return syncTotals(); }
+  if(t.dataset.type){ if(t.dataset.type==='logo') return; D.type=t.dataset.type; ui.pop=null; ui.tray=false; ui.err=''; ui.college=false; if(D.type==='icon'){ /* keep existing icon or none — no auto-select */ } if(D.type==='text'){ /* keep text */ } ensureDraftPlacement(); if(D.type==='icon') enforceIconPlacement(); renderSheet(); renderStage(); return syncTotals(); }
   if(t.dataset.pos){
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null;
@@ -8670,7 +8693,7 @@ function renderCart(){
         h+=`<div class="cp-item"><div class="cp-th">${th}</div><div class="cp-bd"><div class="cp-row"><strong>${it.t}</strong><b>${money(it.p)}</b></div><span class="cp-mu">${it.s}</span><button class="cp-rm" data-cart-rm="${i}">Remove</button></div></div>`;
       } else {
         const su=SUITS.find(x=>x.k===it.suit);
-        let subs=''; it.placements.forEach(p=>{ subs+=sub_('Customization: '+POS[p.pos].n,subOf(p),POS[p.pos].p); });
+        let subs=''; it.placements.forEach(p=>{ subs+=sub_('Customization: '+posName(p),subOf(p),posPrice(p)); });
         if(it.wheels) subs+=sub_('Custom wheels',ink(it.wheels).n,WHEELS_PRICE);
         if(it.handles) subs+=sub_('Custom handles',ink(it.handles).n,HANDLES_PRICE);
         if(it.stickers) subs+=sub_('Stickers',(STICKER_PACKS.find(p=>p.k===it.stickers)||{}).n||'',STICKERS_PRICE);
