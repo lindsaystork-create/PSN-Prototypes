@@ -6543,10 +6543,10 @@ const TOP_PICKS = {
   cherry:     ['lavender','white','cyan'],
   cherryg:    ['lavender','white','cyan']
 };
-/* placements: tag, top center, lower front (Figma) plus back center and side vertical */
+/* placements: tag, front center, lower front (Figma) plus back top and side vertical */
 const POS = {
   tag:{n:'Luggage tag', s:'Tag',          p:35},
-  ct: {n:'Top center',s:'Top center', p:60},
+  ct: {n:'Front center',s:'Front center', p:60},
   bl: {n:'Lower front', s:'Lower front',  p:45},
   bc: {n:'Back top',    s:'Back top',     p:50},
   sv: {n:'Side vertical',s:'Side vertical',p:50}
@@ -6830,7 +6830,7 @@ function glyph(ch,x,y,p,c){
 
 function textLayout(txt,style,pos){
   const chars=[...txt], luggageTag=pos==='tag', sideRow=pos==='sv', backCenter=pos==='bc', frontCenter=pos==='ct', dot=style==='doto'||style==='dot';
-  /* Top center = large vertical mid-front; Back top = small horizontal under back handle */
+  /* Front center = large vertical mid-front; Back top = small horizontal under back handle */
   const T = pos==='sv'?{p:5,fs:38}:frontCenter?{p:6,fs:50}:backCenter?{p:2.35,fs:17}:{p:4,fs:30};
   const items=[]; let W=0,H=0;
   if(luggageTag && dot){
