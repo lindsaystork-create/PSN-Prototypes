@@ -2000,12 +2000,19 @@ body.proto-g .mx.sheet-closed .dock{opacity:1;pointer-events:auto}
     display:flex!important;flex-direction:column!important;
     position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
     width:auto!important;max-width:none!important;
-    max-height:calc(100% - 200px)!important;
+    /* Height is driven by fitSheetToRail() so mid-stop can sit under Add-ons */
+    max-height:none!important;
     border-radius:0!important;
     background:transparent!important;
     box-shadow:none!important;
     overflow:visible!important;
     z-index:5!important;
+  }
+  body.proto-g .mx.tray-full .dock .sheet{
+    z-index:8!important; /* above rail icons while covering them */
+  }
+  body.proto-g .mx.tray-full .dock .sh-tray{
+    border-radius:18px 18px 0 0!important;
   }
   body.proto-g .dock .sh-tray{
     display:flex!important;flex-direction:column!important;
@@ -8460,36 +8467,33 @@ function closePrintModal(){
 }
 function openInspire(){ ui.inspKind='inspire'; ui.insp=true; syncInspirePanel(); render(); }
 function openLogoExamples(){ ui.inspKind='logos'; ui.insp=true; syncInspirePanel(); render(); }
+function sheetRailTopEdge(stage, rail, mode){
+  const sr=stage.getBoundingClientRect();
+  /* Full: cover preview + rail icons up near the top of the stage */
+  if(mode==='full') return sr.top + 6;
+  /* Mid stop: sit just below the Add-ons button in the right rail */
+  const addons=rail && (rail.querySelector('.ri[data-sec="addons"]')||rail.querySelector('[data-sec="addons"]'));
+  if(addons) return addons.getBoundingClientRect().bottom + 12;
+  if(rail) return rail.getBoundingClientRect().bottom + 12;
+  return sr.top + 56;
+}
 function fitSheetToRail(){
   const sheet=$('#sheet'); if(!sheet) return;
   if(!matchMedia('(max-width:820px)').matches || ui.step!=='edit'){ sheet.style.maxHeight=''; sheet.style.height=''; return; }
   const rail=$('#rail'), stage=$('#mxStage');
   if(!stage) return;
-  const gap=10;
-  const topEdge = rail ? rail.getBoundingClientRect().bottom : stage.getBoundingClientRect().top + 56;
+  const mode=ui.trayMode||'default';
   const sr=stage.getBoundingClientRect();
-  let max=Math.max(220, Math.floor(sr.bottom - topEdge - gap));
-  if(ui.trayMode==='full') max=Math.max(max, Math.floor(sr.height - 10));
-  else if(ui.trayMode==='compact') max=Math.max(200, Math.min(max-110, Math.round(sr.height*0.36)));
+  const topEdge=sheetRailTopEdge(stage, rail, mode);
+  let max=Math.max(220, Math.floor(sr.bottom - topEdge));
+  if(mode==='compact') max=Math.max(200, Math.min(max, Math.round(sr.height*0.36)));
   sheet.style.maxHeight=max+'px';
-  // Full mode must actually grow the sheet; max-height alone won't stretch content-sized trays
-  if(ui.trayMode==='full') sheet.style.height=max+'px';
+  /* Full mode must stretch to the stop; default/compact size to content up to max */
+  if(mode==='full') sheet.style.height=max+'px';
   else sheet.style.height='';
 }
 function setTrayMode(m){
-  if(m==='full' && matchMedia('(max-width:820px)').matches){
-    const sheet=$('#sheet'), tray=$('#shTray'), stage=$('#mxStage'), rail=$('#rail'), body=$('#shBody');
-    if(sheet && stage){
-      const sr=stage.getBoundingClientRect();
-      const topEdge = rail ? rail.getBoundingClientRect().bottom : sr.top + 56;
-      const railSafe = Math.max(220, Math.floor(sr.bottom - topEdge - 10));
-      const contentH = tray ? tray.offsetHeight : sheet.offsetHeight;
-      const scrolling = !!(body && body.scrollHeight > body.clientHeight + 2);
-      // If the tray already fits under the rail and isn't scrolling, it can't usefully
-      // extend to full height — keep default so rail icons stay visible.
-      if(!scrolling && contentH <= railSafe + 8) m='default';
-    }
-  }
+  /* Always allow full — mid stop stays under Add-ons; full covers preview + rail */
   ui.trayMode=m;
   const mx=$('#mx'); if(mx){ mx.classList.toggle('tray-compact',m==='compact'&&ui.sheetOpen); mx.classList.toggle('tray-full',m==='full'&&ui.sheetOpen); }
   fitSheetToRail();
