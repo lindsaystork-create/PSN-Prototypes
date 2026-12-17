@@ -7318,7 +7318,13 @@ function thumb(p){
   const bg=suitHex(), n=norm(p); const c=n.type==='logo'?'#fff':ink(n.color).h;
   let inner='';
   if(n.type==='text'){
-    const L=textLayout(n.text,n.style,'tag'), k=Math.min(1.25,40/L.w,28/L.h); inner=`<g transform="translate(${(28-L.w*k/2).toFixed(1)},${(28-L.h*k/2).toFixed(1)}) scale(${k.toFixed(3)})">${layoutSVG(L,0,0,c,n.style)}</g>`;
+    /* Match suitcase preview orientation (back top = horizontal, side = rotated row, etc.) */
+    const L=textLayout(n.text,n.style,n.pos||'tag'), k=Math.min(1.25,40/Math.max(L.w,L.h),28/Math.min(L.w,L.h)||1.25);
+    if(n.pos==='sv'){
+      inner=`<g transform="translate(28,28) rotate(-90) scale(${k.toFixed(3)}) translate(${(-L.w/2).toFixed(1)},${(-L.h/2).toFixed(1)})">${layoutSVG(L,0,0,c,n.style)}</g>`;
+    } else {
+      inner=`<g transform="translate(${(28-L.w*k/2).toFixed(1)},${(28-L.h*k/2).toFixed(1)}) scale(${k.toFixed(3)})">${layoutSVG(L,0,0,c,n.style)}</g>`;
+    }
   } else if(n.type==='icon') inner=`<g transform="translate(14,14) scale(1.17)">${iconSVG(n.icon,c)}</g>`;
   else inner=`<image href="${n.logo}" x="8" y="8" width="40" height="40" preserveAspectRatio="xMidYMid meet"/>`;
   return `<svg viewBox="0 0 56 56" width="56" height="56"><rect width="56" height="56" rx="4" fill="${bg}"/>${inner}</svg>`;
