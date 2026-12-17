@@ -7932,7 +7932,6 @@ function sheetHTML(){
       if(S.handles) h+=`<div class="sh-reveal" data-reveal="handles" style="margin-top:10px">${dots(partInks(),S.handles,'handle')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.monogram}" aria-label="Tag color" data-tog-x="monogram"><div class="nm">Tag color${S.monogram&&S.tagColor?`:<span>${ink(S.tagColor).n}</span>`:''} <span class="price-tag ${S.monogram?'on':''}">+${money(MONOGRAM_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.monogram) h+=`<div class="sh-reveal" style="margin-top:10px">${dots(partInks(),S.tagColor,'tagc')}<p class="assembly">${TAG_NOTE()}</p></div>`;
-      else h+=`<p class="assembly" style="margin-top:8px">${TAG_NOTE()}</p>`;
     }
   }
   if(sec==='addons'){
