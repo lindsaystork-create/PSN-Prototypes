@@ -815,6 +815,19 @@ body.print-open .printpg{display:flex}
 .dock .sh-sec .acc-body .eyebrow{margin:0 0 8px}
 .mx .acc-body .row-scroll.colors{padding-top:4px;margin-top:0}
 .acc-rm{display:block;margin-top:2px;font-size:13px;font-weight:500;text-decoration:underline;color:var(--ink)}
+.eyebrow-with-rm{
+  display:flex;align-items:baseline;flex-wrap:nowrap;gap:10px;
+  margin-bottom:10px;
+}
+.eyebrow-with-rm .icon-rm{
+  display:inline!important;
+  margin:0!important;
+  padding:0;border:0;background:none;cursor:pointer;font:inherit;
+  font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;
+  text-decoration:underline;text-underline-offset:2px;color:var(--ink);
+  flex:none;
+}
+
 
 /* Get Inspired sits in the same row as the view chips */
 .p1-row{display:flex;gap:6px;align-items:center;justify-content:center}
@@ -7880,7 +7893,7 @@ function sheetHTML(){
     } else if(D.type==='icon'){
       if(D.icon) D.icon=normalizeIcon(D.icon);
       const ic=ICONS.find(i=>i.k===D.icon);
-      h+=`<div class="eyebrow eyebrow-with-rm">Icon:<span>${ic?ic.n:'Select one'}</span>${D.icon?`<button type="button" class="link acc-rm" data-clear-icon>Remove</button>`:''}</div>${car(ICONS.map(i=>{
+      h+=`<div class="eyebrow eyebrow-with-rm">Icon:<span>${ic?ic.n:'Select one'}</span>${D.icon?`<button type="button" class="link icon-rm" data-clear-icon>Remove</button>`:''}</div>${car(ICONS.map(i=>{
         const on=D.icon===i.k;
         return `<button class="icon-tile" aria-pressed="${on}" aria-label="${i.n}" data-icon="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk" aria-hidden="true"></i>':''}</button>`;
       }).join(''))}
