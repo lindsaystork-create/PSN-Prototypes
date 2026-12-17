@@ -8030,7 +8030,13 @@ function addonSecHTML(){
     </div>`;
   }
   const details=(key)=>`<button type="button" class="ao-details" data-act="addon-details" data-addon-details="${key}">View details</button>`;
+  /* Mobile: Compression packing cubes first */
   return `
+    <div class="addon-sec${cubesOn?' open':''}">
+      <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression packing cubes" data-tog-x="cubes"><div class="nm">Compression packing cubes ${addonPriceHTML('cubes',cubesOn)}</div><span class="switch" aria-hidden="true"></span></div>
+      ${cubesOn?`${addonSaleBannerHTML('cubes')}<div class="addon-cubes">${cubeDots}</div>`:''}
+      ${details('cubes')}
+    </div>
     <div class="addon-sec${stickerOn?' open':''}">
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${stickerOn}" aria-label="Stickers" data-tog-x="stickers"><div class="nm">Stickers ${addonPriceHTML('stickers',stickerOn)}</div><span class="switch" aria-hidden="true"></span></div>
       ${stickerOn?`<div class="addon-opts">${stickerCards}</div>`:''}
@@ -8040,11 +8046,6 @@ function addonSecHTML(){
       <div class="addon-head" role="switch" tabindex="0" aria-checked="${panelsOn}" aria-label="Packaway panels" data-tog-x="panels"><div class="nm">Packaway panels ${addonPriceHTML('panels',panelsOn)}</div><span class="switch" aria-hidden="true"></span></div>
       ${panelsOn?`<div class="addon-opts">${panelCards}</div>`:''}
       ${details('panels')}
-    </div>
-    <div class="addon-sec${cubesOn?' open':''}">
-      <div class="addon-head" role="switch" tabindex="0" aria-checked="${cubesOn}" aria-label="Compression packing cubes" data-tog-x="cubes"><div class="nm">Compression packing cubes ${addonPriceHTML('cubes',cubesOn)}</div><span class="switch" aria-hidden="true"></span></div>
-      ${cubesOn?`${addonSaleBannerHTML('cubes')}<div class="addon-cubes">${cubeDots}</div>`:''}
-      ${details('cubes')}
     </div>`;
 }
 function scrollSheetReveal(key){
