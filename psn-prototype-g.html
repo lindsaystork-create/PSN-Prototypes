@@ -296,8 +296,9 @@ body.print-open .printpg{display:flex}
 .bigdot{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin:5px 3px 5px 6px}
 .bigdot[aria-checked="true"]{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--ink)}
 .car{position:relative}
-.car-btn{display:none;position:absolute;top:calc(50% - 17px);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);border:1px solid var(--line);color:var(--ink-2);place-items:center;font-size:18px;line-height:1;z-index:2;padding-bottom:2px;transition:background .15s,color .15s}
-.car-btn:hover{background:#fff;color:var(--ink)}
+.car-btn{display:none;position:absolute;top:calc(50% - 18px);width:36px;height:36px;border-radius:0;background:#fff;border:1px solid #e6e6e6;color:#111;place-items:center;font-size:0;line-height:1;z-index:2;padding:0;transition:background .15s,color .15s,border-color .15s}
+.car-btn:hover{background:#fff;color:#111;border-color:#ccc}
+.car-btn svg{width:18px;height:18px;display:block}
 .car-btn.prev{left:-14px;z-index:3}.car-btn.next{right:-22px}
 @media (min-width:821px){.car-btn{display:grid}}
 .car-btn[hidden]{display:none!important}
@@ -722,7 +723,7 @@ body.print-open .printpg{display:flex}
 /* carousel arrows (desktop only; the base .car-btn rules hide them on mobile) */
 .mx .car-btn.prev{left:-16px}
 .mx .car-btn.next{right:-16px}
-.mx .car-btn{box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.mx .car-btn{box-shadow:none}
 
 /* dock: icon rail + options tray */
 .dock{display:contents}
@@ -1428,8 +1429,8 @@ body.proto-g .ao-tray .ao-sale{
   font-size:14px;font-weight:400;color:#111;line-height:1.4;box-sizing:border-box;
 }
 body.proto-g .ao-tray .ao-sale b{font-weight:500}
-body.proto-g .addon-details-sheet .adm-title-row{align-items:baseline;gap:10px}
-body.proto-g .addon-details-sheet .adm-title-row .price-was{font-size:16px}
+body.proto-g .addon-details-sheet .adm-title-row{align-items:baseline;gap:8px 12px}
+body.proto-g .addon-details-sheet .adm-title-row .price-was{font-size:15px}
 body.proto-g .ao-tray .ao-head-l .sel{
   font-size:13px;font-weight:400;color:var(--ink-2);
 }
@@ -1536,21 +1537,22 @@ body.proto-g .adm-slide.current{cursor:default;z-index:1;opacity:1}
 body.proto-g .adm-slide:hover{opacity:1}
 body.proto-g .adm-nav{
   position:absolute;top:50%;transform:translateY(-50%);
-  width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
-  background:rgba(255,255,255,.94);color:#111;box-shadow:0 2px 10px rgba(0,0,0,.12);
+  width:36px;height:36px;border:1px solid #e6e6e6;border-radius:0;cursor:pointer;
+  background:#fff;color:#111;box-shadow:none;
   display:grid;place-items:center;padding:0;z-index:3;
 }
-body.proto-g .adm-nav svg{width:16px;height:16px}
+body.proto-g .adm-nav svg{width:18px;height:18px}
 body.proto-g .adm-nav.prev{left:10px}
 body.proto-g .adm-nav.next{right:10px}
 body.proto-g .adm-main{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
 body.proto-g .adm-title-row{
-  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:8px 12px;
 }
 body.proto-g .adm-title-row h3{
-  margin:0;font-size:20px;font-weight:500;color:#111;letter-spacing:-.01em;line-height:1.2;
+  margin:0;font-size:20px;font-weight:500;color:#111;letter-spacing:-.01em;line-height:1.2;flex:1 1 100%;
 }
-body.proto-g .adm-price{font-size:18px;font-weight:500;color:#111;flex:none}
+body.proto-g .adm-prices{display:inline-flex;align-items:baseline;gap:8px;flex:none}
+body.proto-g .adm-price{font-size:22px;font-weight:500;color:#111;flex:none}
 body.proto-g .adm-buy-row{
   display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
 }
@@ -6677,7 +6679,7 @@ function addonSaleBannerHTML(key){
 function addonPriceDisplay(key){
   const p=addonPrice(key), sale=ADDON_SALE[key];
   if(sale && sale.compareAt!=null && sale.compareAt>p){
-    return '<span class="adm-price">'+money(p)+'</span><span class="price-was">'+money(sale.compareAt)+'</span>';
+    return '<span class="adm-prices"><span class="adm-price">'+money(p)+'</span><span class="price-was">'+money(sale.compareAt)+'</span></span>';
   }
   return '<span class="adm-price">'+money(p)+'</span>';
 }
@@ -7757,7 +7759,7 @@ function printInkDots(cur){
   inner+=rest.map(i=>inkDot(i,cur)).join('');
   return car(inner,'colors ink-row');
 }
-const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="-1" aria-label="Scroll left" hidden>&#8249;</button><div class="row-scroll ${cls||''}">${inner}</div><button class="car-btn next" data-car="1" aria-label="Scroll right" hidden>&#8250;</button></div>`;
+const car=(inner,cls)=>`<div class="car"><button class="car-btn prev" data-car="-1" aria-label="Scroll left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg></button><div class="row-scroll ${cls||''}">${inner}</div><button class="car-btn next" data-car="1" aria-label="Scroll right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div>`;
 function updateCars(){ document.querySelectorAll('#shBody .car').forEach(c=>{ const r=c.querySelector('.row-scroll'); const max=r.scrollWidth-r.clientWidth; c.querySelector('.prev').hidden=r.scrollLeft<=2; c.querySelector('.next').hidden=r.scrollLeft>=max-2; }); }
 const printInks=()=>INKS.filter(i=>!i.w&&!inkDisabled(i.k));
 const partInks=()=>INKS.filter(i=>i.w);
@@ -8228,8 +8230,8 @@ function addonDetailsHTML(){
   const descBody=`<p>${info.desc}</p>`;
   const sizeBody=(info.size||[]).map(line=>`<p>${line}</p>`).join('');
   const featBody=`<ul>${(info.features||[]).map(f=>`<li>${f}</li>`).join('')}</ul>`;
-  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
-  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>';
+  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
   const star='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.8 7.2 18.5l.9-5.4L4.2 9.3l5.4-.8L12 3.6z"/></svg>';
   return `<div class="adm">
     <div class="adm-hero">
