@@ -7120,7 +7120,28 @@ function closeInteriorView(){
   if(ui.forceView==='interior') ui.forceView=null;
   syncInteriorStage(false);
 }
+function mountInteriorHosts(){
+  /* Desktop flyout keeps interior over the PDP gallery. Mobile modal needs it inside .vbox. */
+  const host=document.getElementById('mV3dIn');
+  const photo=document.getElementById('interiorPhoto');
+  const inov=document.getElementById('mOvl');
+  const vbox=document.getElementById('vbox');
+  const gal=document.querySelector('.gallery');
+  if(!vbox||!gal) return;
+  const mobile=document.body.classList.contains('proto-g') && !useBuyFlyout();
+  const dest=mobile ? vbox : gal;
+  [host, photo, inov].forEach(el=>{
+    if(!el) return;
+    if(el.parentElement!==dest) dest.appendChild(el);
+    if(mobile){
+      el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.transform='';
+      el.style.position='';
+    }
+  });
+  if(viewers.mi){ try{ viewers.mi.resize(); }catch(e){} }
+}
 function syncInteriorStage(open){
+  mountInteriorHosts();
   const vbox=document.getElementById('vbox');
   const host=document.getElementById('mV3dIn');
   const photo=document.getElementById('interiorPhoto');
@@ -8942,7 +8963,7 @@ if(pinsEl){
 $('#shBody').addEventListener('scroll',updateCars,true);
 window.addEventListener('resize',updateCars);
 new ResizeObserver(()=>{ updatePins(); fitSheetToRail(); }).observe($('#sheet'));
-window.addEventListener('resize', fitSheetToRail);
+window.addEventListener('resize', ()=>{ try{ mountInteriorHosts(); if(showingInterior()) syncInteriorStage(true); }catch(e){} fitSheetToRail(); });
 /* mobile sheet drag-to-collapse — easier swipe-down dismiss */
 (function(){
   const grab=$('#shGrab'); if(!grab) return;
