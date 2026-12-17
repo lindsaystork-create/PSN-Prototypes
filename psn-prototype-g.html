@@ -669,7 +669,8 @@ body.print-open .printpg{display:flex}
 .mx .ink-picks .bigdot[aria-checked="true"]{
   box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink);
 }
-.tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 0;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tog-row:first-of-type{border-top:0;padding-top:4px}
 .tog-row .nm{font-size:16px;font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
 .tog-row .nm>span:not(.price-tag){font-weight:400;color:var(--ink-2)}
 .tog-row .price-tag{flex:none}
@@ -1372,8 +1373,8 @@ body.proto-g .cc-banner{margin:0 0 4px}
 /* proto-g-addons-tray — accordion; titles/price tags match Custom parts */
 /* proto-g-mobile-colors-c — match C color toggles on mobile */
 @media (max-width:820px){
-  body.proto-g .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none}
-  body.proto-g .tog-row:first-of-type{border-top:0}
+  body.proto-g .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 0;border-top:1px solid #d5d2cf;cursor:pointer;user-select:none}
+  body.proto-g .tog-row:first-of-type{border-top:0;padding-top:4px}
   body.proto-g .tog-row .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   body.proto-g .tog-row .nm>span:not(.price-tag){font-weight:400;color:var(--ink-2)}
   body.proto-g .sh-reveal .assembly{margin-top:10px}
