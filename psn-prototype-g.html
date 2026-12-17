@@ -7203,7 +7203,7 @@ function markSpec(pl,ghost){ pl=norm(pl);
   const pad=2; const W=w+pad*2,H=h+pad*2;
   const key=[pl.pos,pl.type,pl.text,pl.style,pl.color,pl.icon,pl.logo?hs(pl.logo):'',ghost,pl.k,pl.faint?'1':''].join('|');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W} ${H}" width="__PW__" height="__PH__">${body}</svg>`;
-  const scale=backCenter?U*.55:frontCenter?U*.72:U*.72;
+  const scale=backCenter?U*.55:pl.pos==='sv'?U*.60:frontCenter?U*.72:U*.72;
   return {key,pos:pl.pos,W,H,svg,w:W*scale,h:H*scale,opacity:ghost?.55:1};
 }
 function rasterMark(sp){
