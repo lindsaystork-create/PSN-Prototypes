@@ -2002,8 +2002,9 @@ body.proto-g .printpg{z-index:200}
     display:flex!important;flex-direction:column!important;
     position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
     width:auto!important;max-width:none!important;
-    /* Height is driven by fitSheetToRail() so mid-stop can sit under Add-ons */
-    max-height:none!important;
+    /* Default cap: stay below the right-rail icons unless the user expands */
+    height:auto!important;
+    max-height:var(--sh-max, calc(100% - 300px))!important;
     border-radius:0!important;
     background:transparent!important;
     box-shadow:none!important;
@@ -2012,9 +2013,13 @@ body.proto-g .printpg{z-index:200}
   }
   body.proto-g .mx.tray-full .dock .sheet{
     z-index:8!important; /* above rail icons + preview while covering them */
+    height:var(--sh-max)!important;
+    max-height:var(--sh-max)!important;
   }
   body.proto-g .mx.tray-full .dock .sh-tray{
     border-radius:18px 18px 0 0!important;
+    height:100%!important;
+    max-height:100%!important;
   }
   /* Full tray overlays; keep bag sized to mid-stop so preview doesn't shrink */
   body.proto-g .mx[data-step="edit"].tray-full{
@@ -2033,14 +2038,20 @@ body.proto-g .printpg{z-index:200}
     background:#fff!important;
     border-radius:22px 22px 0 0!important;
     box-shadow:0 -6px 24px rgba(0,0,0,.08)!important;
-    overflow:hidden!important;max-height:none!important;
+    overflow:hidden!important;
+    min-height:0!important;
+    max-height:var(--sh-max, calc(100% - 300px))!important;
+    flex:1 1 auto!important;
   }
   body.proto-g .mx.sheet-closed .dock .sh-tray,
   body.proto-g .mx.sheet-closed .sh-tray{display:none!important}
   body.proto-g .mx.sheet-closed .sh-bar-dock{display:flex!important}
   body.proto-g .dock #shBody{
     overflow-y:auto!important;overflow-x:hidden!important;
-    padding-top:4px!important;max-height:none!important;
+    padding-top:4px!important;
+    min-height:0!important;
+    flex:1 1 auto!important;
+    max-height:none!important;
   }
   body.proto-g .sh-grab{
     display:flex!important;
@@ -8503,16 +8514,18 @@ function sheetRailTopEdge(stage, rail, mode){
   if(mode==='full') return sr.top + 6;
   /* Mid stop (default): sit just below the Add-ons button in the right rail */
   const addons=rail && (rail.querySelector('.ri[data-sec="addons"]')||rail.querySelector('[data-sec="addons"]'));
-  if(addons) return addons.getBoundingClientRect().bottom + 12;
-  if(rail) return rail.getBoundingClientRect().bottom + 12;
-  return sr.top + 56;
+  const ar=addons && addons.getBoundingClientRect();
+  if(ar && ar.height>8) return ar.bottom + 12;
+  const rr=rail && rail.getBoundingClientRect();
+  if(rr && rr.height>8) return rr.bottom + 12;
+  return sr.top + Math.max(220, Math.round(sr.height*0.42));
 }
 function fitSheetToRail(){
   const sheet=$('#sheet'); if(!sheet) return;
   const mx=$('#mx');
   if(!matchMedia('(max-width:820px)').matches || ui.step!=='edit'){
     sheet.style.maxHeight=''; sheet.style.height='';
-    if(mx){ mx.style.removeProperty('--sh'); mx.style.removeProperty('--sh-mid'); }
+    if(mx){ mx.style.removeProperty('--sh'); mx.style.removeProperty('--sh-mid'); mx.style.removeProperty('--sh-max'); }
     return;
   }
   const rail=$('#rail'), stage=$('#mxStage');
@@ -8525,22 +8538,21 @@ function fitSheetToRail(){
   const fullMax=Math.max(220, Math.floor(sr.bottom - fullTop));
   /* Always remember mid-stop so full overlay can keep the bag that size */
   if(mx) mx.style.setProperty('--sh-mid', midMax+'px');
-  if(mode==='compact'){
-    const max=Math.max(200, Math.min(midMax, Math.round(sr.height*0.36)));
-    sheet.style.maxHeight=max+'px';
-    sheet.style.height='';
-    if(mx) mx.style.setProperty('--sh', max+'px');
-  } else if(mode==='full'){
-    sheet.style.maxHeight=fullMax+'px';
-    sheet.style.height=fullMax+'px';
-    /* Don't grow --sh — preview stays at mid-stop; tray draws over it */
-    if(mx) mx.style.setProperty('--sh', midMax+'px');
-  } else {
-    /* Default: lock tray top just below Add-ons */
-    sheet.style.maxHeight=midMax+'px';
-    sheet.style.height=midMax+'px';
-    if(mx) mx.style.setProperty('--sh', midMax+'px');
-  }
+  let max=midMax;
+  if(mode==='compact') max=Math.max(200, Math.min(midMax, Math.round(sr.height*0.36)));
+  else if(mode==='full') max=fullMax;
+  if(mx) mx.style.setProperty('--sh-max', max+'px');
+  /* CSS owns max-height via --sh-max; height:auto lets short sections stay short */
+  sheet.style.maxHeight='';
+  if(mode==='full') sheet.style.height=max+'px';
+  else sheet.style.height='';
+  const applySh=()=>{
+    if(!mx) return;
+    if(mode==='full') mx.style.setProperty('--sh', midMax+'px');
+    else mx.style.setProperty('--sh', Math.round(sheet.getBoundingClientRect().height)+'px');
+  };
+  applySh();
+  requestAnimationFrame(applySh);
 }
 function setTrayMode(m){
   /* default = under Add-ons; full = overlays preview + icons without shrinking the bag */
@@ -9004,8 +9016,8 @@ window.addEventListener('resize', fitSheetToRail);
     const t=trayEl();
     const h=t?t.offsetHeight:280;
     const mode=ui.trayMode||'default';
-    /* Swipe up expands tray */
-    if(d.dy<-36 || (d.dy<-16&&vel<-0.4)){
+    /* Full height only from a deliberate grab pull — not a light nudge */
+    if(d.fromGrab && (d.dy<-72 || (d.dy<-44 && vel<-0.55))){
       clearY(); $('#mx').classList.remove('dragging-sheet');
       if(mode==='compact') setTrayMode('default'); else if(mode==='default') setTrayMode('full');
       return;
