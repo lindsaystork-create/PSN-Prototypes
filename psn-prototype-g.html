@@ -1753,6 +1753,42 @@ body.proto-g .mx[data-step="place"] .dock,
 body.proto-g .mx.has-review .rv{display:block}
 body.proto-g .rv-card{max-width:none;width:100%;margin:0}
 body.proto-g .printpg{z-index:200}
+/* Mobile: See how it's printed = bottom drawer (slide up) */
+@media (max-width:820px){
+  body.proto-g .printpg{
+    display:block!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    padding:0!important;
+    background:rgba(0,0,0,0);
+    visibility:hidden;
+    pointer-events:none;
+    transition:background .22s ease,visibility 0s linear .32s;
+  }
+  body.proto-g.print-open .printpg{
+    background:rgba(0,0,0,.4);
+    visibility:visible;
+    pointer-events:auto;
+    transition:background .22s ease,visibility 0s;
+  }
+  body.proto-g .print-sheet{
+    position:fixed!important;
+    left:0!important;right:0!important;top:auto!important;bottom:0!important;
+    width:auto!important;max-width:none!important;
+    max-height:min(92vh,860px)!important;
+    border-radius:22px 22px 0 0!important;
+    transform:translateY(102%)!important;
+    box-shadow:0 -6px 30px rgba(0,0,0,.14)!important;
+    transition:transform .32s cubic-bezier(.4,0,.2,1)!important;
+  }
+  body.proto-g.print-open .print-sheet{
+    transform:none!important;
+  }
+  @media (prefers-reduced-motion:reduce){
+    body.proto-g .printpg,
+    body.proto-g .print-sheet{transition:none!important}
+  }
+}
 
 /* Desktop-only: suppress mobile tray modes */
 body.proto-g .mx.tray-full .rail,
