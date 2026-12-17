@@ -6884,11 +6884,26 @@ const secOf = t=>({text:'text',icon:'icon',logo:'upload',mono:'text',school:'sch
 function canReview(){ return (ui.step==='edit'&&D&&D.pos&&hasContent(D)) || S.placements.length>0 || !!S.wheels || !!S.handles || !!S.stickers || !!S.panels || !!S.cubes || S.monogram; }
 
 const viewFor = pos => pos==='bc'?'back':pos==='sv'?'handle':'front';
+function userPlacements(){ return S.placements.filter(p=>!p._addon); }
 function takenPositions(){ return S.placements.filter(p=>p.id!==ui.editId).map(p=>p.pos); }
 function blockedPositions(){ return []; }
+/* Prototype G: one suitcase personalization (text/icon/upload) at a time */
+const MAX_PLACEMENTS=1;
+function canAddPlacement(){ return userPlacements().filter(p=>p.id!==ui.editId).length < MAX_PLACEMENTS; }
+function primaryPlacement(){ return userPlacements()[0]||null; }
 function nextAvailablePlacement(){
+  if(!canAddPlacement()) return null;
   const taken=new Set(takenPositions());
   return POS_ORDER.find(k=>!taken.has(k)) || null;
+}
+function enterExistingTextEdit(){
+  const ex=userPlacements().find(p=>['text','icon','logo','mono','school'].includes(p.type))||primaryPlacement();
+  if(!ex) return false;
+  D={...ex}; ui.editId=ex.id; ui.updating=true; ui.sec='text'; ui.sheetOpen=true; ui.pop=null; ui.tray=false; ui.err='';
+  if(ex.pos){ ui.forceView=null; ui.pview=viewFor(ex.pos); const vv=viewers.pdp||viewers.m; if(vv) vv.want=null; }
+  if(ui.step!=='edit') ui.step='edit';
+  render(); syncTotals();
+  return true;
 }
 /** For a new Text/Icon/Upload draft, keep a free placement selected by default. */
 function ensureDraftPlacement(){
@@ -7447,14 +7462,12 @@ function renderPDP(){
   if(S.panels) lines.push(line(panelViz(S.panels).replace('<svg ','<svg width="100%" height="100%" '),'Packaway Panels',(PANEL_PACKS.find(p=>p.k===S.panels)||{}).n||'',money(PANELS_PRICE),`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="panels">Remove</button>`,'front'));
   if(S.cubes){ const cc=CUBE_COLORS.find(c=>c.k===S.cubes); const sale=ADDON_SALE.cubes; const priceLbl=sale&&sale.compareAt>CUBES_PRICE?`<span>${money(CUBES_PRICE)}</span> <span class="price-was">${money(sale.compareAt)}</span>`:money(CUBES_PRICE); lines.push(line(cc&&cc.img?`<img src="${cc.img}" alt="" decoding="async">`:`<span class="dotbtn" style="background:${cc?cc.h:'#eee'};pointer-events:none;width:30px;height:30px;margin:13px auto;display:block"></span>`,'Packing cubes',cc?cc.n:'',priceLbl,`<button class="link" data-open data-jump="addons" data-update>Edit</button><button class="link" data-remove-x="cubes">Remove</button>`,'front')); }
   if(S.monogram) lines.push(line(tagThumb(),'Tag color',S.tagColor?ink(S.tagColor).n:'Colored tag',money(MONOGRAM_PRICE),`<button class="link" data-open data-jump="colors" data-update>Edit</button><button class="link" data-remove-x="monogram">Remove</button>`,'front'));
-  const canAdd=S.placements.length<POS_ORDER.length;
   const atcLabel='Add to cart — '+money(total());
   const topAtc=lines.length>3
     ? `<div class="cta-a perso-atc-top"><button type="button" class="btn" id="addCartTop">${atcLabel}</button></div>`
     : '';
   m.innerHTML=`${topAtc}<div class="perso-card"><div class="perso-head"><h3>Your customizations</h3><button type="button" class="perso-rm-all" data-remove-all>Remove all</button></div>${lines.join('')}
     <div class="perso-note">Ships in up to 7 days. <b>Please note, personalized items cannot be exchanged or returned.</b></div>
-    ${canAdd?`<button class="btn ghost perso-add" data-open>+ Add another customization</button>`:`<button class="btn ghost perso-add" disabled>All placements used</button>`}
   </div>`;
   bindPersoHoverPreview(m);
 }
@@ -7474,10 +7487,9 @@ function openModal(editId){
   ui.open=true; ui.editId=null; ui.updating=false; ui.railOpen=false; ui.sheetOpen=true; ui.trayMode='default'; ui.pop=null; ui.tray=false; ui.err='';
   const ex=editId&&S.placements.find(p=>p.id===editId);
   if(ex){ D={...ex}; ui.editId=editId; ui.updating=true; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.nudgeDone=true; ui.pendingNudge=false; }
-  else if(S.placements.length){
-    const next=nextAvailablePlacement();
-    D=newDraft(next); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false;
-    ensureDraftPlacement();
+  else if(primaryPlacement()){
+    const cur=primaryPlacement();
+    D={...cur}; ui.editId=cur.id; ui.updating=true; ui.step='edit'; ui.sec=['colors','addons'].includes(secOf(D.type))?secOf(D.type):'text'; ui.hoverPos=null; ui.nudgeDone=true; ui.pendingNudge=false;
   }
   else { D=newDraft('ct'); ui.editId=null; ui.step='edit'; ui.sec='text'; ui.nudgeDone=false; ui.pendingNudge=true; }
   ui.sheetOpen=true; ui.trayMode='default';
@@ -8185,7 +8197,6 @@ function renderReview(){
   if(S.monogram) h+=line(tagThumb(),'Tag color',(S.tagColor?ink(S.tagColor).n:'Colored tag'),`<button data-remove-x="monogram">remove</button>`,`<b>${money(MONOGRAM_PRICE)}</b>`);
   h+=`<p class="rv-note">${NOTICE}</p>`;
   h+=`<button class="btn" data-act="add-cart">Add to cart ${money(total())}</button>`;
-  h+=S.placements.length<POS_ORDER.length?`<button class="btn ghost" data-act="add-another">+ Add another customization</button>`:`<button class="btn ghost" disabled>All placements used</button>`;
   $('#rvCard').innerHTML=h;
 }
 function syncMonogramPlacement(){
@@ -8195,7 +8206,12 @@ function syncMonogramPlacement(){
 function commitDraft(){
   if(!D||!D.pos||!hasContent(D)) return;
   const pl={...D,id:ui.editId||('p'+(++S.uid)+Date.now().toString(36))};
-  if(ui.editId) S.placements=S.placements.map(p=>p.id===ui.editId?pl:p); else S.placements.push(pl);
+  if(ui.editId) S.placements=S.placements.map(p=>p.id===ui.editId?pl:p);
+  else {
+    const existing=primaryPlacement();
+    if(existing){ pl.id=existing.id; S.placements=S.placements.map(p=>p.id===existing.id?pl:p); }
+    else S.placements.push(pl);
+  }
   return pl.id;
 }
 function goReview(){
@@ -8218,7 +8234,8 @@ function goReview(){
 }
 function goBack(){
   if(ui.step==='review'){
-    const next=nextAvailablePlacement();
+    if(enterExistingTextEdit()) return;
+    const next=nextAvailablePlacement()||'ct';
     D=newDraft(next); ui.editId=null; ui.sec='text'; ui.hoverPos=null;
     if(next){ ui.forceView=null; ui.pview=viewFor(next); if(viewers.m) viewers.m.want=null; }
     go('edit');
@@ -8229,7 +8246,8 @@ function closeReview(){
   const f=ui.rvFrom; ui.rvFrom=null;
   const ex=f&&S.placements.find(p=>p.id===f.id);
   if(ex){ D={...ex}; ui.editId=f.id; ui.sec='text'; ui.sheetOpen=true; }
-  else { D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; ensureDraftPlacement(); }
+  else if(primaryPlacement()){ const cur=primaryPlacement(); D={...cur}; ui.editId=cur.id; ui.sec='text'; ui.sheetOpen=true; }
+  else { D=newDraft('ct'); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; ensureDraftPlacement(); }
   go('edit');
 }
 const ADDON_DETAILS={
@@ -8567,7 +8585,12 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-open]')){
     const jump=t.getAttribute('data-jump');
     const asUpdate=t.hasAttribute('data-update');
-    if(ui.open){ if(asUpdate) ui.updating=true; if(jump) setSec(jump); else if(t.dataset.sec) setSec(t.dataset.sec); syncTotals(); return; }
+    if(ui.open){
+      if(asUpdate) ui.updating=true;
+      if(jump==='text' && useBuyFlyout() && enterExistingTextEdit()) return;
+      if(jump) setSec(jump); else if(t.dataset.sec) setSec(t.dataset.sec);
+      syncTotals(); return;
+    }
     openModal(); if(asUpdate) ui.updating=true; if(jump){ ui.sec=jump; ui.sheetOpen=true; render(); } else if(asUpdate) syncTotals(); syncBuyBoxFlyout(); return;
   }
   if(t.dataset.txtClear!==undefined){
@@ -8688,8 +8711,10 @@ document.addEventListener('click',e=>{
     ui.sheetOpen=false; ui.tray=false; return render();
   }
   if(a==='add-another'){
+    /* Single-placement prototype: reopen existing text/icon in edit mode */
+    if(enterExistingTextEdit()) return;
     ui.nudgeDone=true; ui.editId=null; ui.updating=false; ui.sec='text'; ui.hoverPos=null;
-    D=newDraft(nextAvailablePlacement());
+    D=newDraft(nextAvailablePlacement()||'ct');
     ensureDraftPlacement();
     if(D.pos){ ui.forceView=null; ui.pview=viewFor(D.pos); if(viewers.m) viewers.m.want=null; if(viewers.pdp) viewers.pdp.want=null; }
     return go('edit');
@@ -8703,6 +8728,13 @@ document.addEventListener('click',e=>{
     cancelNudge(); ui.nudgeDone=true;
     const ex=S.placements.find(p=>p.pos===t.dataset.pin);
     if(ex) return editPlacement(ex.id);
+    /* Already have a personalization: edit it (optionally move to this pin) */
+    const cur=primaryPlacement();
+    if(cur){
+      editPlacement(cur.id);
+      if(D){ D.pos=t.dataset.pin; ui.pview=viewFor(D.pos); renderSheet(); renderStage(); }
+      return;
+    }
     D=newDraft(t.dataset.pin); ui.editId=null; ui.sec='text'; ui.sheetOpen=true; ui.err='';
     go('edit'); animateTrayIn();
     setTimeout(()=>{ const i=$('#txt'); if(i&&matchMedia('(min-width:821px)').matches) i.focus(); },60);
@@ -8713,6 +8745,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.accd){ const k=t.dataset.accd; ui.acc=ui.acc===k?null:k; document.querySelectorAll('#shBody .acc-item').forEach(it=>{ const h=it.querySelector('.acc-head'), on=h.dataset.accd===ui.acc; it.classList.toggle('open',on); h.setAttribute('aria-expanded',on); h.querySelector('.pm').textContent=on?'\u2212':'+'; }); if(ui.acc==='handles'){ ui.forceView='handle'; closeInteriorView(); renderStage(); } else if(ui.acc==='wheels'||ui.acc==='monogram'||ui.acc==='stickers'){ ui.forceView='front'; closeInteriorView(); renderStage(); } else if(ui.acc==='panels'||ui.acc==='cubes'){ openInteriorView(); renderStage(); } else if(!(S.panels||S.cubes)){ closeInteriorView(); } return; }
   if(t.dataset.sec){
     if(!ui.open){ openModal(); ui.sec=t.dataset.sec; ui.sheetOpen=true; render(); return; }
+    if(t.dataset.sec==='text' && useBuyFlyout() && enterExistingTextEdit()) return;
     return setSec(t.dataset.sec);
   }
   if(t.dataset.tagc){ S.tagColor=t.dataset.tagc; S.monogram=true; syncMonogramPlacement(); ui.forceView='front'; closeInteriorView(); renderSheet(); renderStage(); syncTotals(); return; }
