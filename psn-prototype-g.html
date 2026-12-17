@@ -7873,7 +7873,7 @@ function sheetHTML(){
       const lim=maxCharsFor(D.pos);
       if(D.text && [...D.text].length>lim) D.text=sanitize(D.text, lim);
       h+=`<div class="eyebrow">Enter text:</div>
-        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${lim}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${lim} characters"><button type="button" class="txt-clear" data-txt-clear ${D.text.length?'':'hidden'}>Clear</button><span class="count" id="txtCount">${[...D.text].length}/${lim}</span></div>
+        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${lim}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${lim} characters"><button type="button" class="txt-clear" data-txt-clear ${D.text.length?'':'hidden'}>Remove</button><span class="count" id="txtCount">${[...D.text].length}/${lim}</span></div>
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
