@@ -7880,11 +7880,10 @@ function sheetHTML(){
     } else if(D.type==='icon'){
       if(D.icon) D.icon=normalizeIcon(D.icon);
       const ic=ICONS.find(i=>i.k===D.icon);
-      h+=`<div class="eyebrow">Icon:<span>${ic?ic.n:'Select one'}</span></div>${car(ICONS.map(i=>{
+      h+=`<div class="eyebrow eyebrow-with-rm">Icon:<span>${ic?ic.n:'Select one'}</span>${D.icon?`<button type="button" class="link acc-rm" data-clear-icon>Remove</button>`:''}</div>${car(ICONS.map(i=>{
         const on=D.icon===i.k;
         return `<button class="icon-tile" aria-pressed="${on}" aria-label="${i.n}" data-icon="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg>${on?'<i class="chk" aria-hidden="true"></i>':''}</button>`;
       }).join(''))}
-        ${D.icon?`<button type="button" class="link acc-rm" data-clear-icon>Remove</button>`:''}
         <div class="chips"><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
     } else {
