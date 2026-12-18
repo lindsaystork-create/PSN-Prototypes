@@ -2099,20 +2099,44 @@ body.proto-g .printpg{z-index:200}
   body.proto-g.perso-open .cta-row{display:flex!important}
   body.proto-g.perso-open #persoMount{display:block!important}
 
-  /* Mobile icon labels: smaller type, beige glass chip so zoomed models stay readable */
+  /* Mobile icon rail: one beige glass panel, 10px labels */
+  body.proto-g .dock .rail,
+  body.proto-g #buyFlyoutHost .dock .rail{
+    gap:14px!important;
+    padding:12px 10px 14px!important;
+    border-radius:20px!important;
+    background:rgba(215,210,207,.86)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,.72)!important;
+    box-shadow:0 8px 22px rgba(40,35,30,.12), inset 0 1px 0 rgba(255,255,255,.55)!important;
+  }
+  body.proto-g .dock .rail .ri{gap:5px}
   body.proto-g .dock .rail .rl{
     font-size:10px;
     line-height:1.2;
-    padding:3px 6px;
-    border-radius:8px;
+    font-weight:500;
+    letter-spacing:0;
     white-space:nowrap;
     color:#111;
-    background:rgba(215,210,207,.82);
-    -webkit-backdrop-filter:blur(16px) saturate(150%);
-    backdrop-filter:blur(16px) saturate(150%);
-    border:1px solid rgba(255,255,255,.72);
-    box-shadow:0 1px 4px rgba(40,35,30,.14), inset 0 1px 0 rgba(255,255,255,.55);
+    padding:0;
+    background:none;
+    border:0;
+    box-shadow:none;
   }
+  body.proto-g .dock .rail .ric{
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(255,255,255,.88);
+    box-shadow:0 1px 4px rgba(40,35,30,.08), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  body.proto-g .dock .rail .ri.on .ric{
+    background:#111;
+    border-color:#111;
+    color:#fff;
+    box-shadow:none;
+  }
+  body.proto-g .dock .rail .ri.on .ric-t,
+  body.proto-g .dock .rail .ri.on .ric svg{color:#fff;stroke:#fff}
 }
 
 </style>
