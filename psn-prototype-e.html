@@ -5235,9 +5235,25 @@ function projectZoneHud(v, host, stage){
       [cx-hw, cy+hh],[cx+hw, cy+hh]
     ];
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,n=0;
+    /* Back marks are authored near z=0, while surface hits land on the rear shell.
+       Project the back zone in the same depth as the live mark so the guide stays on the artwork. */
+    let markZ=null;
+    if(side===-1){
+      const g=v.root && v.root.children && v.root.children[1];
+      const mark=g && g.children && g.children[0];
+      if(mark && mark.geometry){
+        if(!mark.geometry.boundingBox) mark.geometry.computeBoundingBox();
+        const bb=mark.geometry.boundingBox;
+        if(bb) markZ=(bb.min.z+bb.max.z)/2;
+      }
+    }
     for(const [x,y] of corners){
-      const sp=v.surfacePoint(x, y, side);
-      const p=sp && sp.p ? v.project(sp.p.x, sp.p.y, sp.p.z) : v.project(x, y, side===-1?-0.078:0.078);
+      let p=null;
+      if(side===-1 && markZ!=null) p=v.project(x, y, markZ);
+      else {
+        const sp=v.surfacePoint(x, y, side);
+        p=sp && sp.p ? v.project(sp.p.x, sp.p.y, sp.p.z) : v.project(x, y, side===-1?-0.078:0.078);
+      }
       if(!p || p.z>=1) continue;
       minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
       minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
