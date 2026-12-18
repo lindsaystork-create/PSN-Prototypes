@@ -214,8 +214,25 @@ body.print-open .printpg{display:flex}
 .sw{width:32px;height:32px}
 .info-bot .card{background:#fff;border-color:transparent;margin:0 0 20px}
 .cta-row{display:flex;gap:8px;align-items:flex-start;margin-top:36px}
-.cta-p{flex:none;width:auto;height:52px;padding:0 22px 0 14px;border-radius:26px;gap:12px;font-size:16px}
+.cta-p{flex:none;width:auto;height:52px;padding:0 22px 0 14px;border-radius:26px;gap:12px;font-size:16px;position:relative;isolation:isolate;overflow:visible}
 .cta-p .chip{background:#111;color:#fff;border-radius:4px;padding:5px 9px;font-size:14px;letter-spacing:.2em}
+/* Rainbow flare border on the mobile Customize CTA */
+.cta-p::before{
+  content:"";position:absolute;inset:-3px;border-radius:29px;padding:2.5px;
+  background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;pointer-events:none;z-index:-1;
+}
+body.cta-flare .cta-p::before{
+  animation:ctaFlare 1.6s ease-out forwards;
+}
+@keyframes ctaFlare{
+  0%{opacity:0;filter:blur(2px) saturate(1.2)}
+  18%{opacity:1;filter:blur(0) saturate(1.35)}
+  55%{opacity:.85;filter:blur(0) saturate(1.2)}
+  100%{opacity:0;filter:blur(1px) saturate(1)}
+}
 .cta-a{flex:1}.cta-a .btn{height:52px;border-radius:26px;font-size:16px}
 .cta-a .btn::after{content:none}
 
@@ -9075,6 +9092,24 @@ window.addEventListener('resize', ()=>{ try{ mountInteriorHosts(); if(showingInt
 })();
 
 initViewer('pdp','#pdpSuit'); renderPDP();
+let fnFlareT=0, fnFlareLoop=0;
+function playFnFlare(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const mobile=matchMedia('(max-width:820px)').matches;
+  document.body.classList.remove('fn-flare','cta-flare');
+  void document.body.offsetWidth;
+  document.body.classList.add(mobile?'cta-flare':'fn-flare');
+  clearTimeout(fnFlareT);
+  fnFlareT=setTimeout(()=>document.body.classList.remove('fn-flare','cta-flare'), mobile?1800:2600);
+}
+function scheduleFnFlareLoop(){
+  clearInterval(fnFlareLoop);
+  fnFlareLoop=setInterval(()=>{
+    if(ui.open) return;
+    playFnFlare();
+  }, 50000);
+}
+setTimeout(()=>{ playFnFlare(); scheduleFnFlareLoop(); }, 2000);
 
 /* PDP gallery is a still image: no drag or keyboard rotation */
 $('#pdpSuit').addEventListener('keydown',e=>e.stopPropagation(),true);
