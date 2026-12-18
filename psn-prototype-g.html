@@ -2139,6 +2139,101 @@ body.proto-g .printpg{z-index:200}
   body.proto-g .dock .rail .ri.on .ric svg{color:#fff;stroke:#fff}
 }
 
+
+/* Mobile describe-your-suitcase entry and chat tray */
+.ai-go,.ai-chat,.ai-scrim,.ai-chat[hidden],.ai-scrim[hidden]{display:none!important}
+@media (max-width:820px){
+  body.proto-g .ai-go{
+    display:flex!important;align-items:center;gap:12px;width:100%;
+    margin:16px 0 8px;padding:14px 16px;
+    border:1.5px solid #c9c5c1;border-radius:18px;
+    background:#fff;color:#111;text-align:left;cursor:pointer;
+    font:inherit;font-size:15px;font-weight:500;line-height:1.25;
+    position:relative;isolation:isolate;
+  }
+  body.proto-g .ai-go::before{
+    content:"";position:absolute;inset:-2px;border-radius:20px;padding:2px;
+    background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;pointer-events:none;
+  }
+  body.proto-g .ai-go.ai-flare::before{
+    animation:fnFlare 2.4s ease-out forwards;
+    animation-delay:var(--ai-flare-delay,0ms);
+  }
+  body.proto-g .ai-ico{position:relative;width:32px;height:32px;flex:none;color:#111}
+  body.proto-g .ai-ico svg{display:block;width:32px;height:32px}
+  body.proto-g .ai-ico-rainbow{
+    position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:conic-gradient(from 210deg,#ff6b9a,#ffb347,#ffe566,#5fd0b5,#7ec8ff,#c79bff,#ff6b9a);
+    -webkit-mask:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20x%3D%2236.2%22%20y%3D%2232.4%22%20width%3D%2276.6%22%20height%3D%22101.4%22%20rx%3D%229.2%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M67.2%205.2h15.6c5.4%200%209.4%203.8%209.4%209.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1%200-3.7%201.5-3.7%203.8V30H57.8V14.3c0-5.3%204-9.1%209.4-9.1z%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22137.2%22%20width%3D%2212.6%22%20height%3D%227.4%22%20rx%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%2291.2%22%20y%3D%22137.2%22%20width%3D%2212.6%22%20height%3D%227.4%22%20rx%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M69.6%2060.2c1.1%208.2%204.4%2013.1%2013.4%2016.6-9%203.4-12.3%208.4-13.4%2016.8-1.2-8.4-4.5-13.4-13.5-16.8%209-3.5%2012.3-8.4%2013.5-16.6z%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M89.4%2088.2c.7%204.6%202.5%207.3%207.4%209.2-4.9%201.9-6.7%204.6-7.4%209.3-.7-4.7-2.5-7.4-7.4-9.3%204.9-1.9%206.7-4.6%207.4-9.2z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20x%3D%2236.2%22%20y%3D%2232.4%22%20width%3D%2276.6%22%20height%3D%22101.4%22%20rx%3D%229.2%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M67.2%205.2h15.6c5.4%200%209.4%203.8%209.4%209.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1%200-3.7%201.5-3.7%203.8V30H57.8V14.3c0-5.3%204-9.1%209.4-9.1z%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22137.2%22%20width%3D%2212.6%22%20height%3D%227.4%22%20rx%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%2291.2%22%20y%3D%22137.2%22%20width%3D%2212.6%22%20height%3D%227.4%22%20rx%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M69.6%2060.2c1.1%208.2%204.4%2013.1%2013.4%2016.6-9%203.4-12.3%208.4-13.4%2016.8-1.2-8.4-4.5-13.4-13.5-16.8%209-3.5%2012.3-8.4%2013.5-16.6z%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M89.4%2088.2c.7%204.6%202.5%207.3%207.4%209.2-4.9%201.9-6.7%204.6-7.4%209.3-.7-4.7-2.5-7.4-7.4-9.3%204.9-1.9%206.7-4.6%207.4-9.2z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  }
+  body.proto-g .ai-go.ai-flare .ai-ico svg{opacity:0}
+  body.proto-g .ai-go.ai-flare .ai-ico-rainbow{
+    animation:fnFlare 2.4s ease-out forwards;
+    animation-delay:var(--ai-flare-delay,0ms);
+  }
+  body.proto-g .mx.ai-open .ai-scrim{
+    display:block!important;position:absolute;inset:0;border:0;padding:0;
+    background:rgba(20,18,16,.28);z-index:30;cursor:pointer;
+  }
+  body.proto-g .mx.ai-open .ai-chat{
+    display:flex!important;flex-direction:column;
+    position:absolute;left:0;right:0;bottom:0;z-index:31;
+    height:min(78%,640px);max-height:calc(100% - 72px);
+    background:#fff;border-radius:24px 24px 0 0;
+    box-shadow:0 -10px 30px rgba(0,0,0,.12);
+    transform:translateY(104%);
+    transition:transform .32s cubic-bezier(.4,0,.2,1);
+    padding:8px 0 calc(12px + env(safe-area-inset-bottom));
+  }
+  body.proto-g .mx.ai-open .ai-chat{transform:none}
+  body.proto-g .ai-grab{width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);margin:6px auto 8px}
+  body.proto-g .ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px 8px}
+  body.proto-g .ai-head h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.02em}
+  body.proto-g .ai-reset{
+    border:1px solid #ddd;background:#fff;border-radius:999px;
+    padding:7px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+  }
+  body.proto-g .ai-thread{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 20px 12px}
+  body.proto-g .ai-intro{margin:0 0 16px;font-size:16px;line-height:1.35;color:#111}
+  body.proto-g .ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+  body.proto-g .ai-chip{
+    border:1px solid #ddd;background:#fff;border-radius:999px;
+    padding:10px 14px;font:inherit;font-size:14px;font-weight:400;cursor:pointer;color:#111;
+  }
+  body.proto-g .ai-msg{max-width:86%;margin:0 0 10px;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.35}
+  body.proto-g .ai-msg.me{margin-left:auto;background:#111;color:#fff;border-bottom-right-radius:6px}
+  body.proto-g .ai-msg.bot{background:#f4f2f0;color:#111;border-bottom-left-radius:6px}
+  body.proto-g .ai-compose{
+    display:flex;align-items:center;gap:8px;
+    margin:0 16px;padding:6px 6px 6px 12px;
+    border:1px solid #e4e1de;border-radius:999px;background:#fff;
+  }
+  body.proto-g .ai-compose .ai-ico{width:22px;height:22px}
+  body.proto-g .ai-compose .ai-ico svg{width:22px;height:22px}
+  body.proto-g .ai-compose input{
+    flex:1;min-width:0;border:0;outline:none;font:inherit;font-size:16px;background:transparent;color:#111;
+  }
+  body.proto-g .ai-send{
+    width:36px;height:36px;border:0;border-radius:50%;background:#111;color:#fff;
+    display:grid;place-items:center;cursor:pointer;flex:none;
+  }
+  body.proto-g .ai-send:disabled{opacity:.35;cursor:default}
+  body.proto-g .ai-send svg{width:16px;height:16px}
+  body.proto-g .mx.ai-open .dock,
+  body.proto-g .mx.ai-open .rail,
+  body.proto-g .mx.ai-open .mx-top{pointer-events:none}
+}
+@media (max-width:820px) and (prefers-reduced-motion:reduce){
+  body.proto-g .ai-go.ai-flare::before,
+  body.proto-g .ai-go.ai-flare .ai-ico-rainbow{animation:none;opacity:0}
+  body.proto-g .ai-go.ai-flare .ai-ico svg{opacity:1}
+  body.proto-g .ai-chat{transition:none}
+}
+
 </style>
 </head>
 <body class="proto-g">
@@ -2340,8 +2435,26 @@ body.proto-g .printpg{z-index:200}
       <div class="rv" id="rv"><div class="rv-card" id="rvCard" role="dialog" aria-label="Added personalizations"></div></div>
       </div>
     </div>
+    <button type="button" class="ai-scrim" id="aiScrim" data-act="ai-close" aria-label="Close suitcase chat" hidden></button>
+    <section class="ai-chat" id="aiChat" role="dialog" aria-modal="true" aria-labelledby="aiTitle" hidden>
+      <div class="ai-grab" aria-hidden="true"></div>
+      <div class="ai-head">
+        <h2 id="aiTitle">Make it yours</h2>
+        <button type="button" class="ai-reset" data-act="ai-reset">Start over</button>
+      </div>
+      <div class="ai-thread" id="aiThread"></div>
+      <form class="ai-compose" id="aiForm">
+        <span class="ai-ico" aria-hidden="true"><svg viewBox="0 0 150 150" aria-hidden="true"><rect x="36.2" y="32.4" width="76.6" height="101.4" rx="9.2" fill="none" stroke="currentColor" stroke-width="6"/><path fill="currentColor" d="M67.2 5.2h15.6c5.4 0 9.4 3.8 9.4 9.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1 0-3.7 1.5-3.7 3.8V30H57.8V14.3c0-5.3 4-9.1 9.4-9.1z"/><rect x="45" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><rect x="91.2" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><path fill="currentColor" d="M69.6 60.2c1.1 8.2 4.4 13.1 13.4 16.6-9 3.4-12.3 8.4-13.4 16.8-1.2-8.4-4.5-13.4-13.5-16.8 9-3.5 12.3-8.4 13.5-16.6z"/><path fill="currentColor" d="M89.4 88.2c.7 4.6 2.5 7.3 7.4 9.2-4.9 1.9-6.7 4.6-7.4 9.3-.7-4.7-2.5-7.4-7.4-9.3 4.9-1.9 6.7-4.6 7.4-9.2z"/></svg></span>
+        <input id="aiMsg" type="text" maxlength="140" autocomplete="off" placeholder="Write a message" aria-label="Describe your suitcase">
+        <button type="submit" class="ai-send" data-act="ai-send" aria-label="Send" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+        </button>
+      </form>
+    </section>
+
   </div>
 </div>
+
     <div class="insp-scrim" data-act="insp-close"></div>
     <section class="insp" id="insp" role="dialog" aria-label="Our favorite combinations" aria-hidden="true">
       <div class="insp-h"><span>Our favorite combinations</span><p class="insp-sub">Start with one of our favorite color combinations</p><button class="xbtn" data-act="insp-close" aria-label="Close">&times;</button></div>
@@ -7652,6 +7765,8 @@ function restorePersoState(snap){
 }
 function closeModal(){
   cancelNudge();
+  if(ui.aiOpen) closeAiChat(false);
+  aiFlareBoot=0;
   // Closing without confirming: discard in-progress tray edits (no PDP "Your customizations")
   if(useBuyFlyout() && ui.open && !ui.confirmedPerso && ui.persoSnap){
     restorePersoState(ui.persoSnap);
@@ -8048,6 +8163,7 @@ function sheetHTML(){
         ${D.logo?`<div class="eyebrow">Scale</div><input class="slider" id="scale" type="range" min="0.6" max="1.6" step="0.05" value="${D.k||1}" aria-label="Logo scale">`:''}`;
     }
     h+=placeTilesHTML();
+    if(!useBuyFlyout() && matchMedia('(max-width:820px)').matches) h+=aiDescribeBtnHTML();
     h+='</div>';
     return h;
   }
@@ -8233,6 +8349,7 @@ function renderSheet(){
   if(ui.tray && !wasTray) animateIconTray();
   else if(ui.tray){ const tr=document.querySelector('.mx .tray'); if(tr) tr.classList.add('tray-in'); }
   if(reveal) scrollSheetReveal(reveal);
+  syncAiDescribe();
 }
 function textChanged(){
   if(D){
@@ -8700,6 +8817,148 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
   sw.click();
 });
+
+const AI_ICON="<svg viewBox=\"0 0 150 150\" aria-hidden=\"true\"><rect x=\"36.2\" y=\"32.4\" width=\"76.6\" height=\"101.4\" rx=\"9.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\"/><path fill=\"currentColor\" d=\"M67.2 5.2h15.6c5.4 0 9.4 3.8 9.4 9.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1 0-3.7 1.5-3.7 3.8V30H57.8V14.3c0-5.3 4-9.1 9.4-9.1z\"/><rect x=\"45\" y=\"137.2\" width=\"12.6\" height=\"7.4\" rx=\"3.2\" fill=\"currentColor\"/><rect x=\"91.2\" y=\"137.2\" width=\"12.6\" height=\"7.4\" rx=\"3.2\" fill=\"currentColor\"/><path fill=\"currentColor\" d=\"M69.6 60.2c1.1 8.2 4.4 13.1 13.4 16.6-9 3.4-12.3 8.4-13.4 16.8-1.2-8.4-4.5-13.4-13.5-16.8 9-3.5 12.3-8.4 13.5-16.6z\"/><path fill=\"currentColor\" d=\"M89.4 88.2c.7 4.6 2.5 7.3 7.4 9.2-4.9 1.9-6.7 4.6-7.4 9.3-.7-4.7-2.5-7.4-7.4-9.3 4.9-1.9 6.7-4.6 7.4-9.2z\"/></svg>";
+const AI_CHIPS=['I want my initials','I have colors in mind','General vibe i\'m going for','Randomize it','Fun icons please!'];
+let aiFlareLoop=0, aiFlareT=0, aiApplyT=0, aiCloseT=0, aiFlareBoot=0;
+function aiMobile(){ return document.body.classList.contains('proto-g') && matchMedia('(max-width:820px)').matches; }
+function aiDescribeBtnHTML(){
+  return '<button type="button" class="ai-go" data-act="ai-open"><span class="ai-ico" aria-hidden="true">'+AI_ICON+'<i class="ai-ico-rainbow"></i></span><span>Describe your perfect suitcase and we\'ll customize it for you</span></button>';
+}
+function aiThreadIntro(){
+  return '<p class="ai-intro">Let\'s get building. Choose a starting point or describe the suitcase you want.</p><div class="ai-chips">'+AI_CHIPS.map(c=>'<button type="button" class="ai-chip" data-ai-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+}
+function renderAiThread(){
+  const box=$('#aiThread'); if(!box) return;
+  const msgs=ui.aiMsgs||[];
+  if(!msgs.length){ box.innerHTML=aiThreadIntro(); return; }
+  box.innerHTML=msgs.map(m=>'<p class="ai-msg '+(m.me?'me':'bot')+'">'+esc(m.t)+'</p>').join('');
+  box.scrollTop=box.scrollHeight;
+}
+function syncAiSend(){
+  const input=$('#aiMsg'), btn=document.querySelector('.ai-send');
+  if(btn) btn.disabled=!(input&&input.value.trim()) || !!ui.aiBusy;
+}
+function snapAiState(){
+  return {suit:S.suit, wheels:S.wheels, draft:D?{...D}:null, editId:ui.editId};
+}
+function restoreAiState(snap){
+  if(!snap) return;
+  S.suit=snap.suit; S.wheels=snap.wheels;
+  if(snap.draft) D={...snap.draft};
+  ui.editId=snap.editId;
+  fixInk();
+  renderPDP(); renderSheet(); renderStage(); syncTotals();
+}
+function openAiChat(){
+  if(!aiMobile()||!ui.open) return;
+  ui.aiOpen=true; ui.aiBusy=false; ui.aiMsgs=[];
+  ui.aiSnap=snapAiState();
+  const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
+  if(chat) chat.hidden=false;
+  if(scrim) scrim.hidden=false;
+  if(mx) mx.classList.add('ai-open');
+  const input=$('#aiMsg'); if(input) input.value='';
+  renderAiThread(); syncAiSend();
+  clearInterval(aiFlareLoop); aiFlareLoop=0;
+  requestAnimationFrame(()=>{ if(input) try{ input.focus(); }catch(e){} });
+}
+function closeAiChat(refocus){
+  clearTimeout(aiApplyT); clearTimeout(aiCloseT);
+  ui.aiOpen=false; ui.aiBusy=false;
+  const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
+  if(mx) mx.classList.remove('ai-open');
+  if(chat) chat.hidden=true;
+  if(scrim) scrim.hidden=true;
+  if(refocus){
+    const btn=document.querySelector('.ai-go');
+    if(btn) try{ btn.focus(); }catch(e){}
+  }
+  scheduleAiFlareLoop();
+}
+function resetAiChat(){
+  if(!ui.aiOpen) return;
+  clearTimeout(aiApplyT); clearTimeout(aiCloseT);
+  ui.aiBusy=false; ui.aiMsgs=[];
+  restoreAiState(ui.aiSnap);
+  const input=$('#aiMsg'); if(input) input.value='';
+  renderAiThread(); syncAiSend();
+}
+function applyAiLook(){
+  S.suit='cherry';
+  S.wheels='w-midnight';
+  if(!D) D=newDraft('ct');
+  if(D.type==='icon'){
+    if(!D.icon) D.icon=(ICONS[0]&&ICONS[0].k)||'smiley';
+    D.pos='ct';
+  }else{
+    D.type='text';
+    if(!D.pos) D.pos='ct';
+    if(!D.text) D.text='AWY';
+  }
+  D.color='white';
+  fixInk();
+  if(D.pos){ ui.forceView=null; ui.pview=viewFor(D.pos); }
+  if(viewers.m) viewers.m.want=null;
+  renderPDP(); renderSheet(); renderStage(); syncTotals();
+}
+function sendAiChat(preset){
+  if(!ui.aiOpen||ui.aiBusy) return;
+  const input=$('#aiMsg');
+  const text=(preset|| (input&&input.value) || '').trim();
+  if(!text) return;
+  if(input) input.value='';
+  ui.aiBusy=true;
+  ui.aiMsgs=(ui.aiMsgs||[]).concat([{me:true,t:text},{me:false,t:'Updating your suitcase…'}]);
+  renderAiThread(); syncAiSend();
+  clearTimeout(aiApplyT); clearTimeout(aiCloseT);
+  aiApplyT=setTimeout(()=>{
+    applyAiLook();
+    ui.aiMsgs[ui.aiMsgs.length-1]={me:false,t:'Done. Cherry Red shell, Midnight Blue wheels, and white print.'};
+    renderAiThread();
+    aiCloseT=setTimeout(()=>{ closeAiChat(false); }, 1100);
+  }, 800);
+}
+function playAiFlare(){
+  if(!aiMobile()||!ui.open||ui.aiOpen||ui.sec!=='text') return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const btn=document.querySelector('.ai-go'); if(!btn) return;
+  btn.classList.remove('ai-flare');
+  btn.style.removeProperty('--ai-flare-delay');
+  void btn.offsetWidth;
+  btn.classList.add('ai-flare');
+  ui.aiFlareUntil=Date.now()+2400;
+  clearTimeout(aiFlareT);
+  aiFlareT=setTimeout(()=>{ const b=document.querySelector('.ai-go'); if(b) b.classList.remove('ai-flare'); }, 2500);
+}
+function syncAiFlare(){
+  const btn=document.querySelector('.ai-go'); if(!btn||!ui.aiFlareUntil) return;
+  const left=ui.aiFlareUntil-Date.now();
+  if(left<=80){ btn.classList.remove('ai-flare'); return; }
+  btn.style.setProperty('--ai-flare-delay', (-(2400-left))+'ms');
+  btn.classList.add('ai-flare');
+}
+function scheduleAiFlareLoop(){
+  const on=aiMobile()&&ui.open&&ui.sec==='text'&&!ui.aiOpen;
+  if(!on){ clearInterval(aiFlareLoop); aiFlareLoop=0; return; }
+  if(aiFlareLoop) return;
+  if(!aiFlareBoot){
+    aiFlareBoot=1;
+    setTimeout(()=>{ playAiFlare(); }, 1400);
+  }
+  aiFlareLoop=setInterval(playAiFlare, 10000);
+}
+function syncAiDescribe(){
+  if(!aiMobile()||!ui.open){
+    if(ui.aiOpen) closeAiChat(false);
+    clearInterval(aiFlareLoop); aiFlareLoop=0;
+    return;
+  }
+  if(ui.sec!=='text' && ui.aiOpen) closeAiChat(false);
+  syncAiFlare();
+  scheduleAiFlareLoop();
+}
+
 document.addEventListener('click',e=>{
   if(document.body.classList.contains('addon-details-open')){
     if(e.target.id==='addonDetailsPg'){ closeAddonDetails(); return; }
@@ -8711,6 +8970,11 @@ document.addEventListener('click',e=>{
   if(px&&ui.open&&ui.step==='place'){ e.stopPropagation(); S.placements=S.placements.filter(p=>p.pos!==px.dataset.pinX); render(); return toast('Personalization removed'); }
   if(ui.open&&ui.tray&&!e.target.closest('.tray')&&!e.target.closest('[data-tray]')){ dismissIconTray(); return; }
   const t=e.target.closest('button,label,[data-open],[data-act],[data-tog],[data-tog-x]'); if(!t) return;
+  if(t.dataset.act==='ai-open'){ openAiChat(); return; }
+  if(t.dataset.act==='ai-close'){ closeAiChat(true); return; }
+  if(t.dataset.act==='ai-reset'){ resetAiChat(); return; }
+  if(t.dataset.act==='ai-send'){ e.preventDefault(); sendAiChat(); return; }
+  if(t.dataset.aiChip){ sendAiChat(t.dataset.aiChip); return; }
   if(t.matches('[data-open]')){
     const jump=t.getAttribute('data-jump');
     const asUpdate=t.hasAttribute('data-update');
@@ -8967,6 +9231,7 @@ document.addEventListener('drop',e=>{ const d=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{
   const open=ui.open;
   if(e.key==='Escape'&&document.body.classList.contains('print-open')){ closePrintModal(); return; }
+  if(e.key==='Escape'&&ui.aiOpen){ closeAiChat(true); return; }
   if(e.key==='Escape'&&open){ if(ui.insp){ ui.insp=false; render(); } else if(ui.railOpen){ ui.railOpen=false; render(); } else if(ui.tray){ dismissIconTray(); } else if(ui.step==='review') closeReview(); else if(ui.step!=='place') goBack(); else closeModal(); }
   if((e.key==='Enter'||e.key===' ')&&e.target.id==='drop'){ e.preventDefault(); const f=$('#file'); if(f) f.click(); }
   if(e.key==='Tab'&&open){
@@ -9190,6 +9455,15 @@ $('#pdpSuit').addEventListener('keydown',e=>e.stopPropagation(),true);
     });
   });
 })();
+
+
+document.addEventListener('input',e=>{
+  if(e.target && e.target.id==='aiMsg') syncAiSend();
+});
+document.addEventListener('submit',e=>{
+  if(e.target && e.target.id==='aiForm'){ e.preventDefault(); sendAiChat(); }
+});
+window.addEventListener('resize',()=>{ if(ui.aiOpen && !aiMobile()) closeAiChat(false); });
 
 </script>
 </body>
