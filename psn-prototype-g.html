@@ -2098,6 +2098,21 @@ body.proto-g .printpg{z-index:200}
   body.proto-g.perso-open .info-bot::after{display:none!important;height:0!important}
   body.proto-g.perso-open .cta-row{display:flex!important}
   body.proto-g.perso-open #persoMount{display:block!important}
+
+  /* Mobile icon labels: smaller type, beige glass chip so zoomed models stay readable */
+  body.proto-g .dock .rail .rl{
+    font-size:10px;
+    line-height:1.2;
+    padding:3px 6px;
+    border-radius:8px;
+    white-space:nowrap;
+    color:#111;
+    background:rgba(215,210,207,.82);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);
+    backdrop-filter:blur(16px) saturate(150%);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 1px 4px rgba(40,35,30,.14), inset 0 1px 0 rgba(255,255,255,.55);
+  }
 }
 
 </style>
