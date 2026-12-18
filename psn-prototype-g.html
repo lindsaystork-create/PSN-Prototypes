@@ -8705,7 +8705,19 @@ document.addEventListener('click',e=>{
     return toast('All personalizations removed');
   }
   if(t.dataset.removeX){ const k=t.dataset.removeX; if(k==='stickers'||k==='panels'||k==='cubes') S[k]=null; else if(k==='monogram'){ S.monogram=false; S.tagColor=null; syncMonogramPlacement(); } else S[k]=null; if(ui.open){ if(ui.step==='review'&&!canReview()){ D=newDraft(S.placements.length?nextAvailablePlacement():'ct'); ui.editId=null; ensureDraftPlacement(); go('edit'); } else render(); } renderPDP(); return; }
-  if(t.dataset.suit && t.closest('#pdpSwatches')){ S.suit=t.dataset.suit; renderPDP(); return; }
+  if(t.dataset.suit && t.closest('#pdpSwatches')){
+    S.suit=t.dataset.suit;
+    if(ui.open){
+      fixInk();
+      renderPDP();
+      renderSheet();
+      renderStage();
+      syncTotals();
+      return;
+    }
+    renderPDP();
+    return;
+  }
   if(t.id==='cartBtn') return openCart();
   if(t.id==='addCart'||t.id==='addCartTop'){
     addToCart(snapItem());
