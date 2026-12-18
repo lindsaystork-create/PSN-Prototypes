@@ -5248,8 +5248,8 @@ function projectZoneHud(v, host, stage){
       const sr=stage.getBoundingClientRect();
       const ox=hr.left-sr.left, oy=hr.top-sr.top;
       return {
-        left:(minX+maxX)/2 - (maxX-minX)/2 + ox,
-        top:(minY+maxY)/2 - (maxY-minY)/2 + oy,
+        left:(minX+maxX)/2 + ox,
+        top:(minY+maxY)/2 + oy,
         width:Math.max(8, maxX-minX),
         height:Math.max(8, maxY-minY)
       };
