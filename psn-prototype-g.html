@@ -6644,6 +6644,7 @@ const CUBE_COLORS = [
 const MAX_CHARS = 3;
 const TAG_MAX_CHARS = 2;
 function maxCharsFor(pos){ return pos==='tag' ? TAG_MAX_CHARS : MAX_CHARS; }
+function clipTextFor(text, pos){ return [...(text||'')].slice(0, maxCharsFor(pos)).join(''); }
 
 const SUITS = [
   {k:'olive',      n:'Olive Green',            h:'#68664F'},
@@ -7030,6 +7031,7 @@ function layoutSVG(L,ox,oy,c,style){
   }); return o;
 }
 function markFrag(pl, ghost){ pl=norm(pl);
+  if(pl.type==='text' && pl.text) pl={...pl, text:clipTextFor(pl.text, pl.pos)};
   const c = pl.type==='logo' ? '#fff' : ink(pl.color).h;
   const op = ghost?' opacity=".55"':'';
   const txt = pl.type==='text' ? (pl.text || (ghost?(pl.pos==='tag'?'AW':'AWY'):'')) : '';
@@ -7367,6 +7369,7 @@ function ensureModalViewer(){
 function syncBtn(key){ return;  const v=viewers[key]; const b=document.querySelector(key==='m'?'#mViewBtn':'#pdpViewBtn'); if(!v||!b) return; const t=v.isFront()?'View back':'View front'; if(b.textContent!==t) b.textContent=t; }
 const rasterCache=new Map();
 function markSpec(pl,ghost){ pl=norm(pl);
+  if(pl.type==='text' && pl.text) pl={...pl, text:clipTextFor(pl.text, pl.pos)};
   const c = pl.type==='logo' ? '#fff' : ink(pl.color).h;
   const tag = pl.pos==='tag';
   const frontCenter = pl.pos==='ct';
@@ -7428,7 +7431,7 @@ function thumb(p){
   let inner='';
   if(n.type==='text'){
     /* Match suitcase preview orientation (back top = horizontal, side = rotated row, etc.) */
-    const L=textLayout(n.text,n.style,n.pos||'tag');
+    const L=textLayout(clipTextFor(n.text, n.pos||'tag'),n.style,n.pos||'tag');
     const side=n.pos==='sv';
     const k=Math.min(1.25, (side?40/L.h:40/L.w), (side?28/L.w:28/L.h));
     if(side){
@@ -7908,10 +7911,12 @@ function toksHTML(t){
   return a.map(ch=>{ const ic=iconOf(ch); return ic?`<svg class="tk-i" viewBox="0 0 24 24">${iconSVG(ic,'#111')}</svg>`:`<span>${esc(ch)}</span>`; }).join('')+'<i class="caret"></i>';
 }
 function trayHTML(instant){
-  const chars=[...D.text];
+  const shown=clipTextFor(D.text, D.pos);
+  const chars=[...shown];
   const used=chars.length;
-  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span class="tray-count" aria-live="polite">${used}/${MAX_CHARS}</span><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
-  <div class="tray-countbar" aria-live="polite">${used}/${MAX_CHARS}</div>
+  const lim=maxCharsFor(D.pos);
+  return `<div class="tray${instant?' tray-in':''}" role="dialog" aria-label="Choose icons"><div class="th"><span class="tray-count" aria-live="polite">${used}/${lim}</span><span>Choose icons</span><button class="tclose" data-tray-close aria-label="Close icons">&times;</button></div>
+  <div class="tray-countbar" aria-live="polite">${used}/${lim}</div>
   <div class="tgrid">${ICONS.map((i,ix)=>{ const ch=ICON_CH[ix]; const count=chars.filter(c=>c===ch).length; const on=count>0; return `<div class="ticon-wrap"><button class="ticon" aria-pressed="${on}" aria-label="Add ${i.n}${count?`, ${count} selected`:''}" data-tic="${i.k}" style="background:${suitHex()}"><svg viewBox="0 0 24 24">${iconSVG(i.k,ink(D.color).h)}</svg></button>${count?`<span class="ticon-badge"><button type="button" class="cnt-rm" data-tic-rm="${i.k}" aria-label="Remove one ${i.n}">-</button><span class="cnt" aria-hidden="true">${count}</span></span>`:''}</div>`; }).join('')}</div>
   <button class="btn ghost sm tdone" data-tray-close>Done</button></div>`;
 }
@@ -7977,9 +7982,9 @@ function sheetHTML(){
       const styleChip=sampleSVG(D.style,'#111');
       const styleTiles=STYLES.map(x=>`<button class="styletile" aria-pressed="${D.style===x.k}" aria-label="${x.n}" data-style="${x.k}">${sampleSVG(x.k,'#111')}</button>`).join('');
       const lim=maxCharsFor(D.pos);
-      if(D.text && [...D.text].length>lim) D.text=sanitize(D.text, lim);
+      const shown=clipTextFor(D.text, D.pos);
       h+=`<div class="eyebrow">Enter text:<span>Up to ${lim} letter${lim===1?'':'s'}</span></div>
-        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(D.text)}</div><input type="text" id="txt" value="${esc(D.text)}" maxlength="${lim}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${lim} characters"><button type="button" class="txt-clear" data-txt-clear ${D.text.length?'':'hidden'}>Remove</button><span class="count" id="txtCount">${[...D.text].length}/${lim}</span></div>
+        <div class="field sh-field"><div class="toks" id="toks" aria-hidden="true">${toksHTML(shown)}</div><input type="text" id="txt" value="${esc(shown)}" maxlength="${lim}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Text to print, up to ${lim} characters"><button type="button" class="txt-clear" data-txt-clear ${shown.length?'':'hidden'}>Remove</button><span class="count" id="txtCount">${[...shown].length}/${lim}</span></div>
         <div class="chips"><button class="pill" data-pop="style" aria-expanded="${ui.pop==='style'}"><span class="chipimg">${styleChip}</span>Style</button><button class="pill" data-pop="color" aria-expanded="${ui.pop==='color'}"><i class="dot" style="background:${ink(D.color).h}"></i>Color</button></div>`;
       if(ui.pop==='style') h+=`<div class="sh-reveal"><div class="eyebrow">Font:<span>${styleLabel}</span></div>${car(styleTiles)}</div>`;
       if(ui.pop==='color') h+=`<div class="sh-reveal"><div class="eyebrow">Color:<span>${ink(D.color).n}</span></div>`+printInkDots(D.color)+`</div>`;
@@ -8192,9 +8197,10 @@ function renderSheet(){
 }
 function textChanged(){
   if(D){
-    const t=$('#toks'); if(t) t.innerHTML=toksHTML(D.text);
-    const c=$('#txtCount'); if(c) c.textContent=[...D.text].length+'/'+maxCharsFor(D&&D.pos);
-    const cl=document.querySelector('[data-txt-clear]'); if(cl) cl.hidden=!D.text.length;
+    const shown=clipTextFor(D.text, D.pos);
+    const t=$('#toks'); if(t) t.innerHTML=toksHTML(shown);
+    const c=$('#txtCount'); if(c) c.textContent=[...shown].length+'/'+maxCharsFor(D&&D.pos);
+    const cl=document.querySelector('[data-txt-clear]'); if(cl) cl.hidden=!shown.length;
   }
   renderStage(); syncTotals();
 }
@@ -8268,7 +8274,7 @@ function syncMonogramPlacement(){
 }
 function commitDraft(){
   if(!D||!D.pos||!hasContent(D)) return;
-  const pl={...D,id:ui.editId||('p'+(++S.uid)+Date.now().toString(36))};
+  const pl={...D,text:clipTextFor(D.text, D.pos),id:ui.editId||('p'+(++S.uid)+Date.now().toString(36))};
   if(ui.editId) S.placements=S.placements.map(p=>p.id===ui.editId?pl:p);
   else {
     const existing=primaryPlacement();
@@ -8846,7 +8852,6 @@ document.addEventListener('click',e=>{
     if(t.getAttribute('aria-disabled')==='true') return toast((POS[t.dataset.pos].s||POS[t.dataset.pos].n)+' already has a personalization');
     D.pos=t.dataset.pos; ui.forceView=null; ui.pop=null; ui.pview=viewFor(D.pos);
     const vv=viewers.pdp||viewers.m; if(vv) vv.want=null;
-    if(D.pos==='tag' && D.text){ D.text=(D.type==='mono'?sanitizeMono(D.text,TAG_MAX_CHARS):sanitize(D.text,TAG_MAX_CHARS)); }
     renderSheet(); return renderStage();
   }
   if(t.dataset.style){ D.type='text'; D.style=normalizeStyle(t.dataset.style); renderSheet(); return renderStage(); }
@@ -8874,15 +8879,17 @@ document.addEventListener('click',e=>{
 });
 function toggleTrayIcon(k){
   const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)];
-  if([...D.text].length>=maxCharsFor(D.pos)) return toast('Up to '+maxCharsFor(D.pos)+' characters');
-  D.text+=ch;
+  const shown=clipTextFor(D.text, D.pos);
+  if([...shown].length>=maxCharsFor(D.pos)) return toast('Up to '+maxCharsFor(D.pos)+' characters');
+  D.text=shown+ch;
   renderSheet(); textChanged(); const b=document.querySelector('[data-tic="'+k+'"]'); if(b) b.focus();
 }
 function removeTrayIcon(k){
   const ch=ICON_CH[ICONS.findIndex(i=>i.k===k)];
-  const idx=D.text.lastIndexOf(ch);
+  const shown=clipTextFor(D.text, D.pos);
+  const idx=shown.lastIndexOf(ch);
   if(idx<0) return;
-  D.text=D.text.slice(0,idx)+D.text.slice(idx+1);
+  D.text=shown.slice(0,idx)+shown.slice(idx+1);
   renderSheet(); textChanged();
   const b=document.querySelector('[data-tic-rm="'+k+'"]')||document.querySelector('[data-tic="'+k+'"]');
   if(b) b.focus();
@@ -8892,7 +8899,9 @@ document.addEventListener('input',e=>{
   if(viewers.m) viewers.m.want=null;
   if(e.target.id==='txt'){
     const lim=maxCharsFor(D.pos); const v=D.type==='mono'?sanitizeMono(e.target.value,lim):sanitize(e.target.value,lim);
-    e.target.value=v; D.text=v;
+    e.target.value=v;
+    const shown=clipTextFor(D.text, D.pos);
+    if(!(v===shown && [...(D.text||'')].length>[...shown].length)) D.text=v;
     try{ e.target.setSelectionRange(v.length,v.length); }catch(_){}
     textChanged();
     if(ui.tray&&D.type!=='mono'){ const tr=document.querySelector('.tray'); if(tr){ tr.outerHTML=trayHTML(true); } }
