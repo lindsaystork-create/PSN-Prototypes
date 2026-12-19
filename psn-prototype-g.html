@@ -2157,21 +2157,23 @@ body.proto-g .printpg{z-index:200}
     color:#111;font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;
   }
   body.proto-g .mx-title .ai-go svg{width:24px;height:24px;flex:none;display:block}
-    body.proto-g .mx.ai-open .ai-scrim{
+  body.proto-g .mx .ai-scrim:not([hidden]){
     display:block!important;position:absolute;inset:0;border:0;padding:0;
     background:rgba(20,18,16,.28);z-index:30;cursor:pointer;
+    opacity:0;transition:opacity .24s ease;
   }
-  body.proto-g .mx.ai-open .ai-chat{
+  body.proto-g .mx.ai-open .ai-scrim:not([hidden]){opacity:1}
+  body.proto-g .mx .ai-chat:not([hidden]){
     display:flex!important;flex-direction:column;
     position:absolute;left:0;right:0;bottom:0;z-index:31;
     height:min(88%,760px);max-height:calc(100% - 48px);
     background:#fff;border-radius:24px 24px 0 0;
     box-shadow:0 -10px 30px rgba(0,0,0,.12);
-    transform:translateY(104%);
+    transform:translateY(110%);
     transition:transform .32s cubic-bezier(.4,0,.2,1);
     padding:8px 0 calc(12px + env(safe-area-inset-bottom));
   }
-  body.proto-g .mx.ai-open .ai-chat{transform:none}
+  body.proto-g .mx.ai-open .ai-chat:not([hidden]){transform:none}
   body.proto-g .ai-grab{width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);margin:6px auto 8px}
   body.proto-g .ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px 8px}
   body.proto-g .ai-head h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.02em}
@@ -8887,11 +8889,14 @@ function restoreAiState(snap){
 }
 function openAiChat(){
   if(!aiMobile()||!ui.open) return;
+  clearTimeout(aiCloseT);
   ui.aiOpen=true; ui.aiBusy=false; ui.aiMsgs=[];
   ui.aiSnap=snapAiState();
   const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
-  if(chat) chat.hidden=false;
+  if(mx) mx.classList.remove('ai-open');
+  if(chat){ chat.hidden=false; chat.style.transform=''; }
   if(scrim) scrim.hidden=false;
+  if(chat) void chat.offsetWidth;
   if(mx) mx.classList.add('ai-open');
   const input=$('#aiMsg'); if(input) input.value='';
   renderAiThread(); syncAiSend();
@@ -8902,8 +8907,13 @@ function closeAiChat(refocus){
   ui.aiOpen=false; ui.aiBusy=false;
   const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
   if(mx) mx.classList.remove('ai-open');
-  if(chat) chat.hidden=true;
-  if(scrim) scrim.hidden=true;
+  const hideAiChat=()=>{
+    if(ui.aiOpen) return;
+    if(chat) chat.hidden=true;
+    if(scrim) scrim.hidden=true;
+  };
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) hideAiChat();
+  else aiCloseT=setTimeout(hideAiChat, 340);
   if(refocus){
     const btn=document.querySelector('.ai-go');
     if(btn) try{ btn.focus(); }catch(e){}
