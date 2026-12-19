@@ -2148,13 +2148,15 @@ body.proto-g .printpg{z-index:200}
 /* Mobile describe-your-suitcase entry and chat tray */
 .ai-go,.ai-chat,.ai-scrim,.ai-chat[hidden],.ai-scrim[hidden]{display:none!important}
 @media (max-width:820px){
-  body.proto-g .ai-go{
-    display:flex!important;align-items:center;justify-content:center;gap:8px;
-    width:100%;margin:0;padding:14px 16px 10px;
-    border:0;border-radius:0;background:transparent;color:#111;
-    font:inherit;font-size:17px;font-weight:500;line-height:1.2;cursor:pointer;
+  body.proto-g .mx-inspire{display:none!important}
+  body.proto-g .mx-title .ai-go{
+    display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+    width:auto;height:34px;margin:0;padding:0 14px 0 10px;
+    border:2px solid transparent;border-radius:17px;
+    background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f04e6e,#f5c542,#59c27d,#4aa3e8) border-box;
+    color:#111;font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;
   }
-  body.proto-g .ai-go svg{width:26px;height:26px;flex:none;display:block}
+  body.proto-g .mx-title .ai-go svg{width:18px;height:18px;flex:none;display:block}
     body.proto-g .mx.ai-open .ai-scrim{
     display:block!important;position:absolute;inset:0;border:0;padding:0;
     background:rgba(20,18,16,.28);z-index:30;cursor:pointer;
@@ -2162,7 +2164,7 @@ body.proto-g .printpg{z-index:200}
   body.proto-g .mx.ai-open .ai-chat{
     display:flex!important;flex-direction:column;
     position:absolute;left:0;right:0;bottom:0;z-index:31;
-    height:min(78%,640px);max-height:calc(100% - 72px);
+    height:min(88%,760px);max-height:calc(100% - 48px);
     background:#fff;border-radius:24px 24px 0 0;
     box-shadow:0 -10px 30px rgba(0,0,0,.12);
     transform:translateY(104%);
@@ -2184,6 +2186,11 @@ body.proto-g .printpg{z-index:200}
     border:1px solid #ddd;background:#fff;border-radius:999px;
     padding:10px 14px;font:inherit;font-size:14px;font-weight:400;cursor:pointer;color:#111;
   }
+  body.proto-g .ai-inspire{margin-top:22px}
+  body.proto-g .ai-inspire-h{margin:0 0 12px;font-size:16px;font-weight:500}
+  body.proto-g .ai-inspire-row{margin:0 -20px;padding:0 20px 4px}
+  body.proto-g .ai-inspire-row .insp-card{width:210px}
+  body.proto-g .ai-inspire-row .insp-card .btn{height:44px}
   body.proto-g .ai-msg{max-width:86%;margin:0 0 10px;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.35}
   body.proto-g .ai-msg.me{margin-left:auto;background:#111;color:#fff;border-bottom-right-radius:6px}
   body.proto-g .ai-msg.bot{background:#f4f2f0;color:#111;border-bottom-left-radius:6px}
@@ -2363,7 +2370,7 @@ body.proto-g .printpg{z-index:200}
         <button class="hb hb-x1" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <button class="hb hb-back" data-act="back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span class="hb-back-label">Close</span></button>
       </div>
-      <div class="mx-title"><span class="mx-name">The Studio Bigger Carry-On<b id="mxPrice"></b></span><button class="inspire mx-inspire" type="button" data-act="inspire">Inspiration</button><button class="mx-total" id="mxTotal" data-act="review"></button></div>
+      <div class="mx-title"><span class="mx-name">The Studio Bigger Carry-On<b id="mxPrice"></b></span><button class="inspire mx-inspire" type="button" data-act="inspire">Inspiration</button><button type="button" class="ai-go" data-act="ai-open"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="aiSpark" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6C445"/><stop offset=".28" stop-color="#F08AB4"/><stop offset=".58" stop-color="#7EB6F5"/><stop offset="1" stop-color="#F0A15A"/></linearGradient></defs><path fill="url(#aiSpark)" d="M18.2 2.4c.5 4.6 2.4 7.2 7.2 9.1-4.8 1.9-6.7 4.5-7.2 9.2-.5-4.7-2.4-7.3-7.2-9.2 4.8-1.9 6.7-4.5 7.2-9.1z"/><path fill="url(#aiSpark)" d="M8.1 18.2c.3 2.5 1.3 3.9 3.9 4.9-2.6 1-3.6 2.4-3.9 5-.3-2.6-1.3-4-3.9-5 2.6-1 3.6-2.4 3.9-4.9z"/></svg><span>Chat to customize</span></button><button class="mx-total" id="mxTotal" data-act="review"></button></div>
       <button class="hb hb-x2" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </header>
 
@@ -2395,7 +2402,7 @@ body.proto-g .printpg{z-index:200}
         <button class="sh-close" id="shClose" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <div class="sh-body" id="shBody"></div>
         <div class="sh-sub"><span>Subtotal</span><b id="shSub"></b></div>
-        <button type="button" class="ai-go" data-act="ai-open"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="aiSpark" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6C445"/><stop offset=".28" stop-color="#F08AB4"/><stop offset=".58" stop-color="#7EB6F5"/><stop offset="1" stop-color="#F0A15A"/></linearGradient></defs><path fill="url(#aiSpark)" d="M18.2 2.4c.5 4.6 2.4 7.2 7.2 9.1-4.8 1.9-6.7 4.5-7.2 9.2-.5-4.7-2.4-7.3-7.2-9.2 4.8-1.9 6.7-4.5 7.2-9.1z"/><path fill="url(#aiSpark)" d="M8.1 18.2c.3 2.5 1.3 3.9 3.9 4.9-2.6 1-3.6 2.4-3.9 5-.3-2.6-1.3-4-3.9-5 2.6-1 3.6-2.4 3.9-4.9z"/></svg><span>Chat to customize</span></button>
+        
         <div class="sh-bar sh-bar-tray">
           <button class="sh-nav sh-nav-prev" data-act="sec-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H7"/><path d="M12 6l-6 6 6 6"/></svg></button>
           <button class="btn rv-btn" id="rvBtn" data-act="confirm">Confirm</button>
@@ -8793,14 +8800,15 @@ document.addEventListener('keydown',e=>{
 });
 
 const AI_ICON="<svg viewBox=\"0 0 150 150\" aria-hidden=\"true\"><rect x=\"36.2\" y=\"32.4\" width=\"76.6\" height=\"101.4\" rx=\"9.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\"/><path fill=\"currentColor\" d=\"M67.2 5.2h15.6c5.4 0 9.4 3.8 9.4 9.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1 0-3.7 1.5-3.7 3.8V30H57.8V14.3c0-5.3 4-9.1 9.4-9.1z\"/><rect x=\"45\" y=\"137.2\" width=\"12.6\" height=\"7.4\" rx=\"3.2\" fill=\"currentColor\"/><rect x=\"91.2\" y=\"137.2\" width=\"12.6\" height=\"7.4\" rx=\"3.2\" fill=\"currentColor\"/><path fill=\"currentColor\" d=\"M69.6 60.2c1.1 8.2 4.4 13.1 13.4 16.6-9 3.4-12.3 8.4-13.4 16.8-1.2-8.4-4.5-13.4-13.5-16.8 9-3.5 12.3-8.4 13.5-16.6z\"/><path fill=\"currentColor\" d=\"M89.4 88.2c.7 4.6 2.5 7.3 7.4 9.2-4.9 1.9-6.7 4.6-7.4 9.3-.7-4.7-2.5-7.4-7.4-9.3 4.9-1.9 6.7-4.6 7.4-9.2z\"/></svg>";
-const AI_CHIPS=['I want my initials','I have colors in mind','General vibe i\'m going for','Randomize it','Fun icons please!'];
+const AI_CHIPS=['I want my initials','I have colors in mind','General vibe I\'m going for','Randomize it'];
 let aiFlareLoop=0, aiFlareT=0, aiApplyT=0, aiCloseT=0, aiFlareBoot=0;
 function aiMobile(){ return document.body.classList.contains('proto-g') && matchMedia('(max-width:820px)').matches; }
 function aiDescribeBtnHTML(){
   return '<button type="button" class="ai-go" data-act="ai-open"><span class="ai-ico" aria-hidden="true">'+AI_ICON+'<i class="ai-ico-rainbow"></i></span><span>Describe your perfect suitcase and we\'ll customize it for you</span></button>';
 }
 function aiThreadIntro(){
-  return '<p class="ai-intro">Let\'s get building. Choose a starting point or describe the suitcase you want.</p><div class="ai-chips">'+AI_CHIPS.map(c=>'<button type="button" class="ai-chip" data-ai-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+  const cards=INSPIRE.map(c=>'<article class="insp-card"><img src="'+c.img+'" alt=""><h4>'+esc(c.t)+'<span>'+esc(c.s)+'</span></h4><button class="btn" data-insp="'+c.id+'">'+(c.cta==='letters'?'Add your letters':'Add to cart '+money(c.p))+'</button></article>').join('');
+  return '<p class="ai-intro">What are you looking for?</p><div class="ai-chips">'+AI_CHIPS.map(c=>'<button type="button" class="ai-chip" data-ai-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><div class="ai-inspire"><p class="ai-inspire-h">Inspiration:</p><div class="insp-row ai-inspire-row">'+cards+'</div></div>';
 }
 function renderAiThread(){
   const box=$('#aiThread'); if(!box) return;
@@ -8835,7 +8843,6 @@ function openAiChat(){
   const input=$('#aiMsg'); if(input) input.value='';
   renderAiThread(); syncAiSend();
   clearInterval(aiFlareLoop); aiFlareLoop=0;
-  requestAnimationFrame(()=>{ if(input) try{ input.focus(); }catch(e){} });
 }
 function closeAiChat(refocus){
   clearTimeout(aiApplyT); clearTimeout(aiCloseT);
@@ -8929,7 +8936,6 @@ function syncAiDescribe(){
     clearInterval(aiFlareLoop); aiFlareLoop=0;
     return;
   }
-  if(ui.sec!=='text' && ui.aiOpen) closeAiChat(false);
   syncAiFlare();
   scheduleAiFlareLoop();
 }
@@ -9039,7 +9045,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='addon-details-add') return addonDetailsAdd();
   if(t.dataset.act==='print-open') return openPrintModal(t.getAttribute('data-print-type')||'text');
   if(t.dataset.act==='print-close') return closePrintModal();
-  if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; if(c.cta==='letters'){ ui.insp=false; render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
+  if(t.dataset.insp){ const c=INSPIRE.find(x=>x.id===t.dataset.insp); if(!c) return; const fromChat=!!ui.aiOpen; if(c.cta==='letters'){ ui.insp=false; if(fromChat){ closeAiChat(false); ui.sec='text'; ui.sheetOpen=true; } render(); return; } addToCart({kind:'combo',t:c.t,s:c.s,p:c.p,img:c.img}); ui.insp=false; if(fromChat) closeAiChat(false); render(); renderPDP(); return toast('Added to cart: '+money(c.p)); }
   if(!ui.open) return;
   const a=t.dataset.act;
   if(!a && ui.step==='edit' && D && t.closest('#sheet,#rail') && !t.closest('#shGrab')) faceDraft();
