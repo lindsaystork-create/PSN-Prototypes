@@ -1003,8 +1003,7 @@ body.proto-g{--buy:100%;--fn-w:96px}
   pointer-events:none;z-index:0;
 }
 .gallery .float-nav .fn-title,
-.gallery .float-nav .ri,
-.gallery .float-nav .fn-inspire{position:relative;z-index:1}
+.gallery .float-nav .ri{position:relative;z-index:1}
 .gallery .float-nav .ri.on{
   background:transparent;box-shadow:none;
 }
@@ -1033,15 +1032,6 @@ body.proto-g{--buy:100%;--fn-w:96px}
 .gallery .float-nav .pie{
   display:block;width:18px;height:18px;border-radius:50%;
   background:conic-gradient(#2bb3a3 0 33.33%, #f0c43a 0 66.66%, #e56b8a 0);
-}
-.gallery .float-nav .fn-inspire{
-  margin:2px 0 0;width:100%;padding:6px 4px;border-radius:999px;border:1px solid transparent;
-  background:#fff;font-size:12px;font-weight:500;letter-spacing:.01em;cursor:pointer;
-  box-shadow:0 1px 4px rgba(0,0,0,.08);
-  background:
-    linear-gradient(#fff,#fff) padding-box,
-    linear-gradient(90deg,#ff6b9a,#ffb347,#5fd0b5,#7ec8ff) border-box;
-  border:1.5px solid transparent;
 }
 body:not(.perso-open) .gallery .float-nav .ri.on{background:transparent;box-shadow:none}
 body:not(.perso-open) .gallery .float-nav .ri.on .rl{font-weight:400}
@@ -2384,7 +2374,6 @@ body.proto-g .printpg{z-index:200}
       <button class="ri" type="button" data-open data-jump="text" data-sec="text" aria-label="Add Text/Icon"><span class="ric ric-t">T</span><span class="rl">Add Text/Icon</span></button>
       <button class="ri" type="button" data-open data-jump="colors" data-sec="colors" aria-label="Custom Parts"><span class="ric"><i class="pie" aria-hidden="true"></i></span><span class="rl">Custom Parts</span></button>
       <button class="ri" type="button" data-open data-jump="addons" data-sec="addons" aria-label="Add-ons"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="rl">Add-ons</span></button>
-      <button class="fn-inspire inspire" type="button" data-act="inspire">Inspiration</button>
     </nav>
   </section>
   <section class="info-bot">
