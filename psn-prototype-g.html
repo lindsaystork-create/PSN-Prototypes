@@ -2210,6 +2210,8 @@ body.proto-g .printpg{z-index:200}
   }
   body.proto-g .ai-compose .ai-ico{width:22px;height:22px}
   body.proto-g .ai-compose .ai-ico svg{width:22px;height:22px}
+  body.proto-g .ai-compose .ai-ico-spark{display:none}
+  body.proto-g .ai-compose .ai-ico-case{display:block}
   body.proto-g .ai-compose input{
     flex:1;min-width:0;border:0;outline:none;font:inherit;font-size:16px;background:transparent;color:#111;
   }
@@ -2223,6 +2225,83 @@ body.proto-g .printpg{z-index:200}
   body.proto-g .mx.ai-open .rail,
   body.proto-g .mx.ai-open .mx-top{pointer-events:none}
 }
+@media (min-width:821px){
+  body.proto-g #buyFlyoutHost .desk-ai-go{
+    display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+    position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;
+    width:auto;height:36px;margin:0;padding:0 14px 0 10px;
+    border:2px solid transparent;border-radius:18px;
+    background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f04e6e,#f5c542,#59c27d,#4aa3e8) border-box;
+    color:#111;font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;
+  }
+  body.proto-g #buyFlyoutHost .desk-ai-go svg{width:20px;height:20px;flex:none;display:block}
+  body.proto-g #buyFlyoutHost #shBody{padding-top:64px!important}
+  body.proto-g #buyFlyoutHost .sh-close{top:12px;right:12px}
+  body.proto-g .sheet.ai-chat-open .sh-tray{display:none!important}
+  body.proto-g #buyFlyoutHost .ai-chat:not([hidden]){
+    display:flex!important;flex-direction:column;
+    position:relative;inset:auto;z-index:2;
+    width:100%;height:auto;min-height:560px;max-height:none;
+    background:#fff;border-radius:16px;box-shadow:none;
+    transform:none;transition:none;
+    padding:16px 0 18px;
+  }
+  body.proto-g #buyFlyoutHost .ai-grab,
+  body.proto-g #buyFlyoutHost .ai-head h2,
+  body.proto-g #buyFlyoutHost .ai-reset{display:none!important}
+  body.proto-g #buyFlyoutHost .ai-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px 8px;
+  }
+  body.proto-g #buyFlyoutHost .ai-back{
+    width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
+    background:#f3f1ef;color:#111;display:grid;place-items:center;padding:0;
+  }
+  body.proto-g #buyFlyoutHost .ai-back svg{width:18px;height:18px;display:block}
+  body.proto-g #buyFlyoutHost .ai-close{
+    width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;
+    background:transparent;color:#111;display:grid;place-items:center;padding:0;
+  }
+  body.proto-g #buyFlyoutHost .ai-close svg{width:20px;height:20px;display:block}
+  body.proto-g #buyFlyoutHost .ai-thread{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 20px 16px}
+  body.proto-g #buyFlyoutHost .ai-intro{margin:8px 0 16px;font-size:20px;line-height:1.3;color:#111;font-weight:400}
+  body.proto-g #buyFlyoutHost .ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+  body.proto-g #buyFlyoutHost .ai-chip{
+    border:1px solid #ddd;background:#fff;border-radius:999px;
+    padding:10px 14px;font:inherit;font-size:14px;font-weight:400;cursor:pointer;color:#111;
+  }
+  body.proto-g #buyFlyoutHost .ai-inspire{margin-top:28px}
+  body.proto-g #buyFlyoutHost .ai-inspire-h{margin:0 0 14px;font-size:16px;font-weight:500}
+  body.proto-g #buyFlyoutHost .ai-inspire-row{justify-content:flex-start;overflow-x:auto;margin:0 -20px;padding:0 20px 4px}
+  body.proto-g #buyFlyoutHost .ai-inspire-row .insp-card{width:168px}
+  body.proto-g #buyFlyoutHost .ai-inspire-row .insp-card img{border-radius:12px}
+  body.proto-g #buyFlyoutHost .ai-inspire-row .insp-card h4{font-size:13px;margin:10px 0 12px}
+  body.proto-g #buyFlyoutHost .ai-inspire-row .insp-card .btn{
+    width:100%;min-width:0;height:40px;padding:0 10px;border-radius:20px;
+    background:#fff;color:#111;border:1.5px solid #111;font-size:12px;
+  }
+  body.proto-g #buyFlyoutHost .ai-msg{max-width:86%;margin:0 0 10px;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.35}
+  body.proto-g #buyFlyoutHost .ai-msg.me{margin-left:auto;background:#111;color:#fff;border-bottom-right-radius:6px}
+  body.proto-g #buyFlyoutHost .ai-msg.bot{background:#f4f2f0;color:#111;border-bottom-left-radius:6px}
+  body.proto-g #buyFlyoutHost .ai-compose{
+    display:flex;align-items:center;gap:8px;
+    margin:0 16px;padding:6px 6px 6px 14px;
+    border:1px solid #e4e1de;border-radius:999px;background:#fff;
+  }
+  body.proto-g #buyFlyoutHost .ai-compose .ai-ico-case{display:none}
+  body.proto-g #buyFlyoutHost .ai-compose .ai-ico-spark{width:22px;height:22px;display:grid;place-items:center}
+  body.proto-g #buyFlyoutHost .ai-compose .ai-ico-spark svg{width:22px;height:22px;display:block}
+  body.proto-g #buyFlyoutHost .ai-compose input{
+    flex:1;min-width:0;border:0;outline:none;font:inherit;font-size:16px;background:transparent;color:#111;
+  }
+  body.proto-g #buyFlyoutHost .ai-send{
+    width:36px;height:36px;border:0;border-radius:50%;background:#111;color:#fff;
+    display:grid;place-items:center;cursor:pointer;flex:none;
+  }
+  body.proto-g #buyFlyoutHost .ai-send:disabled{opacity:.35;cursor:default}
+  body.proto-g #buyFlyoutHost .ai-send svg{width:16px;height:16px}
+}
+.ai-back,.ai-ico-spark{display:none}
 
 
 /* Desktop PDP 3D loading state */
@@ -2453,6 +2532,7 @@ body.proto-g .printpg{z-index:200}
       <section class="sheet" id="sheet" aria-live="polite">
         <div class="sh-tray" id="shTray">
         <button class="sh-grab" id="shGrab" type="button" data-act="sheet-toggle" aria-label="Drag to dismiss panel" aria-expanded="true"><span></span></button>
+        <button type="button" class="ai-go desk-ai-go" data-act="ai-open"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="aiSparkDesk" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6C445"/><stop offset=".28" stop-color="#F08AB4"/><stop offset=".58" stop-color="#7EB6F5"/><stop offset="1" stop-color="#F0A15A"/></linearGradient></defs><path fill="url(#aiSparkDesk)" d="M18.2 2.4c.5 4.6 2.4 7.2 7.2 9.1-4.8 1.9-6.7 4.5-7.2 9.2-.5-4.7-2.4-7.3-7.2-9.2 4.8-1.9 6.7-4.5 7.2-9.1z"/><path fill="url(#aiSparkDesk)" d="M8.1 18.2c.3 2.5 1.3 3.9 3.9 4.9-2.6 1-3.6 2.4-3.9 5-.3-2.6-1.3-4-3.9-5 2.6-1 3.6-2.4 3.9-4.9z"/></svg><span>Chat to create</span></button>
         <button class="sh-close" id="shClose" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <div class="sh-body" id="shBody"></div>
         <div class="sh-sub"><span>Subtotal</span><b id="shSub"></b></div>
@@ -2475,6 +2555,7 @@ body.proto-g .printpg{z-index:200}
     <section class="ai-chat" id="aiChat" role="dialog" aria-modal="true" aria-labelledby="aiTitle" hidden>
       <div class="ai-grab" aria-hidden="true"></div>
       <div class="ai-head">
+        <button type="button" class="ai-back" data-act="ai-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h2 id="aiTitle">Make it yours</h2>
         <div class="ai-head-actions">
           <button type="button" class="ai-reset" data-act="ai-reset">Start over</button>
@@ -2483,7 +2564,7 @@ body.proto-g .printpg{z-index:200}
       </div>
       <div class="ai-thread" id="aiThread"></div>
       <form class="ai-compose" id="aiForm">
-        <span class="ai-ico" aria-hidden="true"><svg viewBox="0 0 150 150" aria-hidden="true"><rect x="36.2" y="32.4" width="76.6" height="101.4" rx="9.2" fill="none" stroke="currentColor" stroke-width="6"/><path fill="currentColor" d="M67.2 5.2h15.6c5.4 0 9.4 3.8 9.4 9.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1 0-3.7 1.5-3.7 3.8V30H57.8V14.3c0-5.3 4-9.1 9.4-9.1z"/><rect x="45" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><rect x="91.2" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><path fill="currentColor" d="M69.6 60.2c1.1 8.2 4.4 13.1 13.4 16.6-9 3.4-12.3 8.4-13.4 16.8-1.2-8.4-4.5-13.4-13.5-16.8 9-3.5 12.3-8.4 13.5-16.6z"/><path fill="currentColor" d="M89.4 88.2c.7 4.6 2.5 7.3 7.4 9.2-4.9 1.9-6.7 4.6-7.4 9.3-.7-4.7-2.5-7.4-7.4-9.3 4.9-1.9 6.7-4.6 7.4-9.2z"/></svg></span>
+        <span class="ai-ico ai-ico-spark" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="aiSparkCompose" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6C445"/><stop offset=".28" stop-color="#F08AB4"/><stop offset=".58" stop-color="#7EB6F5"/><stop offset="1" stop-color="#F0A15A"/></linearGradient></defs><path fill="url(#aiSparkCompose)" d="M18.2 2.4c.5 4.6 2.4 7.2 7.2 9.1-4.8 1.9-6.7 4.5-7.2 9.2-.5-4.7-2.4-7.3-7.2-9.2 4.8-1.9 6.7-4.5 7.2-9.1z"/><path fill="url(#aiSparkCompose)" d="M8.1 18.2c.3 2.5 1.3 3.9 3.9 4.9-2.6 1-3.6 2.4-3.9 5-.3-2.6-1.3-4-3.9-5 2.6-1 3.6-2.4 3.9-4.9z"/></svg></span><span class="ai-ico ai-ico-case" aria-hidden="true"><svg viewBox="0 0 150 150" aria-hidden="true"><rect x="36.2" y="32.4" width="76.6" height="101.4" rx="9.2" fill="none" stroke="currentColor" stroke-width="6"/><path fill="currentColor" d="M67.2 5.2h15.6c5.4 0 9.4 3.8 9.4 9.1V30h-6.1V15.1c0-2.3-1.6-3.8-3.7-3.8H67.6c-2.1 0-3.7 1.5-3.7 3.8V30H57.8V14.3c0-5.3 4-9.1 9.4-9.1z"/><rect x="45" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><rect x="91.2" y="137.2" width="12.6" height="7.4" rx="3.2" fill="currentColor"/><path fill="currentColor" d="M69.6 60.2c1.1 8.2 4.4 13.1 13.4 16.6-9 3.4-12.3 8.4-13.4 16.8-1.2-8.4-4.5-13.4-13.5-16.8 9-3.5 12.3-8.4 13.5-16.6z"/><path fill="currentColor" d="M89.4 88.2c.7 4.6 2.5 7.3 7.4 9.2-4.9 1.9-6.7 4.6-7.4 9.3-.7-4.7-2.5-7.4-7.4-9.3 4.9-1.9 6.7-4.6 7.4-9.2z"/></svg></span>
         <input id="aiMsg" type="text" maxlength="140" autocomplete="off" placeholder="Write a message" aria-label="Describe your suitcase">
         <button type="submit" class="ai-send" data-act="ai-send" aria-label="Send" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
@@ -8871,9 +8952,21 @@ function aiMobile(){ return document.body.classList.contains('proto-g') && match
 function aiDescribeBtnHTML(){
   return '<button type="button" class="ai-go" data-act="ai-open"><span class="ai-ico" aria-hidden="true">'+AI_ICON+'<i class="ai-ico-rainbow"></i></span><span>Describe your perfect suitcase and we\'ll customize it for you</span></button>';
 }
+function aiDesktop(){ return document.body.classList.contains('proto-g') && matchMedia('(min-width:821px)').matches; }
+function placeAiChat(){
+  const chat=$('#aiChat'), mx=$('#mx');
+  if(!chat||!mx) return;
+  if(aiDesktop() && ui.open){
+    const sheet=document.querySelector('#buyFlyoutHost .sheet');
+    if(sheet && chat.parentElement!==sheet) sheet.appendChild(chat);
+  }else if(chat.parentElement!==mx){
+    mx.appendChild(chat);
+  }
+}
 function aiThreadIntro(){
-  const cards=INSPIRE.map(c=>'<article class="insp-card"><img src="'+c.img+'" alt=""><h4>'+esc(c.t)+'<span>'+esc(c.s)+'</span></h4><button class="btn" data-insp="'+c.id+'">'+(c.cta==='letters'?'Add your letters':'Add to cart '+money(c.p))+'</button></article>').join('');
-  return '<p class="ai-intro">What are you looking for?</p><div class="ai-chips">'+AI_CHIPS.map(c=>'<button type="button" class="ai-chip" data-ai-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><div class="ai-inspire"><p class="ai-inspire-h">Inspiration:</p><div class="insp-row ai-inspire-row">'+cards+'</div></div>';
+  const desk=aiDesktop();
+  const cards=INSPIRE.map(c=>'<article class="insp-card"><img src="'+c.img+'" alt=""><h4>'+esc(c.t)+'<span>'+esc(c.s)+'</span></h4><button class="btn" data-insp="'+c.id+'">'+(c.cta==='letters'?(desk?'Add your text':'Add your letters'):'Add to cart '+money(c.p))+'</button></article>').join('');
+  return '<p class="ai-intro">What are you looking for?</p><div class="ai-chips">'+AI_CHIPS.map(c=>'<button type="button" class="ai-chip" data-ai-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><div class="ai-inspire"><p class="ai-inspire-h">'+(desk?'Or start with our favorite combinations:':'Inspiration:')+'</p><div class="insp-row ai-inspire-row">'+cards+'</div></div>';
 }
 function renderAiThread(){
   const box=$('#aiThread'); if(!box) return;
@@ -8898,16 +8991,25 @@ function restoreAiState(snap){
   renderPDP(); renderSheet(); renderStage(); syncTotals();
 }
 function openAiChat(){
-  if(!aiMobile()||!ui.open) return;
+  if((!aiMobile() && !aiDesktop())||!ui.open) return;
   clearTimeout(aiCloseT);
   ui.aiOpen=true; ui.aiBusy=false; ui.aiMsgs=[];
   ui.aiSnap=snapAiState();
+  placeAiChat();
   const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
-  if(mx) mx.classList.remove('ai-open');
-  if(chat){ chat.hidden=false; chat.style.transform=''; }
-  if(scrim) scrim.hidden=false;
-  if(chat) void chat.offsetWidth;
-  if(mx) mx.classList.add('ai-open');
+  const sheet=document.querySelector('#buyFlyoutHost .sheet');
+  if(aiDesktop()){
+    if(chat){ chat.hidden=false; chat.style.transform=''; }
+    if(scrim) scrim.hidden=true;
+    if(sheet) sheet.classList.add('ai-chat-open');
+    if(mx) mx.classList.add('ai-open');
+  }else{
+    if(mx) mx.classList.remove('ai-open');
+    if(chat){ chat.hidden=false; chat.style.transform=''; }
+    if(scrim) scrim.hidden=false;
+    if(chat) void chat.offsetWidth;
+    if(mx) mx.classList.add('ai-open');
+  }
   const input=$('#aiMsg'); if(input) input.value='';
   renderAiThread(); syncAiSend();
   clearInterval(aiFlareLoop); aiFlareLoop=0;
@@ -8917,15 +9019,17 @@ function closeAiChat(refocus){
   ui.aiOpen=false; ui.aiBusy=false;
   const chat=$('#aiChat'), scrim=$('#aiScrim'), mx=$('#mx');
   if(mx) mx.classList.remove('ai-open');
+  const sheet=document.querySelector('.sheet.ai-chat-open');
+  if(sheet) sheet.classList.remove('ai-chat-open');
   const hideAiChat=()=>{
     if(ui.aiOpen) return;
     if(chat) chat.hidden=true;
     if(scrim) scrim.hidden=true;
   };
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches) hideAiChat();
+  if(aiDesktop() || matchMedia('(prefers-reduced-motion:reduce)').matches) hideAiChat();
   else aiCloseT=setTimeout(hideAiChat, 340);
   if(refocus){
-    const btn=document.querySelector('.ai-go');
+    const btn=[...document.querySelectorAll('.ai-go')].find(b=>b.offsetParent);
     if(btn) try{ btn.focus(); }catch(e){}
   }
   scheduleAiFlareLoop();
@@ -9004,7 +9108,7 @@ function scheduleAiFlareLoop(){
   aiFlareLoop=setInterval(playAiFlare, 10000);
 }
 function syncAiDescribe(){
-  if(!aiMobile()||!ui.open){
+  if((!aiMobile() && !aiDesktop())||!ui.open){
     if(ui.aiOpen) closeAiChat(false);
     clearInterval(aiFlareLoop); aiFlareLoop=0;
     return;
@@ -9025,7 +9129,8 @@ document.addEventListener('click',e=>{
   if(ui.open&&ui.tray&&!e.target.closest('.tray')&&!e.target.closest('[data-tray]')){ dismissIconTray(); return; }
   const t=e.target.closest('button,label,[data-open],[data-act],[data-tog],[data-tog-x]'); if(!t) return;
   if(t.dataset.act==='ai-open'){ openAiChat(); return; }
-  if(t.dataset.act==='ai-close'){ closeAiChat(true); return; }
+  if(t.dataset.act==='ai-back'){ closeAiChat(true); return; }
+  if(t.dataset.act==='ai-close'){ if(aiDesktop()){ closeAiChat(false); closeModal(); } else closeAiChat(true); return; }
   if(t.dataset.act==='ai-reset'){ resetAiChat(); return; }
   if(t.dataset.act==='ai-send'){ e.preventDefault(); sendAiChat(); return; }
   if(t.dataset.aiChip){ sendAiChat(t.dataset.aiChip); return; }
@@ -9518,7 +9623,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
   if(e.target && e.target.id==='aiForm'){ e.preventDefault(); sendAiChat(); }
 });
-window.addEventListener('resize',()=>{ if(ui.aiOpen && !aiMobile()) closeAiChat(false); });
+window.addEventListener('resize',()=>{ if(!ui.aiOpen) return; if(aiMobile()||aiDesktop()) placeAiChat(); else closeAiChat(false); });
 
 </script>
 </body>
