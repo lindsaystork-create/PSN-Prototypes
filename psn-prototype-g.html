@@ -2215,9 +2215,41 @@ body.proto-g .printpg{z-index:200}
   body.proto-g .mx.ai-open .mx-top{pointer-events:none}
 }
 
+
+/* Desktop PDP 3D loading state */
+.pdp-3d-load{display:none}
+@media (min-width:821px){
+  .pdp-3d-load{
+    display:grid;place-items:center;
+    position:absolute;inset:0;z-index:4;
+    pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .28s ease, visibility 0s linear .28s;
+  }
+  body.pdp-3d-loading .pdp-3d-load{opacity:1;visibility:visible;transition:opacity .2s ease, visibility 0s}
+  body.pdp-3d-loading .gallery #pdpSuit,
+  body.pdp-3d-loading .gallery .v3d-in,
+  body.pdp-3d-loading .gallery .view-toggle,
+  body.pdp-3d-loading .gallery .interior-toggle{opacity:0}
+  .gallery #pdpSuit{transition:opacity .35s ease}
+  .pdp-3d-load-icon{
+    width:92px;height:92px;display:block;position:relative;overflow:hidden;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M25.2%2019.2v-4.4c0-2.15%201.55-3.7%203.7-3.7h6.2c2.15%200%203.7%201.55%203.7%203.7v4.4%22%2F%3E%3Crect%20x%3D%2213.4%22%20y%3D%2218.6%22%20width%3D%2237.2%22%20height%3D%2237.4%22%20rx%3D%228.2%22%2F%3E%3Cpath%20d%3D%22M23.6%2029.1c.55%204.55%202.45%207.05%207.05%208.95-4.6%201.9-6.5%204.4-7.05%208.95-.55-4.55-2.45-7.05-7.05-8.95%204.6-1.9%206.5-4.4%207.05-8.95z%22%2F%3E%3Cpath%20d%3D%22M35.6%2034.2c.28%202.15%201.22%203.35%203.4%204.25-2.18.9-3.12%202.1-3.4%204.25-.28-2.15-1.22-3.35-3.4-4.25%202.18-.9%203.12-2.1%203.4-4.25z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M25.2%2019.2v-4.4c0-2.15%201.55-3.7%203.7-3.7h6.2c2.15%200%203.7%201.55%203.7%203.7v4.4%22%2F%3E%3Crect%20x%3D%2213.4%22%20y%3D%2218.6%22%20width%3D%2237.2%22%20height%3D%2237.4%22%20rx%3D%228.2%22%2F%3E%3Cpath%20d%3D%22M23.6%2029.1c.55%204.55%202.45%207.05%207.05%208.95-4.6%201.9-6.5%204.4-7.05%208.95-.55-4.55-2.45-7.05-7.05-8.95%204.6-1.9%206.5-4.4%207.05-8.95z%22%2F%3E%3Cpath%20d%3D%22M35.6%2034.2c.28%202.15%201.22%203.35%203.4%204.25-2.18.9-3.12%202.1-3.4%204.25-.28-2.15-1.22-3.35-3.4-4.25%202.18-.9%203.12-2.1%203.4-4.25z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;
+    
+  }
+  .pdp-3d-load-icon::before{
+    content:"";position:absolute;inset:-40%;
+    background:conic-gradient(from 0deg,#f04e6e,#f5c542,#59c27d,#4aa3e8,#c77dff,#f04e6e);
+    animation:pdp-load-spin 1.15s linear infinite;
+  }
+  @keyframes pdp-load-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    .pdp-3d-load-icon::before{animation-duration:2.8s}
+  }
+}
 </style>
 </head>
-<body class="proto-g">
+<body class="proto-g pdp-3d-loading">
 
 <header class="site">
   <div class="l"><button aria-label="Menu"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h22M3 14h22M3 20h22"/></svg></button><button aria-label="Search"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M17.5 17.5L25 25"/></svg></button></div>
@@ -2237,6 +2269,9 @@ body.proto-g .printpg{z-index:200}
   <section class="gallery" aria-label="Product image">
     
     <div id="pdpSuit" class="v3d"></div>
+    <div class="pdp-3d-load" role="status" aria-live="polite" aria-label="Loading suitcase">
+      <span class="pdp-3d-load-icon" aria-hidden="true"></span>
+    </div>
     <div class="v3d v3d-in" id="mV3dIn" aria-hidden="true"></div>
     <img class="interior-photo" id="interiorPhoto" alt="" aria-hidden="true" decoding="async">
     <div class="inov" id="mOvl" aria-hidden="true"><canvas id="ovlPanel"></canvas><canvas id="ovlCubes"></canvas></div>
@@ -7477,12 +7512,20 @@ function scheduleOverlayLayout(){
   OVL.raf=requestAnimationFrame(tick);
 }
 window.addEventListener('resize',()=>{ if(showingInterior()) scheduleOverlayLayout(); });
+let pdpLoadReady=false, pdpLoadMinDone=false, pdpLoadTimer=0;
+function revealPdpWhenReady(){
+  if(pdpLoadReady && pdpLoadMinDone) document.body.classList.remove('pdp-3d-loading');
+}
+function markPdpLoadReady(){
+  pdpLoadReady=true;
+  revealPdpWhenReady();
+}
 function initViewer(key,sel){
   const el=document.querySelector(sel);
   try{
     if(!window.Car3D) throw 0;
-    Car3D.create(el,{glb:glbBuf()}).then(v=>{ viewers[key]=v; v.tok=0; v.want=null; v.onYaw(()=>{syncBtn(key); if(key==='m'||(key==='pdp'&&useBuyFlyout()&&ui.open)) updatePins();}); if(key==='pdp'&&useBuyFlyout()) viewers.m=v; key==='m'?onMReady():renderPDP(); if(key==='pdp'&&ui.open) renderStage(); }).catch(e=>{ NO3D=true; console.warn(e); key==='m'?onMReady():renderPDP(); });
-  }catch(e){ NO3D=true; if(key==='m') onMReady(); else renderPDP(); }
+    Car3D.create(el,{glb:glbBuf()}).then(v=>{ viewers[key]=v; v.tok=0; v.want=null; v.onYaw(()=>{syncBtn(key); if(key==='m'||(key==='pdp'&&useBuyFlyout()&&ui.open)) updatePins();}); if(key==='pdp'&&useBuyFlyout()) viewers.m=v; key==='m'?onMReady():renderPDP(); if(key==='pdp'&&ui.open) renderStage(); if(key==='pdp') markPdpLoadReady(); }).catch(e=>{ NO3D=true; console.warn(e); key==='m'?onMReady():renderPDP(); if(key==='pdp') markPdpLoadReady(); });
+  }catch(e){ NO3D=true; if(key==='m') onMReady(); else renderPDP(); if(key==='pdp') markPdpLoadReady(); }
 }
 function ensureModalViewer(){
   if(NO3D){ renderStage(); return; }
@@ -9397,6 +9440,7 @@ window.addEventListener('resize', ()=>{ try{ mountInteriorHosts(); if(showingInt
   }, true);
 })();
 
+pdpLoadTimer=setTimeout(()=>{ pdpLoadMinDone=true; revealPdpWhenReady(); }, 1800);
 initViewer('pdp','#pdpSuit'); renderPDP();
 let fnFlareT=0, fnFlareLoop=0;
 function playFnFlare(){
