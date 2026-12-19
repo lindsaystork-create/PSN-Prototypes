@@ -1422,6 +1422,8 @@ body.proto-g .cc-banner{margin:0 0 4px}
   body.proto-g .tog-row:first-of-type{border-top:0;padding-top:4px}
   body.proto-g .tog-row .nm{font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   body.proto-g .tog-row .nm>span:not(.price-tag){font-weight:400;color:var(--ink-2)}
+  body.proto-g .sh-sec > .part-label{font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;color:var(--ink)}
+  body.proto-g .sh-sec > .part-label > span{font-weight:400;color:var(--ink-2)}
   body.proto-g .sh-sec > .sh-reveal{
     margin:12px 0 0;
     padding-bottom:12px;
@@ -8150,7 +8152,7 @@ function sheetHTML(){
         ${colorsBlock('Luggage Tag',S.monogram?S.tagColor:null,MONOGRAM_PRICE,'tagc','monogram')}
       </div>`;
     } else {
-      h+=`<div class="eyebrow">Luggage color:<span>${suitName()}</span></div>`+dots(SUITS,S.suit,'suitc');
+      h+=`<div class="nm part-label">Luggage color:<span>${suitName()}</span></div>`+dots(SUITS,S.suit,'suitc');
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.wheels}" aria-label="Custom wheels" data-tog="wheels"><div class="nm">Custom wheels${S.wheels?`:<span>${ink(S.wheels).n}</span>`:''} <span class="price-tag ${S.wheels?'on':''}">+${money(WHEELS_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
       if(S.wheels) h+=`<div class="sh-reveal" data-reveal="wheels">${dots(partInks(),S.wheels,'wheel')}<p class="assembly">Assembly required. Ships separately.</p></div>`;
       h+=`<div class="tog-row" role="switch" tabindex="0" aria-checked="${!!S.handles}" aria-label="Custom handle" data-tog="handles"><div class="nm">Custom handle${S.handles?`:<span>${ink(S.handles).n}</span>`:''} <span class="price-tag ${S.handles?'on':''}">+${money(HANDLES_PRICE)}</span></div><span class="switch" aria-hidden="true"></span></div>`;
