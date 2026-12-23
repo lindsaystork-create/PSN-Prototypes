@@ -100,7 +100,7 @@ body.has-perso .cta-a .btn{width:100%}
 .printpg{display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
 body.print-open .printpg{display:flex}
 .print-sheet{width:100%;max-width:560px;max-height:min(92vh,860px);background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.18)}
-.print-h{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 56px;border-bottom:1px solid var(--line);flex:none}
+.print-h{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 56px;border-bottom:0;flex:none}
 .print-h span{font-size:16px;font-weight:500}
 .print-h .print-back,.print-h .xbtn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f0eeec;border:0;cursor:pointer;font-size:22px;line-height:1;color:var(--ink)}
 .print-h .print-back{left:12px;font-size:18px}
@@ -782,6 +782,13 @@ body.cta-flare .cta-p::before{
 
 /* subtotal + review on the first step */
 .sh-sub{display:none}
+@media (max-width:820px){
+  .sh-sub{display:flex;justify-content:space-between;align-items:baseline;flex:none;font-size:14px;color:var(--ink-2);padding:10px 20px 2px;background:#fff}
+  .sh-sub b{color:var(--ink);font-weight:500}
+  .sh-bar-dock{flex-direction:column;align-items:stretch;gap:8px}
+  .sh-sub-dock{padding:0 4px;background:transparent}
+  .mx[data-step="edit"].sheet-closed{--vb:calc(112px + env(safe-area-inset-bottom,0px))}
+}
 .p1-rv{display:none}
 .mx.has-review .p1-rv{display:flex;flex-direction:column;gap:6px;width:min(272px,calc(100% - 32px))}
 .p1-rv .btn{height:48px;letter-spacing:.1em}
@@ -1462,7 +1469,11 @@ body.proto-g .cc-banner{margin:0 0 4px}
   body.proto-g .addon-card .lbl{font-size:11px;font-weight:500;line-height:1.1;margin:0;padding:0}
   body.proto-g .addon-cubes .addon-card{width:72px}
   body.proto-g .addon-cubes .addon-card .viz{height:auto;aspect-ratio:1}
-  body.proto-g .addon-sec .ao-sale{margin:0 0 10px}
+  body.proto-g .addon-sec .ao-sale{
+    margin:0 0 12px;padding:12px 14px;border-radius:8px;background:#e3ddd6;
+    font-size:14px;font-weight:400;color:#111;line-height:1.4;box-sizing:border-box;
+  }
+  body.proto-g .addon-sec .ao-sale b{font-weight:500}
 }
 body.proto-g .ao-tray{margin-top:4px;border-top:0}
 body.proto-g .ao-tray > .acc-item:first-child{border-top:0}
@@ -1677,7 +1688,7 @@ body.proto-g .adm-acc:last-child{border-bottom:0}
 body.proto-g .adm-acc-h{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 0;border:0;background:none;cursor:pointer;font:inherit;
-  font-size:14px;font-weight:500;color:#111;text-align:left;
+  font-size:16px;font-weight:500;color:#111;text-align:left;
 }
 body.proto-g .adm-acc-h .pm{font-size:18px;font-weight:400;line-height:1;color:#111}
 body.proto-g .adm-acc-b{
@@ -1881,7 +1892,7 @@ body.proto-g .printpg{z-index:200}
   body.proto-g .print-h{
     min-height:44px!important;
     padding:6px 48px 8px!important;
-    border-bottom-color:rgba(0,0,0,.06)!important;
+    border-bottom:0!important;
   }
   body.proto-g .print-h span{font-size:15px!important}
   body.proto-g .print-h .print-back,
@@ -2575,6 +2586,7 @@ body.proto-g .printpg{z-index:200}
         <button type="button" class="sh-cancel" data-act="close">Cancel</button>
         </div>
         <div class="sh-bar sh-bar-dock" aria-hidden="true">
+          <div class="sh-sub sh-sub-dock"><span>Subtotal</span><b></b></div>
           <button class="btn rv-btn" data-act="confirm">Confirm</button>
         </div>
       </section>
@@ -8147,7 +8159,7 @@ function syncTotals(){
     if(!ui.sheetOpen && ui.sec==='text') label='Add customization to continue';
     else label=confirmHint();
   }
-  $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t;
+  $('#mxTotal').textContent='Total '+t; $('#shSub').textContent=t; $('#p1Sub').textContent=t; document.querySelectorAll('.sh-sub-dock b').forEach(el=>{ el.textContent=t; });
   $('#mxTotal').disabled=!ok;
   document.querySelectorAll('.rv-btn,[data-act="confirm"]').forEach(b=>{ b.disabled=!ok; b.textContent=label; });
   syncSecNav();
@@ -8628,7 +8640,12 @@ function printTypeOf(p){
 }
 function printInfoHTML(type){
   const info=PRINT_INFO[type]||PRINT_INFO.text;
-  const imgs=[INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img].filter(Boolean);
+  /* Mobile uses one image placeholder; desktop keeps the two-image layout. */
+  const mobile=matchMedia('(max-width:820px)').matches;
+  const imgs=(mobile
+    ? [INSPIRE[0]&&INSPIRE[0].img]
+    : [INSPIRE[0]&&INSPIRE[0].img, INSPIRE[1]&&INSPIRE[1].img]
+  ).filter(Boolean);
   const imgHtml=imgs.map(src=>`<img src="${src}" alt="Example of ${esc(info.title.toLowerCase())}">`).join('');
   return `<div class="print-imgs">${imgHtml}</div>
     <h4>${info.title}</h4>
